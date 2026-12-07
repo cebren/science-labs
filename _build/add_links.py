@@ -92,3 +92,7 @@ for g in (7, 8, 9):
     if loc not in sm:
         open("sitemap.xml", "w").write(sm.replace("</urlset>", f"<url>{loc}</url>\n</urlset>"))
 print(f"labs updated {n_labs}, plans written {n_plans}, decks linked in plans {len(deck_map)}")
+
+# keep the Starter Pack search index current
+import subprocess, sys
+subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "search_index.py")], check=True)
