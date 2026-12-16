@@ -12,7 +12,7 @@
   // one lab can cover several understandings: group them so it shows once, with every code and statement
   function group(){ var by = {}, out = []; data.labs.forEach(function(l){ if (!l.lab) return; if (by[l.lab]) by[l.lab].all.push(l); else { by[l.lab] = {lab:l.lab, grade:l.grade, unit:l.unit, title:l.title, deck:l.deck, pptx:l.pptx, iwk:l.iwk, key:l.key, all:[l]}; out.push(by[l.lab]); } });
     out.forEach(function(x){ x.all.sort(function(a,b){ return (a.seq||0) - (b.seq||0); }); x.seq = x.all[0].seq || 0; x.card = F.labs[x.all[0].key] || {}; x.theme = F.units[x.grade + "|" + x.unit].theme;
-      x.hay = [x.title, x.card.ask || "", x.card.know || "", x.unit, "science " + x.grade].concat(x.all.map(function(l){ return [l.topic, l.code, l.understanding, l.outcome].concat((l.K||[]).concat(l.S||[]).map(function(k){ return k.code + " " + k.text; })).join(" "); })).join(" ").toLowerCase(); });
+      x.hay = [x.title, x.card.ask || "", x.card.more ? "zperiod" : "", x.card.know || "", x.unit, "science " + x.grade].concat(x.all.map(function(l){ return [l.topic, l.code, l.understanding, l.outcome].concat((l.K||[]).concat(l.S||[]).map(function(k){ return k.code + " " + k.text; })).join(" "); })).join(" ").toLowerCase(); });
     return out.sort(function(a,b){ return a.grade - b.grade || a.seq - b.seq; }); }
   var labs = [];
   function teacher(x){
@@ -42,6 +42,8 @@
     var al = el("button", "fp-all", "Show all topics"); al.type = "button"; al.setAttribute("aria-pressed", String(s.u < 0)); al.addEventListener("click", function(){ set({u:-1}); ul.lastChild.focus(); }); ul.appendChild(al);
     $("fp-n").textContent = q ? (hit.length ? hit.length + (hit.length === 1 ? " lab matches" : " labs match") + " in Science 7, 8 and 9" : "No labs match. Try a shorter word, like atom or rock, or a code like F2.") : hit.length + (hit.length === 1 ? " lab" : " labs") + (s.u < 0 ? " in teaching order" : " in this topic");
     var box = $("fp-cards"); box.className = "fp-cards" + (hit.length < 4 ? " few" : ""); box.textContent = ""; hit.forEach(function(x){ box.appendChild(card(x)); });
+    var mo = $("fp-more"), M = F.more, on = !!M && (q ? q === "zperiod" : s.u > -1 && hit.some(function(x){ return x.card.more; })); mo.hidden = !on; mo.textContent = "";
+    if (on){ var mt = el("div"), ml = el("a", null, M.links[0][0]); mt.appendChild(el("h3", null, M.title)); mt.appendChild(el("p", null, s.who === "teacher" ? M.teacher : M.text)); ml.href = M.links[0][1]; ml.target = "_blank"; ml.rel = "noopener"; ml.appendChild(el("small", null, "opens in a new tab")); mo.appendChild(mt); mo.appendChild(ml); }
   }
   document.querySelectorAll(".fp-g button").forEach(function(b){ b.addEventListener("click", function(){ $("fp-q").value = ""; set({g:+b.dataset.g, u:+b.dataset.g === 8 ? 1 : 0, q:""}); $("find").scrollIntoView(); }); });
   document.querySelectorAll("[data-w]").forEach(function(b){ b.addEventListener("click", function(){ set({who:b.dataset.w}); if (b.hasAttribute("data-jump")) $("find").scrollIntoView(); }); });

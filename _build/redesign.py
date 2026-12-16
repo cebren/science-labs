@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Starter Pack redesign. Run from the repository root.
 
+Outside links (Zperiod in the chemistry labs) live in redesign/links.json and show only when that file is present.
+
   python3 _build/redesign.py lab <key>       dress one lab page (needs _build/redesign/labs/<key>.json and <key>.play.html)
   python3 _build/redesign.py check <key>     prove no lab content was lost; prints a JSON report
   python3 _build/redesign.py front           write the new /science-starter-pack/ front page
@@ -25,6 +27,9 @@ def info(key):
     l = next(x for x in cat["labs"] if x["key"] == key); same = [x for x in cat["labs"] if x.get("url") == l["url"]]
     return l, same, f"science-starter-pack/labs/grade-{l['grade']}/{slug(l['title'])}/index.html"
 
+def links():  # outside sites worth visiting. Approved as its own item ("links"): without links.json, nothing is shown
+    p = os.path.join(D, "links.json"); return json.load(open(p)) if os.path.exists(p) else {"labs": {}}
+
 def dress(key, s):
     l, same, fp = info(key); c = json.load(open(os.path.join(D, "labs", key + ".json"))); g = l["grade"]; s = strip(s)
     play = read(os.path.join(D, "labs", key + ".play.html")).strip()
@@ -33,10 +38,13 @@ def dress(key, s):
     pills = (f'<a href="{deck}">Slides</a>' if deck else "") + f'<a href="/science-starter-pack/year-plans/science-{g}/">Year plan</a><button type="button" data-cfr-copy>Copy student link</button>'
     data = {k: c[k] for k in ("key", "challenges", "plain", "stories", "lessons", "text", "tabs") if k in c}
     data.update(title=l["title"], url=f"{SITE}/{os.path.dirname(fp)}/")
+    f = links(); more = f["labs"].get(key)
+    if more: data["more"] = more
+    note = f'<p><strong>Outside link.</strong> {e(f["about"]["teacher"])}</p>' if more else ""
     b = lambda x: "<!--cfr-->" + x + "<!--/cfr-->"
     stage = (f'<a class="cfr-skip" href="#cfr-stage">Skip to the activity</a><div class="cfr cfr-strip"><div><strong>{e(l["title"])}</strong>'
              '<button type="button" data-cfr-teach aria-expanded="false" aria-controls="cfr-teach">Teacher tools</button></div></div>'
-             f'<div class="cfr cfr-teach" id="cfr-teach" hidden><div><p>{codes} Every statement and where it is taught is in the Coverage tab.</p><div class="cfr-pills">{pills}</div></div></div>'
+             f'<div class="cfr cfr-teach" id="cfr-teach" hidden><div><p>{codes} Every statement and where it is taught is in the Coverage tab.</p>{note}<div class="cfr-pills">{pills}</div></div></div>'
              f'<script type="application/json" id="cfr-data">{js(data)}</script><script src="/assets/lab.js"></script>'
              f'<section class="cfr cfr-stage" id="cfr-stage" tabindex="-1" aria-label="Challenge">{play}</section>')
     s = re.sub(r"<body", f'<body data-cfr-theme="{c["theme"]}"', s, count=1)
@@ -56,6 +64,8 @@ def front():
     for k, v in d["labs"].items():  # so searching for a story, nation or person finds its lab
         p = os.path.join(here, "iwk", k + ".json")
         if os.path.exists(p) and 'data-cf-iwk="' + k in read(info(k)[2]): w = json.load(open(p)); v["know"] = " ".join([w["heading"]] + [c["title"] + " " + " ".join(c.get("peoples", [])) for c in w["connections"]])
+    x = links(); d["more"] = x.get("about")
+    for k, v in x["labs"].items(): d["labs"][k]["more"] = v
     stories = "".join(f'<a href="{e(x["href"])}"><b>{e(x["title"])}</b><span>{e(x["where"])}</span></a>' for x in d["stories"])
     P = "/science-starter-pack"; grade = lambda path, w="Science": "".join(f'<a href="{P}{path}science-{g}/">{w} {g}</a>' for g in (7, 8, 9))
     main = f'''<link rel="stylesheet" href="/assets/front.css">
@@ -73,6 +83,7 @@ def front():
 <div class="fp-units" id="fp-units" role="group" aria-label="Topics"></div>
 <p id="fp-n" role="status">Loading the labs.</p>
 <div class="fp-cards" id="fp-cards"></div>
+<aside class="fp-more" id="fp-more" hidden></aside>
 <noscript><p>Open the labs by grade: {grade("/")}</p></noscript>
 </section>
 <section class="fp-know"><div class="in"><div><h2>Ways of knowing, inside the labs</h2>
@@ -89,7 +100,7 @@ def front():
 <p>Free for classroom use with attribution to Dr. Lance Pedersen. Full terms will be finalized soon. <a href="/use/">How to use the Starter Pack</a></p>
 </div></section>
 </div>
-<script type="application/json" id="fp-data">{js({k: d[k] for k in ("units", "labs")})}</script>
+<script type="application/json" id="fp-data">{js({k: d[k] for k in ("units", "labs", "more")})}</script>
 <script src="/assets/front.js" defer></script>
 '''
     i = s.index('<main id="main">') + 16; j = s.index("</main>"); return s[:i] + "\n" + main + s[j:]

@@ -64,6 +64,12 @@
   var gb = el("button", "cfr-go", "Copy my results"); gb.type = "button";
   gb.addEventListener("click", function(){ copy(gb, D.title + "\nChallenges solved: " + st.done.length + " of " + D.challenges + "\nWhat surprised me: " + (st.note || "(blank)"), "Copy my results"); });
   B.appendChild(lb); B.appendChild(ta); B.appendChild(gb); W.appendChild(A); W.appendChild(B); R.appendChild(W); main.after(R); tally();
+
+  // an outside site worth visiting
+  if (D.more){ var O = el("aside", "cfr cfr-more"), Q = el("div"), T = el("div"), G = el("p", "go"); O.setAttribute("aria-label", "Keep exploring");
+    T.appendChild(el("p", "tag", "Keep exploring on another site")); T.appendChild(el("h2", null, D.more.title)); T.appendChild(el("p", null, D.more.text));
+    D.more.links.forEach(function(x){ var a = el("a", null, x[0]); a.href = x[1]; a.target = "_blank"; a.rel = "noopener"; a.appendChild(el("small", null, "opens in a new tab")); G.appendChild(a); });
+    Q.appendChild(T); Q.appendChild(G); O.appendChild(Q); main.after(O); }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", dress); else dress();
 })();
