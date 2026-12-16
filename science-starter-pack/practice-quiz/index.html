@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Practice Quizzes · Confluence Curriculum &amp; PD</title>
+<meta name="description" content="Build a practice quiz from more than 1,300 questions across Science 7, 8 and 9. Choose the topics and the number of questions.">
+<link rel="canonical" href="https://confluenceeducation.ca/science-starter-pack/practice-quiz/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="Practice Quizzes · Confluence Curriculum &amp; PD">
+<meta property="og:description" content="Build a practice quiz from more than 1,300 questions across Science 7, 8 and 9. Choose the topics and the number of questions.">
+<meta property="og:url" content="https://confluenceeducation.ca/science-starter-pack/practice-quiz/">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap head-row">
+<a class="brand" href="/"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M6 10 C 20 14, 26 26, 32 36" fill="none" stroke="var(--river-a)" stroke-width="6" stroke-linecap="round"/><path d="M58 10 C 44 14, 38 26, 32 36" fill="none" stroke="var(--river-b)" stroke-width="6" stroke-linecap="round"/><path d="M32 36 C 32 44, 30 50, 32 58" fill="none" stroke="var(--river-c)" stroke-width="9" stroke-linecap="round"/></svg><span>Confluence Curriculum &amp; PD</span></a>
+<nav class="site-nav" aria-label="Main"><a href="/research/">Research</a><a href="/science-starter-pack/" aria-current="page">Science Starter Pack</a><a href="/workshops/">Workshops <span class="soon-tag">Soon</span></a><a href="/about/">About</a><a href="/contact/">Contact</a></nav>
+</div></header>
+<main id="main">
+<section class="page-head"><div class="wrap">
+<p class="eyebrow"><a href="/science-starter-pack/">Science Starter Pack</a> · Practice quizzes</p>
+<h1>Practice quizzes</h1>
+<p class="lede">Build your own practice quiz from every lab's question bank. Pick a grade, turn topics on or off, and choose how many questions.</p>
+</div></section>
+
+<section class="band qz" id="qz-setup" aria-labelledby="qz-setup-h"><div class="wrap">
+<h2 id="qz-setup-h" class="sr">Set up your quiz</h2>
+<div class="qz-step"><p class="qz-label">1 · Grade</p>
+<div class="fseg" role="group" aria-label="Grade" id="qz-grade">
+<button type="button" data-g="7" aria-pressed="false">Science 7</button>
+<button type="button" data-g="8" aria-pressed="false">Science 8</button>
+<button type="button" data-g="9" aria-pressed="false">Science 9</button>
+</div></div>
+
+<div class="qz-step"><div class="qz-row"><p class="qz-label">2 · Topics</p>
+<div class="qz-mini"><button type="button" id="qz-all">Select all</button><button type="button" id="qz-none">Clear</button></div></div>
+<div id="qz-topics" class="qz-topics"><p class="qz-note">Loading the question bank.</p></div></div>
+
+<div class="qz-step"><p class="qz-label">3 · Number of questions</p>
+<div class="fseg" role="group" aria-label="Number of questions" id="qz-count">
+<button type="button" data-n="20" aria-pressed="true">20</button>
+<button type="button" data-n="40" aria-pressed="false">40</button>
+<button type="button" data-n="50" aria-pressed="false">50</button>
+<button type="button" data-n="100" aria-pressed="false">100</button>
+<button type="button" data-n="all" aria-pressed="false">All</button>
+</div></div>
+
+<div class="qz-step"><p class="qz-label">4 · Feedback</p>
+<div class="fseg" role="group" aria-label="Feedback" id="qz-mode">
+<button type="button" data-m="each" aria-pressed="true">Check each answer</button>
+<button type="button" data-m="end" aria-pressed="false">Score at the end</button>
+</div></div>
+
+<div class="qz-go"><p id="qz-summary" class="qz-summary" aria-live="polite"></p>
+<button type="button" class="btn primary" id="qz-start" disabled>Start quiz</button></div>
+</div></section>
+
+<section class="band qz" id="qz-play" hidden aria-labelledby="qz-q"><div class="wrap narrow">
+<div class="qz-bar"><span id="qz-pos"></span><span id="qz-score"></span><button type="button" class="qz-quit" id="qz-quit">End quiz</button></div>
+<div class="qz-prog" aria-hidden="true"><i id="qz-fill"></i></div>
+<p class="qz-topic" id="qz-topic"></p>
+<h2 id="qz-q" class="qz-question" tabindex="-1"></h2>
+<div id="qz-opts" class="qz-opts" role="group" aria-labelledby="qz-q"></div>
+<div id="qz-fb" class="qz-fb" aria-live="polite"></div>
+<div class="qz-nav"><button type="button" class="btn primary" id="qz-next" disabled>Next</button></div>
+<p class="qz-note">Tip: press 1 to 4 to choose an answer, and Enter for the next question.</p>
+</div></section>
+
+<section class="band qz" id="qz-done" hidden aria-labelledby="qz-result"><div class="wrap narrow">
+<p class="kicker">Your result</p>
+<h2 id="qz-result" tabindex="-1"></h2>
+<p id="qz-result-note" class="lede"></p>
+<div class="btns"><button type="button" class="btn primary" id="qz-retry">Retry the ones I missed</button><button type="button" class="btn" id="qz-again">New quiz, same settings</button><button type="button" class="btn" id="qz-change">Change settings</button></div>
+<h3 class="qz-h3">By topic</h3>
+<div id="qz-bytopic" class="qz-bytopic"></div>
+<h3 class="qz-h3" id="qz-review-h">Review</h3>
+<ol id="qz-review" class="qz-review"></ol>
+</div></section>
+<script src="/assets/quiz.js" defer></script>
+</main>
+<footer class="site-foot"><div class="wrap foot-row">
+<p>Confluence Curriculum &amp; PD · Led by Dr. Lance Pedersen</p>
+<p><a href="/contact/">Contact</a> · <a href="/use/">Using the Starter Pack</a> · © 2026</p>
+<p class="land">Based in Edmonton, on Treaty 6 territory.</p>
+</div></footer>
+</body>
+</html>

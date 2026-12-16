@@ -2,7 +2,7 @@
   var list = document.getElementById("find-list"), q = document.getElementById("find-q"), count = document.getElementById("find-count");
   if (!list) return;
   var head = document.querySelector(".site-head");
-  function hh(){ if (head) document.documentElement.style.setProperty("--head-h", head.offsetHeight + "px"); }
+  function hh(){ if (head) document.documentElement.style.setProperty("--head-h", (getComputedStyle(head).position === "sticky" ? head.offsetHeight : 0) + "px"); }
   hh(); window.addEventListener("resize", hh);
   var data = null, grade = "all", query = "";
   try { var s = localStorage.getItem("cf-find-grade"); if (["all","7","8","9"].indexOf(s) > -1) grade = s; } catch(e) {}

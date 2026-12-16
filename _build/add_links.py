@@ -96,3 +96,4 @@ print(f"labs updated {n_labs}, plans written {n_plans}, decks linked in plans {l
 # keep the Starter Pack search index current
 import subprocess, sys
 subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "search_index.py")], check=True)
+subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "quiz_bank.py")], check=True)
