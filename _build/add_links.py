@@ -44,17 +44,18 @@ def bar(g, label=None, iwk=False):
     return ('<nav data-cf-home aria-label="Site" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;'
             'padding:10px 16px;background:#14303F;border-bottom:3px solid #3A9E96;position:relative;z-index:50">'
             + "".join(btns) + brand + '</nav>'
-            '<a data-cf-float href="/science-starter-pack/" aria-label="Back to the Science Starter Pack" style="position:fixed;left:12px;bottom:12px;z-index:2147483000;'
-            f'display:inline-flex;align-items:center;gap:6px;background:#14303F;color:#fff;font:700 13px/1 {font};text-decoration:none;padding:10px 14px;border-radius:999px;border:2px solid #3A9E96;'
-            'box-shadow:0 4px 14px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s">← Starter Pack</a>'
-            '<script>(function(){var n=document.querySelector("[data-cf-home]"),f=document.querySelector("[data-cf-float]");'
-            'if(!n||!f||!window.IntersectionObserver)return;new IntersectionObserver(function(e){var v=e[0].isIntersecting;'
-            'f.style.opacity=v?"0":"1";f.style.pointerEvents=v?"none":"auto";f.tabIndex=v?-1:0;}).observe(n);})();</script>')
+            '<script>(function(){var h=location.hash.slice(1),moved=false,T=/^(learn|bench|sort|cards|quiz|written|coverage)$/;'
+            '["wheel","touchstart","keydown","pointerdown"].forEach(function(k){addEventListener(k,function(){moved=true;},{once:true,passive:true});});'
+            'var N=(performance.getEntriesByType("navigation")||[])[0];if(N&&N.type!=="navigate")moved=true;function go(){if(moved)return;var t=h&&document.getElementById(h);if(!h)scrollTo(0,0);else if(T.test(h)){var n=document.querySelector("nav.tabs,[role=tablist]");if(n)scrollTo(0,n.getBoundingClientRect().top+scrollY);}else if(t)t.scrollIntoView();}'
+            'addEventListener("load",function(){go();setTimeout(go,60);});'
+            'document.addEventListener("DOMContentLoaded",function(){var n=document.querySelector("nav.tabs>.wrap[role=tablist]");if(!n)return;var a=document.createElement("a");a.href="/science-starter-pack/";a.setAttribute("aria-label","Back to the Science Starter Pack");'
+            'a.textContent="\\u2190 Labs";a.style.cssText="flex:none;align-self:center;margin-left:12px;min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:999px;background:#14303F;color:#fff;font:700 15px/1 \'Atkinson Hyperlegible\',sans-serif;text-decoration:none";'
+            'var p=n.parentNode;p.style.display="flex";n.style.flex="1 1 auto";n.style.minWidth="0";p.insertBefore(a,n);});})();</script>')
 
 def inject(s, g, label=None):
     b = bar(g, label, 'data-cf-iwk=' in s)
     if "data-cf-home" in s:
-        return re.sub(r'<nav data-cf-home.*?</nav>(<a data-cf-float.*?</script>)?', lambda m: b, s, count=1, flags=re.S)
+        return re.sub(r'<nav data-cf-home.*?</nav>(<a data-cf-float.*?</script>|<script>.*?</script>)?', lambda m: b, s, count=1, flags=re.S)
     m = re.search(r"<body[^>]*>", s)
     return s[:m.end()] + b + s[m.end():] if m else b + s
 
