@@ -1,0 +1,71 @@
+<style>
+#dcp-v{width:100%;max-width:520px}#dcp-v svg{display:block;width:100%;height:auto;font:700 18px/1 'Atkinson Hyperlegible','Segoe UI',sans-serif}
+#dcp-n{font:800 32px/1.1 'Bricolage Grotesque','Segoe UI',sans-serif;display:block}
+#dcp-c{display:grid;gap:10px}#dcp-c output{white-space:nowrap}
+.dcp-o{min-height:48px;border:2px solid var(--cfr-ink);border-radius:14px;background:none;color:var(--cfr-ink);padding:8px 14px;text-align:left}
+.dcp-o[aria-pressed=true]{background:var(--cfr-btn);color:var(--cfr-btni)}
+</style>
+<div class="cfr-see"><div id="dcp-v"></div><p><strong id="dcp-n"></strong><span id="dcp-f"></span></p></div>
+<div class="cfr-do"><p class="cfr-kick" id="dcp-k"></p><h2 id="dcp-q" tabindex="-1"></h2><div id="dcp-c"></div>
+<div class="cfr-say" id="dcp-s" role="status"></div><div class="cfr-jump" id="dcp-j"></div></div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById("dcp-"+i);},g=0,v={},upd=[];
+  function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;}
+  function btn(x,c,f,l){var b=el("button",c,x);b.type="button";if(l)b.setAttribute("aria-label",l);b.addEventListener("click",f);return b;}
+  function sv(t,a,x){var n=document.createElementNS("http://www.w3.org/2000/svg",t);for(var k in a)n.setAttribute(k,a[k]);if(x!=null)n.textContent=x;return n;}
+  function pic(w,h,label){var s=sv("svg",{viewBox:"0 0 "+w+" "+h,role:"img","aria-label":label});$("v").textContent="";$("v").append(s);return s;}
+  function txt(s,x,y,t,o){o=o||{};s.append(sv("text",{x:x,y:y,style:"font:700 "+(o.z||18)+"px/1 'Atkinson Hyperlegible','Segoe UI',sans-serif;letter-spacing:0;text-anchor:"+(o.a||"middle")+";fill:"+(o.f||"#fff")},t));}
+  function box(s,x,y,w,h,f,o){o=o||{};s.append(sv("rect",{x:x,y:y,width:Math.max(0,w),height:Math.max(0,h),rx:o.r==null?6:o.r,fill:f,stroke:o.s||"none","stroke-width":o.w||0}));}
+  function line(s,x1,y1,x2,y2,c,w,d){var a={x1:x1,y1:y1,x2:x2,y2:y2,stroke:c,"stroke-width":w||3};if(d)a["stroke-dasharray"]=d;s.append(sv("line",a));}
+  function arrow(s,x1,y1,x2,y2,c){var L=Math.hypot(x2-x1,y2-y1);if(L<3)return;var u=(x2-x1)/L,w=(y2-y1)/L,h=Math.min(16,L*.7),X=x2-u*h,Y=y2-w*h;line(s,x1,y1,X,Y,c,7);s.append(sv("polygon",{points:[x2,y2,X-w*10,Y+u*10,X+w*10,Y-u*10].join(" "),fill:c}));}
+  // a row with - and + buttons. name() and val() are read again after every change
+  function row(name,val,less,more,step){var r=el("div","cfr-row"),b=el("b"),o=val?el("output"):null;r.append(b,btn("\u2212","cfr-step",function(){step(-1);draw();},less));if(o)r.append(o);r.append(btn("+","cfr-step up",function(){step(1);draw();},more));
+    upd.push(function(){b.textContent=name();if(o)o.textContent=val();});$("c").append(r);}
+  function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+  function head(n,f){$("n").textContent=n;$("f").textContent=f;}
+  var TR=[9.8,11.2,10.8,10.3,10.9],FR=[["Cardboard frame",0,2,2],["Craft stick frame",2,3,4],["Dowel frame",5,5,5]],GR=[["Cardboard claw",0,3],["Clothespin claw",1,4],["3D printed claw",6,5]];
+  var FX=[["Use a smaller output syringe",[10.4,28,1],"",""],["Add a third joint",[12.1,46,4],"Slower: 46 s.","More joints mean more steps. Pick a change that targets speed."],["Fill it with air, not water",[7.5,35,0],"Now it lifts only 7.5 cm.","Air squashes, so the arm lost lifting power and is still too slow."],["Paint the arm",[12.8,41,1],"Still 41 s.","Paint looks tidy, but it does not fix the weakness."]];
+  var SC=[["A",[3,4,4,4]],["B",[5,2,5,3]],["C",[2,5,2,5]]],WN=["Lift","Speed","No leaks","Low cost"];
+  function list(a){return a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];}
+  function part(L,k,word){row(function(){return L[v[k]][0]+": $"+L[v[k]][1];},null,"Cheaper "+word,"More expensive "+word,function(d){v[k]=clamp(v[k]+d,0,2);});}
+  var G=[
+   {q:"Can Prototype A lift a load 10 cm? Test it until you can trust the answer.",set:function(){v.n=0;var b=btn("Run a trial","cfr-go",function(){v.n=Math.min(5,v.n+1);draw();});b.style.justifySelf="start";upd.push(function(){b.textContent=v.n<5?"Run a trial":"5 trials done";});$("c").append(b);},
+    draw:function(){var n=v.n,m=TR.slice(0,n).reduce(function(a,b){return a+b;},0)/(n||1),S=pic(400,230,"Lift heights for "+n+" trials. "+TR.slice(0,n).map(function(x){return x+" cm";}).join(", ")+". The target is 10 centimetres."),y=function(x){return 195-x*13;};
+      line(S,20,195,390,195,"#D5DEE6",3);
+      for(var i=0;i<5;i++){var x=34+i*72;if(i<n){box(S,x,y(TR[i]),52,TR[i]*13,TR[i]>=10?"#7FD0FF":"#FF8A5C",{r:4});txt(S,x+26,184,TR[i],{f:"#12263A"});}txt(S,x+26,217,i+1,{z:16,f:i<n?"#fff":"#8FA6B5"});}
+      line(S,20,y(10),390,y(10),"#FFD166",3,"8 6");txt(S,388,16,"target 10 cm",{a:"end",f:"#FFD166",z:17});
+      head(n?"Average "+m.toFixed(1)+" cm":"No trials yet",n+(n===1?" trial":" trials")+" with the same 100 g load");
+      return n>2?[true,"Now you can decide!","The average of "+n+" trials is "+m.toFixed(1)+" cm, so Prototype A meets the 10 cm target."]:!n?[false,"Nothing to go on yet.","Run a trial and watch the height."]:n<2?[false,"9.8 cm misses the target.","One trial could be unlucky. Run it again."]:[false,"11.2 cm this time.","Results vary a little. Run one more before you decide."];}},
+   {q:"Spend $10 or less. Build an arm that meets all four criteria.",set:function(){v.j=2;v.f=2;v.c=2;row(function(){return (v.j+1)+(v.j?" joints: $":" joint: $")+(v.j+1)*2;},null,"Fewer joints","More joints",function(d){v.j=clamp(v.j+d,0,2);});part(FR,"f","frame");part(GR,"c","claw");},
+    draw:function(){var f=FR[v.f],c=GR[v.c],cost=(v.j+1)*2+f[1]+c[1],B=[["Lift",f[2]],["Reach",[2,3,5][v.j]],["Control",c[2]],["Reliability",f[3]-(v.j===2?1:0)]],bad=B.filter(function(b){return b[1]<3;}).map(function(b){return b[0].toLowerCase();}),ok=!bad.length&&cost<=10,S=pic(400,210,"Predicted scores out of 5. "+B.map(function(b){return b[0]+" "+b[1];}).join(", ")+". The target is 3.");
+      B.forEach(function(b,i){var y=34+i*44;txt(S,104,y+21,b[0],{a:"end"});box(S,116,y,250,30,"#24405A",{r:4});box(S,116,y,b[1]*50,30,b[1]<3?"#FF8A5C":"#7FD0FF",{r:4});txt(S,130,y+21,b[1],{f:"#12263A"});});
+      line(S,266,26,266,200,"#FFD166",4,"8 6");txt(S,266,16,"target 3",{f:"#FFD166",z:17});
+      head("$"+cost+" of $10",cost>10?"over budget":bad.length?"within budget":"within budget, all criteria met");
+      return ok?[true,"That works!","The budget limits your choices, so you spend on what the criteria need most."]:cost>10?[false,"Over budget by $"+(cost-10)+".",bad.length?"It also falls short on "+list(bad)+".":"It meets all four criteria, but you cannot afford it. Trade something."]:[false,"You can afford it.","But it falls short on "+list(bad)+"."];}},
+   {q:"Prototype B is too slow. Find the change that makes it meet all three targets.",set:function(){v.x=-1;FX.forEach(function(x,i){var b=btn(x[0],"dcp-o",function(){v.x=i;draw();});upd.push(function(){b.setAttribute("aria-pressed",v.x===i);});$("c").append(b);});},
+    draw:function(){var x=FX[v.x],a=x?x[1]:[12.8,41,1],R=[["Lift height",a[0],"cm",10,14,1,"at least 10 cm"],["Time to move the cup",a[1],"s",30,50,0,"under 30 s"],["Water lost",a[2],"drops",5,10,0,"5 drops or fewer"]];
+      function good(r){return r[5]?r[1]>=r[3]:r[2]==="s"?r[1]<r[3]:r[1]<=r[3];}
+      var S=pic(400,240,(x?"Retest. ":"First test. ")+R.map(function(r){return r[0]+" "+r[1]+" "+(r[2]==="drops"&&r[1]===1?"drop":r[2])+", "+(good(r)?"meets":"misses")+" the target";}).join(". "));
+      R.forEach(function(r,i){var y=40+i*76,k=good(r),tx=20+r[3]/r[4]*300;txt(S,20,y-10,r[0]+": "+r[6],{a:"start",z:17});box(S,20,y,300,32,"#24405A",{r:4});box(S,20,y,r[1]/r[4]*300,32,k?"#7FD0FF":"#FF8A5C",{r:4});line(S,tx,y-4,tx,y+36,"#FFD166",4);txt(S,332,y+14,r[1]+" "+(r[2]==="drops"&&r[1]===1?"drop":r[2]),{a:"start",z:16});txt(S,332,y+33,k?"meets":"misses",{a:"start",z:16,f:k?"#fff":"#FFB59A"});});
+      head("Prototype B",x?"retest after the change":"first test");
+      return v.x===0?[true,"Every target met!","Each push now moves the arm farther, so it is faster but lifts less, and that trade-off still meets every target."]:x?[false,x[2],x[3]]:[false,"41 s is the weakness.","The target is under 30 s. Try a change and see the retest."];}},
+   {q:"How do you know which design is best? Change what matters until Prototype A wins.",set:function(){v.w=[3,2,3,1];WN.forEach(function(n,i){row(function(){return n;},function(){return "\u00d7"+v.w[i];},n+" matters less",n+" matters more",function(d){v.w[i]=clamp(v.w[i]+d,1,3);});});},
+    draw:function(){var T=SC.map(function(p){return p[1].reduce(function(a,s,i){return a+s*v.w[i];},0);}),mx=Math.max.apply(null,T),win=SC.filter(function(_,i){return T[i]===mx;}).map(function(p){return p[0];}),ok=win.length===1&&win[0]==="A",S=pic(400,200,"Weighted totals. "+SC.map(function(p,i){return "Prototype "+p[0]+" "+T[i];}).join(", "));
+      SC.forEach(function(p,i){var y=16+i*62,on=T[i]===mx;txt(S,30,y+30,p[0],{z:26});box(S,56,y,T[i]*5.4,44,on?"#FFD166":"#7FD0FF",{r:5});txt(S,70,y+29,T[i],{a:"start",f:"#12263A",z:22});});
+      head(win.length>1?"A tie":"Prototype "+win[0]+" leads","score \u00d7 weight, added up");
+      return ok?[true,"Prototype A wins!","Changing the weights changed the winner, so a team must agree on what matters most."]:win.length>1?[false,list(win)+" tie at "+mx+" points.","Change one more weight."]:win[0]==="B"?[false,"B leads with "+mx+" points.","It is strong on lift and leaks, but it scored only 2 for speed. What if speed mattered more, or lift mattered less?"]:[false,"C leads with "+mx+" points.","It scored only 2 for lift and 2 for leaks. Make one of those matter more."];}}];
+  function start(i){g=i;v={};upd=[];$("c").textContent="";G[i].set();draw();}
+  function draw(){
+    upd.forEach(function(f){f();});
+    var T=G[g],r=T.draw(),ok=r[0],done,s=$("s"),p=el("p"),J=$("j"),N=G.length;
+    if(ok)CFR.solve(g);done=CFR.done();
+    s.className="cfr-say"+(ok?" win":"");s.textContent="";p.append(el("strong",null,r[1])," "+r[2]);s.append(p);
+    if(ok){var nx=G.map(function(_,i){return i;}).filter(function(i){return done.indexOf(i)<0;})[0];s.append(btn(nx===undefined?"Keep going: open the lessons":"Next challenge","cfr-go",function(){if(nx===undefined)document.querySelector("[role=tab]").click();else{start(nx);$("q").focus();}}));}
+    $("k").textContent="Challenge "+(g+1)+" of "+N;$("q").textContent=T.q;
+    if(!J.firstChild){G.forEach(function(_,i){J.append(btn("","n",function(){start(i);}));});J.append(btn("Start this one over","cfr-text",function(){start(g);}));}
+    G.forEach(function(_,i){var b=J.children[i],d=done.indexOf(i)>-1;b.textContent=d?"\u2713":i+1;b.classList.toggle("done",d);b.setAttribute("aria-pressed",i===g);b.setAttribute("aria-label","Challenge "+(i+1)+(d?", solved":""));});
+  }
+  start(0);
+})();
+</script>

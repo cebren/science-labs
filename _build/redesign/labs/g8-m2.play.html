@@ -1,0 +1,71 @@
+<style>
+#ptp-v{width:100%;max-width:520px}#ptp-v svg{display:block;width:100%;height:auto;font:700 18px/1 'Atkinson Hyperlegible','Segoe UI',sans-serif}
+#ptp-n{font:800 32px/1.1 'Bricolage Grotesque','Segoe UI',sans-serif;display:block}
+#ptp-c{display:grid;gap:10px}#ptp-c output{white-space:nowrap}
+#ptp-c input{width:100%;height:44px;margin:0;accent-color:var(--cfr-btn)}#ptp-c label{font-weight:700}
+</style>
+<div class="cfr-see"><div id="ptp-v"></div><p><strong id="ptp-n"></strong><span id="ptp-f"></span></p></div>
+<div class="cfr-do"><p class="cfr-kick" id="ptp-k"></p><h2 id="ptp-q" tabindex="-1"></h2><div id="ptp-c"></div>
+<div class="cfr-say" id="ptp-s" role="status"></div><div class="cfr-jump" id="ptp-j"></div></div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById("ptp-"+i);},g=0,v={},upd=[];
+  function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;}
+  function btn(x,c,f,l){var b=el("button",c,x);b.type="button";if(l)b.setAttribute("aria-label",l);b.addEventListener("click",f);return b;}
+  function sv(t,a,x){var n=document.createElementNS("http://www.w3.org/2000/svg",t);for(var k in a)n.setAttribute(k,a[k]);if(x!=null)n.textContent=x;return n;}
+  function pic(w,h,label){var s=sv("svg",{viewBox:"0 0 "+w+" "+h,role:"img","aria-label":label});$("v").textContent="";$("v").append(s);return s;}
+  function txt(s,x,y,t,o){o=o||{};s.append(sv("text",{x:x,y:y,style:"font:700 "+(o.z||18)+"px/1 'Atkinson Hyperlegible','Segoe UI',sans-serif;letter-spacing:0;text-anchor:"+(o.a||"middle")+";fill:"+(o.f||"#fff")},t));}
+  function box(s,x,y,w,h,f,o){o=o||{};s.append(sv("rect",{x:x,y:y,width:Math.max(0,w),height:Math.max(0,h),rx:o.r==null?6:o.r,fill:f,stroke:o.s||"none","stroke-width":o.w||0}));}
+  function line(s,x1,y1,x2,y2,c,w,d){var a={x1:x1,y1:y1,x2:x2,y2:y2,stroke:c,"stroke-width":w||3};if(d)a["stroke-dasharray"]=d;s.append(sv("line",a));}
+  function arrow(s,x1,y1,x2,y2,c){var L=Math.hypot(x2-x1,y2-y1);if(L<3)return;var u=(x2-x1)/L,w=(y2-y1)/L,h=Math.min(16,L*.7),X=x2-u*h,Y=y2-w*h;line(s,x1,y1,X,Y,c,7);s.append(sv("polygon",{points:[x2,y2,X-w*10,Y+u*10,X+w*10,Y-u*10].join(" "),fill:c}));}
+  // a row with - and + buttons. name() and val() are read again after every change
+  function row(name,val,less,more,step){var r=el("div","cfr-row"),b=el("b"),o=val?el("output"):null;r.append(b,btn("\u2212","cfr-step",function(){step(-1);draw();},less));if(o)r.append(o);r.append(btn("+","cfr-step up",function(){step(1);draw();},more));
+    upd.push(function(){b.textContent=name();if(o)o.textContent=val();});$("c").append(r);}
+  function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+  function head(n,f){$("n").textContent=n;$("f").textContent=f;}
+  // the first 20 elements: symbol, name, atomic mass, state, kind
+  var E=[0].concat("H Hydrogen 1.008 gas n|He Helium 4.003 gas n|Li Lithium 6.94 solid m|Be Beryllium 9.012 solid m|B Boron 10.81 solid d|C Carbon 12.01 solid n|N Nitrogen 14.01 gas n|O Oxygen 16.00 gas n|F Fluorine 19.00 gas n|Ne Neon 20.18 gas n|Na Sodium 22.99 solid m|Mg Magnesium 24.31 solid m|Al Aluminum 26.98 solid m|Si Silicon 28.09 solid d|P Phosphorus 30.97 solid n|S Sulfur 32.06 solid n|Cl Chlorine 35.45 gas n|Ar Argon 39.95 gas n|K Potassium 39.10 solid m|Ca Calcium 40.08 solid m".split("|").map(function(x){return x.split(" ");}));
+  var K={m:["metal","#D5DEE6"],n:["non-metal","#7FD0FF"],d:["metalloid","#B5E3A1"]},C=[1,2,13,14,15,16,17,18];
+  function at(z){return z===1?[1,0]:z===2?[1,7]:z<11?[2,z-3]:z<19?[3,z-11]:[4,z-19];}
+  function find(p,c){for(var z=1;z<21;z++){var a=at(z);if(a[0]===p&&a[1]===c)return z;}return 0;}
+  function val(z){return z===2?2:C[at(z)[1]]%10;}
+  function s(n,w){return n+" "+w+(n===1?"":"s");}
+  function go(dp,dc){var a=at(v.z),z=dp?find(a[0]+dp,a[1]):0,c;v.gap=false;if(dc)for(c=a[1]+dc;c>=0&&c<8&&!z;c+=dc)z=find(a[0],c);if(z)v.z=z;else v.gap=true;}
+  function table(z){return function(){v.z=z;
+    row(function(){return "Period (row)";},function(){return at(v.z)[0];},"Move up one row","Move down one row",function(d){go(d,0);});
+    row(function(){return "Group (column)";},function(){return C[at(v.z)[1]];},"Move left one column","Move right one column",function(d){go(0,d);});};}
+  function show(){var z=v.z,e=E[z],a=at(z),S=pic(400,330,"The first 20 elements of the periodic table. Selected: "+e[1]+", atomic number "+z+", period "+a[0]+", group "+C[a[1]]);
+    C.forEach(function(c,i){txt(S,46+i*46,16,c,{z:15,f:"#BFD0DC"});});
+    for(var r=1;r<5;r++)txt(S,10,r*42+6,r,{z:15,f:"#BFD0DC"});
+    for(var i=1;i<21;i++){var q=at(i),on=i===z;box(S,25+q[1]*46,q[0]*42-18,42,38,on?"#FFD166":K[E[i][4]][1],{r:5,s:on?"#fff":0,w:on?3:0});txt(S,46+q[1]*46,q[0]*42+8,E[i][0],{f:"#12263A",z:19});}
+    [["m",26],["n",118],["d",254]].forEach(function(k){box(S,k[1],199,16,16,K[k[0]][1],{r:3});txt(S,k[1]+22,213,K[k[0]][0],{a:"start",z:16});});
+    box(S,26,232,92,94,"#FFD166",{r:8});txt(S,34,250,z,{a:"start",f:"#12263A",z:16});txt(S,72,284,e[0],{f:"#12263A",z:32});txt(S,72,302,e[1],{f:"#12263A",z:e[1].length>8?13:15});txt(S,72,319,e[2],{f:"#12263A",z:14});
+    [s(z,"proton"),s(a[0],"shell")+", "+s(val(z),"valence electron"),"atomic mass "+e[2]+" u",e[3]+" at room temperature"].forEach(function(t,i){txt(S,134,250+i*24,t,{a:"start",z:17});});
+    head(e[1],"period "+a[0]+", group "+C[a[1]]+", "+K[e[4]][0]);
+    return v.gap?[false,"No square there.","That spot is empty in the first 20 elements. Try another way."]:null;}
+  var G=[
+   {q:"What can one square tell you? Find the one with 8 protons.",set:table(6),draw:function(){var m=show(),z=v.z,d=Math.abs(8-z);if(z===8)return[true,"You found oxygen!","The atomic number on its square, 8, is its number of protons."];return m||[false,E[z][1]+" has "+s(z,"proton")+".","You need "+d+(z<8?" more.":" fewer.")];}},
+   {q:"Find the atom with 3 shells and 7 valence electrons.",set:table(8),draw:function(){var m=show(),z=v.z,p=at(z)[0],a=val(z);if(z===17)return[true,"You found chlorine!","Period 3 gives it 3 shells, and group 17 gives it 7 valence electrons."];
+     return m||(p!==3?[false,E[z][1]+" has "+s(p,"shell")+".","The row tells you the number of shells."]:[false,"Right number of shells.",E[z][1]+" has "+s(a,"valence electron")+". Now change the column."]);}},
+   {q:"One square in group 1 is not a metal. Find it.",set:table(12),draw:function(){var m=show(),z=v.z;if(z===1)return[true,"You found hydrogen!","It has 1 valence electron like the rest of group 1, but it is a non-metal gas."];
+     return m||(at(z)[1]?[false,E[z][1]+" is in group "+C[at(z)[1]]+".","Group 1 is the first column."]:[false,E[z][1]+" is in group 1.","It is a metal, though. Try another row."]);}},
+   {q:"In 1871 this square was a gap. Predict its atomic mass from its neighbours.",set:function(){v.m=70.5;var l=el("label",null,"Your estimate in atomic mass units (u)"),i=el("input");i.type="range";i.min=70;i.max=75;i.step=.1;i.value=v.m;i.id="ptp-m";l.htmlFor=i.id;i.addEventListener("input",function(){v.m=+i.value;draw();});
+      upd.push(function(){i.value=v.m;i.setAttribute("aria-valuetext",v.m.toFixed(1)+" u");});$("c").append(l,i);row(function(){return "Fine tune";},function(){return v.m.toFixed(1);},"Lower the estimate by 0.1","Raise the estimate by 0.1",function(d){v.m=clamp(Math.round(v.m*10+d)/10,70,75);});},
+    draw:function(){var m=v.m,ok=Math.abs(m-72.32)<.15,S=pic(400,200,"Three squares. Gallium, 31, mass 69.72. A gap at 32, your estimate "+m.toFixed(1)+". Arsenic, 33, mass 74.92.");
+      [[31,"Ga","Gallium","69.72"],[32,ok?"Ge":"?",ok?"Germanium":"the gap",m.toFixed(1)],[33,"As","Arsenic","74.92"]].forEach(function(t,i){var x=10+i*130,mid=i===1;box(S,x,20,120,150,mid?(ok?"#FFD166":"#12263A"):"#D5DEE6",{r:10,s:"#FFD166",w:mid?4:0});var f=mid&&!ok?"#fff":"#12263A";txt(S,x+12,44,t[0],{a:"start",f:f});txt(S,x+60,102,t[1],{f:f,z:46});txt(S,x+60,130,t[2],{f:f});txt(S,x+60,156,t[3],{f:f,z:20});});
+      head(m.toFixed(1)+" u",ok?"real germanium: 72.63 u":"your estimate for element 32");
+      return ok?[true,"Good prediction!","Halfway between the neighbours is 72.32 u, and real germanium turned out to be 72.63 u."]:[false,m<72.3?"Too close to gallium.":"Too close to arsenic.","Aim for halfway between 69.72 and 74.92."];}}];
+  function start(i){g=i;v={};upd=[];$("c").textContent="";G[i].set();draw();}
+  function draw(){
+    upd.forEach(function(f){f();});
+    var T=G[g],r=T.draw(),ok=r[0],done,s=$("s"),p=el("p"),J=$("j"),N=G.length;
+    if(ok)CFR.solve(g);done=CFR.done();
+    s.className="cfr-say"+(ok?" win":"");s.textContent="";p.append(el("strong",null,r[1])," "+r[2]);s.append(p);
+    if(ok){var nx=G.map(function(_,i){return i;}).filter(function(i){return done.indexOf(i)<0;})[0];s.append(btn(nx===undefined?"Keep going: open the lessons":"Next challenge","cfr-go",function(){if(nx===undefined)document.querySelector("[role=tab]").click();else{start(nx);$("q").focus();}}));}
+    $("k").textContent="Challenge "+(g+1)+" of "+N;$("q").textContent=T.q;
+    if(!J.firstChild){G.forEach(function(_,i){J.append(btn("","n",function(){start(i);}));});J.append(btn("Start this one over","cfr-text",function(){start(g);}));}
+    G.forEach(function(_,i){var b=J.children[i],d=done.indexOf(i)>-1;b.textContent=d?"\u2713":i+1;b.classList.toggle("done",d);b.setAttribute("aria-pressed",i===g);b.setAttribute("aria-label","Challenge "+(i+1)+(d?", solved":""));});
+  }
+  start(0);
+})();
+</script>
