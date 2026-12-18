@@ -1,0 +1,97 @@
+<style>
+#esp-v{width:100%;max-width:520px}#esp-v svg{display:block;width:100%;height:auto;font:700 18px/1 'Atkinson Hyperlegible','Segoe UI',sans-serif}
+#esp-n{font:800 32px/1.1 'Bricolage Grotesque','Segoe UI',sans-serif;display:block}
+#esp-c{display:grid;gap:10px}#esp-c output{white-space:nowrap}
+.esp-o{min-height:48px;border:2px solid var(--cfr-ink);border-radius:14px;background:none;color:var(--cfr-ink);padding:8px 14px;text-align:left}
+.esp-o[aria-pressed=true]{background:var(--cfr-btn);color:var(--cfr-btni)}
+.esp-ls{display:flex;flex-wrap:wrap;gap:8px}
+</style>
+<div class="cfr-see"><div id="esp-v"></div><p><strong id="esp-n"></strong><span id="esp-f"></span></p></div>
+<div class="cfr-do"><p class="cfr-kick" id="esp-k"></p><h2 id="esp-q" tabindex="-1"></h2><div id="esp-c"></div>
+<div class="cfr-say" id="esp-s" role="status"></div><div class="cfr-jump" id="esp-j"></div></div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById("esp-"+i);},g=0,v={},upd=[];
+  var GR="#74C995",KI="#6FB2F0",TH="#F59A6B",GOLD="#FFD166",TRK="#24405A";
+  function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;}
+  function btn(x,c,f,l){var b=el("button",c,x);b.type="button";if(l)b.setAttribute("aria-label",l);b.addEventListener("click",f);return b;}
+  function sv(t,a,x){var n=document.createElementNS("http://www.w3.org/2000/svg",t);for(var k in a)n.setAttribute(k,a[k]);if(x!=null)n.textContent=x;return n;}
+  function pic(w,h,label){var s=sv("svg",{viewBox:"0 0 "+w+" "+h,role:"img","aria-label":label});$("v").textContent="";$("v").append(s);return s;}
+  function txt(s,x,y,t,o){o=o||{};s.append(sv("text",{x:x,y:y,style:"font:700 "+(o.z||18)+"px/1 'Atkinson Hyperlegible','Segoe UI',sans-serif;letter-spacing:0;text-anchor:"+(o.a||"middle")+";fill:"+(o.f||"#fff")},t));}
+  function box(s,x,y,w,h,f,o){o=o||{};s.append(sv("rect",{x:x,y:y,width:Math.max(0,w),height:Math.max(0,h),rx:o.r==null?6:o.r,fill:f,stroke:o.s||"none","stroke-width":o.w||0}));}
+  function line(s,x1,y1,x2,y2,c,w,d){var a={x1:x1,y1:y1,x2:x2,y2:y2,stroke:c,"stroke-width":w||3};if(d)a["stroke-dasharray"]=d;s.append(sv("line",a));}
+  // a row with - and + buttons. name() and val() are read again after every change
+  function row(name,val,less,more,step){var r=el("div","cfr-row"),b=el("b"),o=val?el("output"):null;r.append(b,btn("\u2212","cfr-step",function(){step(-1);draw();},less));if(o)r.append(o);r.append(btn("+","cfr-step up",function(){step(1);draw();},more));
+    upd.push(function(){b.textContent=name();if(o)o.textContent=val();});$("c").append(r);}
+  function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+  function head(n,f){$("n").textContent=n;$("f").textContent=f;}
+  function J(x){return x.toFixed(2)+" J";}
+  function grp(x){return String(x).replace(/\B(?=(\d{3})+(?!\d))/g," ");}
+  // store bars under a picture. rows: [name, joules, colour]
+  function bars(S,y0,rows,max,goal){
+    rows.forEach(function(r,i){var y=y0+i*36;txt(S,128,y+20,r[0],{a:"end",z:16});box(S,136,y,180,26,TRK,{r:4});box(S,136,y,Math.min(1,r[1]/max)*180,26,r[2],{r:4});txt(S,394,y+19,r[3]||J(r[1]),{a:"end",z:15});});
+    if(goal!=null){var gx=136+goal/max*180;line(S,gx,y0-6,gx,y0+rows.length*36-6,GOLD,3,"6 5");}
+  }
+  // the 0.50 kg cart on the lab's ramp. Losses to the thermal store: smooth track 3%, carpet 30%
+  var M=0.5,GV=9.8;
+  function ramp(loss,surf){
+    var h=v.h/10,eg=M*GV*h,ek=eg*(1-loss),et=eg-ek,top=140-h*100,S;
+    S=pic(400,300,"A "+surf+" ramp "+h.toFixed(2)+" m high. "+(v.go?"The cart has rolled to the bottom. Gravitational store 0 J, kinetic store "+J(ek)+", thermal store "+J(et)+".":"The cart is at the top. Gravitational store "+J(eg)+", kinetic store 0 J, thermal store 0 J."));
+    box(S,0,140,400,14,"#36536B",{r:0});
+    S.append(sv("path",{d:"M40 140 L40 "+top+" L300 140 Z",fill:surf==="carpet"?"#5A3F55":"#2F4A60",stroke:"#8FA6B5","stroke-width":2}));
+    line(S,26,140,26,top,GR,3);txt(S,20,170,"h = "+h.toFixed(2)+" m",{a:"start",z:15,f:GR});
+    if(v.go){box(S,330,124,30,14,KI,{r:3});line(S,296,128,320,128,"#fff",2);line(S,304,134,322,134,"#fff",2);}
+    else{var a=Math.atan2(140-top,260),cx=46+12*Math.cos(a),cy=top+12*Math.sin(a);var gC=sv("g",{transform:"translate("+cx+" "+cy+") rotate("+(a*180/Math.PI)+")"});gC.append(sv("rect",{x:-2,y:-16,width:30,height:14,rx:3,fill:KI}));S.append(gC);}
+    bars(S,176,[["Gravitational",v.go?0:eg,GR],["Kinetic",v.go?ek:0,KI],["Thermal",v.go?et:0,TH]],5.88);
+    return {h:h,eg:eg,ek:ek,et:et};
+  }
+  function goBtn(){var b=btn("Let it go","cfr-go",function(){v.go=!v.go;draw();});b.style.justifySelf="start";upd.push(function(){b.textContent=v.go?"Put it back at the top":"Let it go";});$("c").append(b);}
+  function heightRow(){row(function(){return "Release height";},function(){return (v.h/10).toFixed(2)+" m";},"Lower the cart","Raise the cart",function(d){v.h=clamp(v.h+d,2,12);v.go=false;});}
+  var LD=[["Hay bale",25],["Canoe",30],["Steel beam",400]],GOAL=1176;
+  var G=[
+   {q:"Where is the energy at the top of the ramp? Raise the cart until it stores 4.90 J, then let it go.",set:function(){v.h=2;v.go=false;heightRow();goBtn();},
+    draw:function(){var r=ramp(0.03,"smooth"),right=v.h===10;
+      head(v.go?"At the bottom":"At the top","0.50 kg cart, smooth track");
+      if(!v.go)return right?[false,"4.90 J in the gravitational store.","Now let it go and watch where the energy moves."]:[false,"Gravitational store: "+J(r.eg)+".",v.h<10?"Raise the cart higher. A higher cart has a bigger gravitational store.":"That is more than 4.90 J. Lower the cart a little."];
+      return right?[true,"It was in the gravitational store!","At the top the energy was in the gravitational store of the cart and Earth, and rolling down moved most of it to the kinetic store."]:[false,"The energy moved to the kinetic store.","But the cart started with "+J(r.eg)+", not 4.90 J. Put it back and change the height."];}},
+   {q:"Now the ramp is carpet. Get 3 J or more into the cart\u2019s kinetic store at the bottom.",set:function(){v.h=6;v.go=false;heightRow();goBtn();},
+    draw:function(){var r=ramp(0.30,"carpet");
+      head(v.go?"At the bottom":"At the top","0.50 kg cart, carpet");
+      if(!v.go)return [false,"Gravitational store: "+J(r.eg)+".","Let it go and see how much reaches the kinetic store."];
+      return r.ek>=3?[true,J(r.ek)+" reached the kinetic store!","Carpet sends more energy to the thermal store, so the cart needed a bigger gravitational store at the start."]:[false,"Only "+J(r.ek)+" reached the kinetic store.","Friction on the carpet sent "+J(r.et)+" to the thermal store. Start the cart higher."];}},
+   {q:"A hoist did 1176 J of work lifting a load at a steady speed. Which load did it lift, and how high?",set:function(){v.l=0;v.h=1;var w=el("div","esp-ls");w.setAttribute("role","group");w.setAttribute("aria-label","Load");LD.forEach(function(x,i){var b=btn(x[0]+" "+x[1]+" kg","esp-o",function(){v.l=i;draw();});upd.push(function(){b.setAttribute("aria-pressed",v.l===i);});w.append(b);});$("c").append(w);
+      row(function(){return "Lift height";},function(){return v.h+" m";},"Lift it less","Lift it higher",function(d){v.h=clamp(v.h+d,1,12);});},
+    draw:function(){var L=LD[v.l],F=Math.round(L[1]*GV*10)/10,W=Math.round(L[1]*GV*v.h*10)/10,y=190-24-v.h*13,wd=v.l===2?110:60,S=pic(400,300,L[0]+" of "+L[1]+" kilograms lifted "+v.h+" metres. Its gravitational store gains "+grp(W)+" joules. The goal is "+GOAL+" joules.");
+      box(S,0,190,400,14,"#36536B",{r:0});box(S,60,14,8,176,"#8FA6B5",{r:2});box(S,60,14,140,6,"#8FA6B5",{r:2});S.append(sv("circle",{cx:196,cy:26,r:8,fill:"none",stroke:"#fff","stroke-width":2}));
+      line(S,196,34,196,y,"#fff",2);box(S,196-wd/2,y,wd,24,"#E3B04B",{r:3});txt(S,196,y+18,L[1]+" kg",{z:15,f:"#12263A"});
+      line(S,290,190,290,y+24,GR,3);txt(S,300,Math.max(30,(190+y+24)/2+6),"h = "+v.h+" m",{a:"start",z:16,f:GR});
+      bars(S,226,[["Work done",W,"#B8CF5A",grp(W)+" J"],["Gravitational",W,GR,"+"+grp(W)+" J"]],2*GOAL,GOAL);
+      head("+"+grp(W)+" J",L[0]+": "+F+" N \u00d7 "+v.h+" m");
+      if(W===GOAL)return [true,"1176 J exactly!","Lifting the 294 N canoe 4 m at a steady speed does 1176 J of work, and that is how much its gravitational store gains."];
+      if(v.l===0&&(v.h===4||v.h===5))return [false,grp(W)+" J is "+(W<GOAL?"too little":"too much")+".","The hay bale would need about 4.8 m, but the hoist stops only at whole metres. Try another load."];
+      if(v.l===2)return [false,grp(W)+" J is far too much.","Even 1 m does 3920 J of work on the steel beam. Try a lighter load."];
+      return W<GOAL?[false,grp(W)+" J is too little.","Work = "+F+" N \u00d7 "+v.h+" m. Lift it higher or pick a heavier load."]:[false,grp(W)+" J is too much.","Work = "+F+" N \u00d7 "+v.h+" m. Lift it less or pick a lighter load."];}},
+   {q:"Halfway down the hill, some energy seems to be missing. Set the thermal store so the total stays 5880 J.",set:function(){v.t=0;row(function(){return "Thermal store";},function(){return v.t*100+" J";},"Less in the thermal store","More in the thermal store",function(d){v.t=clamp(v.t+d,0,20);});},
+    draw:function(){var t=v.t*100,tot=2940+2640+t,S=pic(400,300,"A toboggan halfway down a 10 m hill. Gravitational store 2940 J, kinetic store 2640 J, thermal store "+t+" J. Total "+tot+" J. At the top the total was 5880 J.");
+      S.append(sv("path",{d:"M0 140 L0 34 L22 34 C90 48 178 98 246 120 L400 120 L400 140 Z",fill:"#D5DEE6",stroke:"#8FA6B5","stroke-width":3}));
+      txt(S,8,22,"10 m",{a:"start",z:15});
+      var gT=sv("g",{transform:"translate(134 69) rotate(24)"});gT.append(sv("rect",{x:-16,y:-4,width:32,height:7,rx:3,fill:KI}));gT.append(sv("circle",{cx:2,cy:-12,r:7,fill:TH}));S.append(gT);
+      bars(S,150,[["Gravitational",2940,GR,"2940 J"],["Kinetic",2640,KI,"2640 J"],["Thermal",t,TH,t+" J"],["Total",tot,tot===5880?GOLD:"#D5DEE6",tot+" J"]],7000,5880);
+      txt(S,136+5880/7000*180,296,"5880 J at the top",{z:14,f:GOLD});
+      head("Halfway down","60 kg rider and toboggan");
+      if(tot===5880)return [true,"The total is 5880 J again!","Energy is not destroyed, so friction with the snow must have sent the missing 300 J to the thermal store."];
+      return tot<5880?[false,"Total: "+tot+" J.",(5880-tot)+" J is missing. Energy is not destroyed, so where did friction with the snow send it?"]:[false,"Total: "+tot+" J.","That is more than the 5880 J at the top. The total cannot grow unless energy enters the system."];}}];
+  function start(i){g=i;v={};upd=[];$("c").textContent="";G[i].set();draw();}
+  function draw(){
+    upd.forEach(function(f){f();});
+    var T=G[g],r=T.draw(),ok=r[0],done,s=$("s"),p=el("p"),Jb=$("j"),N=G.length;
+    if(ok)CFR.solve(g);done=CFR.done();
+    s.className="cfr-say"+(ok?" win":"");s.textContent="";p.append(el("strong",null,r[1])," "+r[2]);s.append(p);
+    if(ok){var nx=G.map(function(_,i){return i;}).filter(function(i){return done.indexOf(i)<0;})[0];s.append(btn(nx===undefined?"Keep going: open the lessons":"Next challenge","cfr-go",function(){if(nx===undefined)document.querySelector("[role=tab]").click();else{start(nx);$("q").focus();}}));}
+    $("k").textContent="Challenge "+(g+1)+" of "+N;$("q").textContent=T.q;
+    if(!Jb.firstChild){G.forEach(function(_,i){Jb.append(btn("","n",function(){start(i);}));});Jb.append(btn("Start this one over","cfr-text",function(){start(g);}));}
+    G.forEach(function(_,i){var b=Jb.children[i],d=done.indexOf(i)>-1;b.textContent=d?"\u2713":i+1;b.classList.toggle("done",d);b.setAttribute("aria-pressed",i===g);b.setAttribute("aria-label","Challenge "+(i+1)+(d?", solved":""));});
+  }
+  start(0);
+})();
+</script>
