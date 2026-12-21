@@ -1,0 +1,110 @@
+<style>
+#scp-v{width:100%;max-width:520px}#scp-v svg{display:block;width:100%;height:auto;font:700 18px/1 'Atkinson Hyperlegible','Segoe UI',sans-serif}
+#scp-n{font:800 32px/1.1 'Bricolage Grotesque','Segoe UI',sans-serif;display:block}
+#scp-c{display:grid;gap:10px}#scp-c output{white-space:nowrap}#scp-c .cfr-go{justify-self:start}
+.scp-o{min-height:48px;border:2px solid var(--cfr-ink);border-radius:999px;background:none;color:var(--cfr-ink);padding:8px 20px;justify-self:start}
+</style>
+<div class="cfr-see"><div id="scp-v"></div><p><strong id="scp-n"></strong><span id="scp-f"></span></p></div>
+<div class="cfr-do"><p class="cfr-kick" id="scp-k"></p><h2 id="scp-q" tabindex="-1"></h2><div id="scp-c"></div>
+<div class="cfr-say" id="scp-s" role="status"></div><div class="cfr-jump" id="scp-j"></div></div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById("scp-"+i);},g=0,v={},upd=[];
+  function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;}
+  function btn(x,c,f,l){var b=el("button",c,x);b.type="button";if(l)b.setAttribute("aria-label",l);b.addEventListener("click",f);return b;}
+  function sv(t,a,x){var n=document.createElementNS("http://www.w3.org/2000/svg",t);for(var k in a)n.setAttribute(k,a[k]);if(x!=null)n.textContent=x;return n;}
+  function pic(w,h,label){var s=sv("svg",{viewBox:"0 0 "+w+" "+h,role:"img","aria-label":label});$("v").textContent="";$("v").append(s);return s;}
+  function txt(s,x,y,t,o){o=o||{};s.append(sv("text",{x:x,y:y,style:"font:700 "+(o.z||18)+"px/1 'Atkinson Hyperlegible','Segoe UI',sans-serif;letter-spacing:0;text-anchor:"+(o.a||"middle")+";fill:"+(o.f||"#fff")},t));}
+  function box(s,x,y,w,h,f,o){o=o||{};s.append(sv("rect",{x:x,y:y,width:Math.max(0,w),height:Math.max(0,h),rx:o.r==null?6:o.r,fill:f,stroke:o.s||"none","stroke-width":o.w||0}));}
+  function line(s,x1,y1,x2,y2,c,w,d){var a={x1:x1,y1:y1,x2:x2,y2:y2,stroke:c,"stroke-width":w||3};if(d)a["stroke-dasharray"]=d;s.append(sv("line",a));}
+  function arrow(s,x1,y1,x2,y2,c){var L=Math.hypot(x2-x1,y2-y1);if(L<3)return;var u=(x2-x1)/L,w=(y2-y1)/L,h=Math.min(16,L*.7),X=x2-u*h,Y=y2-w*h;line(s,x1,y1,X,Y,c,7);s.append(sv("polygon",{points:[x2,y2,X-w*10,Y+u*10,X+w*10,Y-u*10].join(" "),fill:c}));}
+  // a + (proton side) or − (electron) marker
+  function mark(s,x,y,pos,r){r=r||9;s.append(sv("circle",{cx:x,cy:y,r:r,fill:pos?"#FF8A5C":"#7FD0FF",stroke:"#12263A","stroke-width":1.5}));txt(s,x,y+r*.55,pos?"+":"\u2212",{z:r*1.7,f:"#12263A"});}
+  // a row with - and + buttons. name() and val() are read again after every change
+  function row(name,val,less,more,step){var r=el("div","cfr-row"),b=el("b"),o=val?el("output"):null;r.append(b,btn("\u2212","cfr-step",function(){step(-1);draw();},less));if(o)r.append(o);r.append(btn("+","cfr-step up",function(){step(1);draw();},more));
+    upd.push(function(){b.textContent=name();if(o)o.textContent=val();});$("c").append(r);}
+  function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+  function head(n,f){$("n").textContent=n;$("f").textContent=f;}
+  function sign(n){return n>0?"+"+n:n<0?"\u2212"+(-n):"0";}
+  var SER=["Dry skin","Glass","Human hair","Nylon","Wool","Silk","Paper","Cotton","Rubber balloon","Polyester","Plastic wrap","Vinyl (PVC)","Teflon"],BAL=8;
+  function lc(s){return s==="Teflon"?s:s.charAt(0).toLowerCase()+s.slice(1);}
+  var TP={T:["top tape (T)","#FFD166"],B:["bottom tape (B)","#C9A0FF"],P:["paper strip (P)","#FFFFFF"]},TK=["T","B","P"];
+  function balloon(S,x,y,rx,ry){S.append(sv("path",{d:"M"+x+" "+(y+ry)+" l-6 10 h12 z",fill:"#D86A9C"}));S.append(sv("path",{d:"M"+x+" "+(y+ry+10)+" q10 20 -4 40",fill:"none",stroke:"#D5DEE6","stroke-width":2}));
+    S.append(sv("ellipse",{cx:x,cy:y,rx:rx,ry:ry,fill:"#D86A9C",stroke:"#fff","stroke-width":2}));}
+  var G=[
+   {q:"Can you make a balloon stick to a wall?",set:function(){v.e=0;v.d=6;v.go=0;
+      var r=btn("Rub the balloon on your hair","scp-o",function(){v.e=Math.min(6,v.e+2);v.go=0;draw();});upd.push(function(){r.textContent=v.e?"Rub it on your hair again":"Rub the balloon on your hair";});$("c").append(r);
+      row(function(){return "Distance";},function(){return v.d+" cm";},"Move the balloon 1 centimetre closer","Move the balloon 1 centimetre farther",function(k){v.d=clamp(v.d+k,0,10);v.go=0;});
+      var L=btn("Let go","cfr-go",function(){v.go=1;draw();});$("c").append(L);},
+    draw:function(){var e=v.e,d=v.d,stick=v.go&&e>0&&d===0,fall=v.go&&!stick,bx=250-d*19,by=fall?186:110,sh=e?Math.min(12,e*2.4/(d+1)):0,i,j,
+      S=pic(400,260,(e?"A balloon with "+e+" extra electrons":"A neutral balloon")+(d?", "+d+" centimetres from":", touching")+" a neutral wall. "+(stick?"It sticks.":fall?"It dropped to the floor.":"You are holding it."));
+      line(S,0,251,400,251,"#36536B",3);box(S,300,0,100,250,"#24405A",{r:0});
+      for(i=0;i<3;i++)for(j=0;j<5;j++){var cx=322+i*28,cy=34+j*44;mark(S,cx,cy-7,1,7);mark(S,cx+sh,cy+8,0,6);}
+      balloon(S,bx,by,50,62);
+      [[-20,-28],[20,-28],[-26,4],[26,4],[0,32],[0,-2]].slice(0,e).forEach(function(p){mark(S,bx+p[0],by+p[1],0,9);});
+      if(!e)txt(S,bx,by+6,"neutral",{z:16});
+      if(d&&!fall){line(S,bx+50,by-74,300,by-74,"#FFD166",3,"6 5");txt(S,Math.max(bx+50+24,(bx+350)/2),by-84,d+" cm",{f:"#FFD166",z:17});}
+      head(e?"Balloon: \u2212"+e:"Neutral balloon",(d?d+" cm from the wall":"touching the wall")+" \u00b7 the wall is still neutral overall");
+      return stick?[true,"It sticks!","The balloon's extra electrons push the wall's electrons a tiny bit away inside each atom, so the near surface is slightly positive and pulls the balloon in."]
+       :fall&&!e?[false,"It drops.","A neutral balloon and a neutral wall do not push or pull on each other. Give the balloon a charge first."]
+       :fall?[false,"It drops.","From "+d+" cm away the pull is too weak to hold it. The pull grows as the balloon gets closer."]
+       :!e?[false,"The balloon is neutral.","It has as many electrons as protons. Rub it, or let go and see what happens."]
+       :d?[false,"The balloon is \u2212"+e+".","Your hair lost electrons to the balloon. Watch the wall's electrons as you move closer."]
+       :[false,"Touching the wall.","Now let go."];}},
+   {q:"Give the balloon 6 extra electrons. What should you rub it with?",set:function(){v.m=10;v.t=0;
+      row(function(){return "Rub with: "+SER[v.m];},null,"Choose a material higher on the rubbing series","Choose a material lower on the rubbing series",function(k){v.m=clamp(v.m+k,0,12);v.t=0;});
+      var r=btn("Rub them together","scp-o",function(){v.t=Math.min(6,v.t+2);draw();});$("c").append(r);},
+    draw:function(){var m=v.m,t=v.t,net=m<BAL?-t:m>BAL?t:0,S=pic(380,300,"Rubbing series with the balloon and "+lc(SER[m])+" marked. Balloon charge "+sign(net)+", "+lc(SER[m])+" charge "+sign(-net)+".");
+      txt(S,4,17,"Loses electrons (+)",{a:"start",z:16,f:"#FFB59A"});
+      SER.forEach(function(n,i){var y=44+i*19,on=i===m||i===BAL;if(on)box(S,0,y-15,190,20,i===m?"#FFD166":"#7FD0FF",{r:4});txt(S,6,y,(i+1)+". "+n,{a:"start",z:17,f:on?"#12263A":"#D5DEE6"});});
+      txt(S,4,294,"Gains electrons (\u2212)",{a:"start",z:16,f:"#9FDDFF"});
+      balloon(S,296,82,46,56);txt(S,296,92,sign(net),{z:30,f:"#fff"});txt(S,296,18,"balloon",{z:16,f:"#D5DEE6"});
+      box(S,214,190,162,76,"#36536B",{r:10,s:"#FFD166",w:2});txt(S,295,218,SER[m],{z:16});txt(S,295,250,sign(-net),{z:26});
+      if(t&&m!==BAL){if(net<0)arrow(S,250,186,250,128,"#7FD0FF");else arrow(S,250,128,250,186,"#7FD0FF");txt(S,238,164,"e\u2212",{a:"end",z:16,f:"#7FD0FF"});}
+      head("Balloon: "+sign(net),"rubbed with "+lc(SER[m])+(t?", "+t/2+(t===2?" rub":" rubs"):""));
+      return net===-6?[true,"Balloon: \u22126!","The balloon is lower on the rubbing series than "+lc(SER[m])+", so it holds electrons more tightly and takes them."]
+       :!t?[false,"Both start neutral.","Rub them together and see which one takes electrons."]
+       :m===BAL?[false,"No change.","Both are rubber balloons. The same material holds electrons equally tightly, so almost no electrons move."]
+       :net>0?[false,"The balloon turned positive: +"+t+".",SER[m]+" is lower on the list, so it pulled electrons off the balloon. Try a material higher up."]
+       :[false,"The balloon is \u2212"+t+" and "+lc(SER[m])+" is +"+t+".","No charge was made: electrons only moved. Rub again."];}},
+   {q:"Prove a strip of tape is charged. Hang two strips that push apart.",set:function(){v.a=0;v.b=2;
+      row(function(){return "Left: "+TP[TK[v.a]][0];},null,"Previous choice for the left strip","Next choice for the left strip",function(k){v.a=(v.a+k+3)%3;});
+      row(function(){return "Right: "+TP[TK[v.b]][0];},null,"Previous choice for the right strip","Next choice for the right strip",function(k){v.b=(v.b+k+3)%3;});},
+    draw:function(){var a=TK[v.a],b=TK[v.b],r=a==="P"&&b==="P"?0:a==="P"||b==="P"?1:a===b?2:1,ang=[0,-7,16][r],word=["Nothing happens","Attract","Repel"][r],
+      S=pic(400,215,"A "+TP[a][0]+" and a "+TP[b][0]+" hang from a ruler. "+word+".");
+      box(S,70,18,260,12,"#8FA6B5",{r:3});
+      [[170,a,ang],[230,b,-ang]].forEach(function(p){var gr=sv("g",{transform:"rotate("+p[2]+" "+p[0]+" 30)"});S.append(gr);box(gr,p[0]-15,30,30,160,TP[p[1]][1],{r:3,s:"#12263A",w:1.5});txt(gr,p[0],120,p[1],{z:22,f:"#12263A"});});
+            head(word,TP[a][0]+" and "+TP[b][0]);
+      return r===2?[true,"They repel!","Only like charges repel, so pushing apart proves both strips are charged."]
+       :!r?[false,"Nothing happens.","Both paper strips are neutral, so there is no push or pull."]
+       :a==="P"||b==="P"?[false,"They attract.","A charged strip also attracts the neutral paper, so attraction cannot prove a strip is charged."]
+       :[false,"They attract.","T and B have opposite charges. But attraction also happens with a neutral strip, so it is not a sure test."];}},
+   {q:"It is a humid summer day. Shuffle across the carpet and get a spark from the doorknob.",set:function(){v.s=12;v.r=0;
+      row(function(){return "Steps across the carpet";},function(){return v.s;},"Take 2 fewer steps","Take 2 more steps",function(k){v.s=clamp(v.s+2*k,0,30);v.r=0;});
+      var r=btn("Reach for the doorknob","cfr-go",function(){v.r=1;draw();});$("c").append(r);},
+    draw:function(){var s=v.s,q=Math.round(Math.min(30,s*.25)),sp=v.r&&q>=4,hx=v.r?(sp?312-Math.max(26,q*4):311):200,i,
+      S=pic(400,210,(v.r?(sp?"A spark jumps from your finger to the metal doorknob.":"Your finger touches the doorknob. No spark."):"Your finger carries "+q+" units of extra electrons.")+" "+s+" steps on a humid day.");
+      txt(S,10,24,"humid summer day",{a:"start",z:16,f:"#9FDDFF"});
+      box(S,0,180,400,30,"#6B4A6E",{r:0});txt(S,10,201,"carpet: "+s+" steps",{a:"start",z:15});
+      box(S,312,0,88,180,"#24405A",{r:0});S.append(sv("circle",{cx:326,cy:98,r:13,fill:"#D5DEE6",stroke:"#12263A","stroke-width":2}));txt(S,356,146,"metal knob",{z:14,f:"#D5DEE6"});
+      box(S,hx-150,84,150,28,"#F0D3B6",{r:14,s:"#12263A",w:1.5});txt(S,hx-75,136,"your finger",{z:15,f:"#D5DEE6"});
+      if(!v.r)for(i=0;i<Math.min(8,q);i++)mark(S,hx-14-i*16,98,0,7);
+      if(sp){var p="M"+(hx+2)+" 98",n=5;for(i=1;i<=n;i++)p+=" L"+(hx+2+(313-hx-2)*i/n)+" "+(98+(i===n?0:(i%2?-9:9)));S.append(sv("path",{d:p,fill:"none",stroke:"#FFD166","stroke-width":4,"stroke-linejoin":"round"}));txt(S,hx+8,62,"SNAP",{z:22,f:"#FFD166"});}
+      head(v.r?(sp?"Spark!":"No spark"):q+" units of extra electrons",v.r?"you are neutral again":"after "+s+" steps (model units)");
+      return sp?[true,"Snap! A spark.","Damp air carries charge away as you walk, so it takes many more steps to build enough charge for the electrons to jump the air gap."]
+       :v.r?[false,"No spark you can feel.",q?"Your small charge flowed away quietly. Damp air had already carried most of it off. Take more steps.":"You had no extra charge to lose. Take some steps first."]
+       :[false,"You carry "+q+(q===1?" unit":" units")+" of extra electrons.",s?"Humid air carries much of the charge away as you walk. Reach for the doorknob to test it.":"Take some steps across the carpet."];}}];
+  function start(i){g=i;v={};upd=[];$("c").textContent="";G[i].set();draw();}
+  function draw(){
+    upd.forEach(function(f){f();});
+    var T=G[g],r=T.draw(),ok=r[0],done,s=$("s"),p=el("p"),J=$("j"),N=G.length;
+    if(ok)CFR.solve(g);done=CFR.done();
+    s.className="cfr-say"+(ok?" win":"");s.textContent="";p.append(el("strong",null,r[1])," "+r[2]);s.append(p);
+    if(ok){var nx=G.map(function(_,i){return i;}).filter(function(i){return done.indexOf(i)<0;})[0];s.append(btn(nx===undefined?"Keep going: open the lessons":"Next challenge","cfr-go",function(){if(nx===undefined)document.querySelector("[role=tab]").click();else{start(nx);$("q").focus();}}));}
+    $("k").textContent="Challenge "+(g+1)+" of "+N;$("q").textContent=T.q;
+    if(!J.firstChild){G.forEach(function(_,i){J.append(btn("","n",function(){start(i);}));});J.append(btn("Start this one over","cfr-text",function(){start(g);}));}
+    G.forEach(function(_,i){var b=J.children[i],d=done.indexOf(i)>-1;b.textContent=d?"\u2713":i+1;b.classList.toggle("done",d);b.setAttribute("aria-pressed",i===g);b.setAttribute("aria-label","Challenge "+(i+1)+(d?", solved":""));});
+  }
+  start(0);
+})();
+</script>

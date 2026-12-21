@@ -1,0 +1,115 @@
+<style>
+#cep-v{width:100%;max-width:520px}#cep-v svg{display:block;width:100%;height:auto;font:700 18px/1 'Atkinson Hyperlegible','Segoe UI',sans-serif}
+#cep-n{font:800 32px/1.1 'Bricolage Grotesque','Segoe UI',sans-serif;display:block}
+#cep-c{display:grid;gap:10px}#cep-c output{white-space:nowrap}
+.cep-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.cep-o{min-height:48px;border:2px solid var(--cfr-ink);border-radius:14px;background:none;color:var(--cfr-ink);padding:6px 12px;text-align:left;display:flex;align-items:center;gap:10px;font-size:17px!important}
+.cep-o i{flex:0 0 18px;height:18px;border-radius:50%;border:2px solid #12263A}
+.cep-o[aria-pressed=true]{background:var(--cfr-btn);color:var(--cfr-btni)}
+.cep-o[aria-pressed=true]::after{content:"\2713";margin-left:auto}
+</style>
+<div class="cfr-see"><div id="cep-v"></div><p><strong id="cep-n"></strong><span id="cep-f"></span></p></div>
+<div class="cfr-do"><p class="cfr-kick" id="cep-k"></p><h2 id="cep-q" tabindex="-1"></h2><div id="cep-c"></div>
+<div class="cfr-say" id="cep-s" role="status"></div><div class="cfr-jump" id="cep-j"></div></div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById("cep-"+i);},g=0,v={},upd=[];
+  function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;}
+  function btn(x,c,f,l){var b=el("button",c,x);b.type="button";if(l)b.setAttribute("aria-label",l);b.addEventListener("click",f);return b;}
+  function sv(t,a,x){var n=document.createElementNS("http://www.w3.org/2000/svg",t);for(var k in a)n.setAttribute(k,a[k]);if(x!=null)n.textContent=x;return n;}
+  function pic(w,h,label){var s=sv("svg",{viewBox:"0 0 "+w+" "+h,role:"img","aria-label":label});$("v").textContent="";$("v").append(s);return s;}
+  function txt(s,x,y,t,o){o=o||{};s.append(sv("text",{x:x,y:y,style:"font:700 "+(o.z||18)+"px/1 'Atkinson Hyperlegible','Segoe UI',sans-serif;letter-spacing:0;text-anchor:"+(o.a||"middle")+";fill:"+(o.f||"#fff")},t));}
+  function line(s,x1,y1,x2,y2,c,w,d){var a={x1:x1,y1:y1,x2:x2,y2:y2,stroke:c,"stroke-width":w||3};if(d)a["stroke-dasharray"]=d;s.append(sv("line",a));}
+  function arrow(s,x1,y1,x2,y2,c){var L=Math.hypot(x2-x1,y2-y1);if(L<3)return;var u=(x2-x1)/L,w=(y2-y1)/L,h=Math.min(16,L*.7),X=x2-u*h,Y=y2-w*h;line(s,x1,y1,X,Y,c,7);s.append(sv("polygon",{points:[x2,y2,X-w*10,Y+u*10,X+w*10,Y-u*10].join(" "),fill:c}));}
+  // a row with - and + buttons. name() and val() are read again after every change
+  function row(name,val,less,more,step){var r=el("div","cfr-row"),b=el("b"),o=val?el("output"):null;r.append(b,btn("\u2212","cfr-step",function(){step(-1);draw();},less));if(o)r.append(o);r.append(btn("+","cfr-step up",function(){step(1);draw();},more));
+    upd.push(function(){b.textContent=name();if(o)o.textContent=val();});$("c").append(r);}
+  function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+  function head(n,f){$("n").textContent=n;$("f").textContent=f;}
+  function list(a){return a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];}
+  // organelles: key, button name, colour, what it does (from Lesson 4 to 6)
+  var P={mem:["Cell membrane","#5FC8D4","Nothing controls what enters and leaves the cell."],nuc:["Nucleus","#C49BFF","Nothing holds the cell\u2019s instructions or controls its activities."],cyt:["Cytoplasm","#3E7A5C","The organelles have no jelly-like fluid to sit in."],
+    mit:["Mitochondria","#E9A050","Nothing releases energy from food."],rib:["Ribosomes","#FFFFFF","Nothing builds proteins."],vac:["Vacuole","#7FB0F0","Nothing stores water, food and wastes."],
+    wal:["Cell wall","#D9B670","A plant cell needs a stiff layer outside the membrane."],chl:["Chloroplasts","#7BCB7F",""],dna:["DNA loop","#FF8A80",""],fla:["Flagellum","#FFD166",""]};
+  function parts(keys){var w=el("div","cep-g");keys.forEach(function(k){var b=btn("","cep-o",function(){v.on[k]=!v.on[k];draw();}),d=el("i");d.style.background=P[k][1];d.setAttribute("aria-hidden","true");b.append(d,P[k][0]);
+    upd.push(function(){b.setAttribute("aria-pressed",!!v.on[k]);});w.append(b);});$("c").append(w);}
+  function has(){return Object.keys(v.on).filter(function(k){return v.on[k];});}
+  function names(ks){return ks.map(function(k){return P[k][0].toLowerCase();});}
+  // draw a cell. box: plant style (wall shape), bac: bacterium capsule
+  function cell(S,o,kind){
+    var bac=kind==="bac",x=bac?60:50,y=bac?80:30,w=bac?280:300,h=bac?140:236,r=bac?70:(o.wal?12:110),mx=x+w/2,my=y+h/2;
+    if(bac&&o.fla){var d="M"+(x+w-4)+" "+my;for(var i=1;i<=4;i++)d+=" q 6 "+(i%2?-22:22)+" 14 0";S.append(sv("path",{d:d,fill:"none",stroke:P.fla[1],"stroke-width":5,"stroke-linecap":"round"}));}
+    if(o.wal)S.append(sv("rect",{x:x-10,y:y-10,width:w+20,height:h+20,rx:r+8,fill:"none",stroke:P.wal[1],"stroke-width":10}));
+    S.append(sv("rect",{x:x,y:y,width:w,height:h,rx:r,fill:o.cyt?P.cyt[1]:"none",stroke:o.mem?P.mem[1]:"#8FA6B5","stroke-width":o.mem?5:2,"stroke-dasharray":o.mem?"":"6 8"}));
+    if(o.vac){if(kind==="plant")S.append(sv("rect",{x:x+145,y:y+40,width:125,height:h-80,rx:30,fill:P.vac[1],"fill-opacity":.55,stroke:P.vac[1],"stroke-width":3}));
+      else[[x+200,y+60],[x+180,y+190]].forEach(function(p){S.append(sv("circle",{cx:p[0],cy:p[1],r:13,fill:P.vac[1],"fill-opacity":.6,stroke:P.vac[1],"stroke-width":2}));});}
+    if(o.chl)[[x+40,y+40],[x+50,y+200],[x+260,y+30],[x+262,y+205],[x+95,y+120]].forEach(function(p){S.append(sv("ellipse",{cx:p[0],cy:p[1],rx:20,ry:11,fill:P.chl[1],stroke:"#2E5A31","stroke-width":2}));});
+    if(o.mit)(bac?[[mx+60,my-35],[mx+75,my+35]]:[[x+75,y+168],[x+212,y+214]]).forEach(function(p){S.append(sv("ellipse",{cx:p[0],cy:p[1],rx:24,ry:12,fill:P.mit[1],stroke:"#8A4A10","stroke-width":2}));});
+    if(o.nuc)S.append(sv("circle",{cx:bac?mx-30:x+85,cy:bac?my:y+95,r:bac?32:36,fill:P.nuc[1],stroke:"#6B3FA0","stroke-width":3}));
+    if(o.dna){var c=o.nuc?[bac?mx-30:x+85,bac?my:y+95]:[mx,my];S.append(sv("ellipse",{cx:c[0],cy:c[1],rx:o.nuc?18:46,ry:o.nuc?12:24,fill:"none",stroke:P.dna[1],"stroke-width":4,"stroke-dasharray":"10 3"}));}
+    if(o.rib)(bac?[[40,30],[70,105],[95,22],[150,118],[205,25],[235,100],[30,85],[120,40],[180,112],[255,60],[60,60],[215,85]]:[[30,80],[45,150],[30,215],[60,120],[100,30],[150,22],[125,210],[100,160],[140,140],[285,80],[280,170],[50,30],[90,200],[285,130]]).forEach(function(q){S.append(sv("circle",{cx:x+q[0],cy:y+q[1],r:3.5,fill:"#fff"}));});
+  }
+  // challenge 1: lens values and the field of view table from Investigation 1 and 2 (10x eyepiece: 40x 4.5 mm, 100x 1.8 mm, 400x 0.45 mm)
+  var EY=[5,10,15],OB=[4,10,40,100],FOV={40:"4.5 mm",100:"1.8 mm",400:"0.45 mm"},CH=[[0,0,0],[70,-25,1],[-62,38,2],[18,78,0],[-78,-58,1],[118,55,2],[-10,-88,0],[160,-70,1],[-140,-10,2],[60,140,0],[380,210,1],[-900,320,2],[1150,-760,0],[-320,-1180,1],[1450,880,2],[-1300,-600,0],[600,-300,1]];
+  var G=[
+   {q:"A cheek cell is about 60 \u00b5m wide. Set the lenses so it looks 400 times wider.",set:function(){v.e=2;v.o=0;
+      row(function(){return "Eyepiece "+EY[v.e]+"\u00d7";},null,"Weaker eyepiece","Stronger eyepiece",function(d){v.e=clamp(v.e+d,0,2);});
+      row(function(){return "Objective "+OB[v.o]+"\u00d7";},null,"Weaker objective","Stronger objective",function(d){v.o=clamp(v.o+d,0,3);});},
+    draw:function(){var e=EY[v.e],o=OB[v.o],t=e*o,f=180000/t,k=130/(f/2),S=pic(400,300,"Microscope view at "+t+" times. Cheek cells, each about 60 micrometres wide, look "+(t<100?"like tiny specks":t<400?"small":"large enough to see a nucleus")+".");
+      var d=sv("defs");d.append(sv("clipPath",{id:"cep-clip"}));d.firstChild.append(sv("circle",{cx:200,cy:140,r:130}));S.append(d);
+      S.append(sv("circle",{cx:200,cy:140,r:134,fill:"#F8F5E6",stroke:"#8FA6B5","stroke-width":8}));
+      var gp=sv("g",{"clip-path":"url(#cep-clip)"});S.append(gp);
+      CH.forEach(function(c){var r=30*k,cx=200+c[0]*k,cy=140+c[1]*k;gp.append(sv("ellipse",{cx:cx,cy:cy,rx:r*(1+c[2]*.08),ry:r*(.86-c[2]*.05),transform:"rotate("+(c[2]*35)+" "+cx+" "+cy+")",fill:"#F2C8C0",stroke:"#B98B3E","stroke-width":Math.max(1,r/14)}));
+        if(r>=10)gp.append(sv("circle",{cx:cx+r*.15,cy:cy-r*.1,r:r*.24,fill:"#6B3FA0"}));});
+      txt(S,200,294,e+"\u00d7 eyepiece \u00d7 "+o+"\u00d7 objective",{z:17,f:"#D5DEE6"});
+      head(t+"\u00d7",e===10&&FOV[t]?"field of view about "+FOV[t]:"total magnification");
+      return t===400?[true,"10 \u00d7 40 = 400\u00d7.","Total magnification is the eyepiece times the objective, so the cheek cell now looks 400 times wider and you can see its nucleus."]:
+        [false,e+" \u00d7 "+o+" = "+t+"\u00d7.",t<400?(t<100?"The cells are still tiny specks. Multiply to a bigger total.":"Closer, but not 400\u00d7 yet. Try a stronger lens."):"That is more than 400\u00d7. Try a weaker lens."];}},
+   {q:"Build an onion skin cell. Add every part it needs, and nothing it does not.",set:function(){v.on={};parts(["mem","cyt","nuc","mit","rib","vac","wal","chl"]);},
+    draw:function(){var o=v.on,need=["mem","cyt","nuc","mit","rib","vac","wal"],got=need.filter(function(k){return o[k];}),miss=need.filter(function(k){return !o[k];}),S=pic(400,300,"Onion skin cell model with "+(has().length?list(names(has())):"no parts yet")+".");
+      cell(S,o,"plant");head(got.length+" of 7 parts",o.chl?"plus chloroplasts":"plant cell, onion bulb");
+      if(o.chl)return [false,"An onion bulb cell gets no light.","So it has no chloroplasts. Take them out."];
+      if(!miss.length)return [true,"That is an onion skin cell!","It has a cell wall and a big vacuole like other plant cells, but no chloroplasts, because an onion bulb cell gets no light."];
+      return [false,got.length?"You have "+got.length+" of the 7 parts it needs.":"An empty outline.",P[miss[0]][2]+" Which part does that job?"];}},
+   {q:"Bacteria are cells too. Change this cell into a bacterium.",set:function(){v.on={mem:true,cyt:true,nuc:true,mit:true,rib:true};parts(["wal","mem","cyt","rib","nuc","mit","dna","fla"]);},
+    draw:function(){var o=v.on,S=pic(400,300,"Cell model with "+(has().length?list(names(has())):"no parts")+"."),core=["mem","cyt","rib"].filter(function(k){return !o[k];}),ok=!o.nuc&&!o.mit&&o.dna&&!core.length;
+      cell(S,o,"bac");head(ok?"A bacterium":o.nuc?"A cell with a nucleus":"No nucleus",ok?"about 1 to 2 \u00b5m long, drawn much larger":has().length+(has().length===1?" part":" parts"));
+      if(o.nuc)return [false,"It still has a nucleus.","Bacteria have no nucleus. Take it out."];
+      if(o.mit)return [false,"No nucleus now.","Bacteria have no mitochondria either."];
+      if(core.length)return [false,"Something important is missing.","A bacterium still has a cell membrane, cytoplasm and ribosomes. Add the "+list(names(core))+"."];
+      if(!o.dna)return [false,"Where are its instructions?","Without a nucleus, a bacterium keeps its DNA somewhere else. Add it."];
+      return [true,"That is a bacterium!","It has no nucleus or mitochondria, and its DNA sits in a loop in the cytoplasm"+(o.wal?"":". Most bacteria also have a cell wall")+"."];}},
+   {q:"What is going on inside one cell? Get oxygen in and carbon dioxide out, so the mitochondria can keep releasing energy.",set:function(){v.o=1;v.c=9;
+      row(function(){return "Oxygen outside";},function(){return v.o;},"Less oxygen outside","More oxygen outside",function(d){v.o=clamp(v.o+d,0,12);});
+      row(function(){return "Carbon dioxide outside";},function(){return v.c;},"Less carbon dioxide outside","More carbon dioxide outside",function(d){v.c=clamp(v.c+d,0,12);});},
+    draw:function(){var I={o:3,c:6},o=v.o,c=v.c,oin=o>I.o,cout=c<I.c,ok=oin&&cout,
+        S=pic(400,300,"A cell in water. Oxygen: "+I.o+" inside, "+o+" outside"+(o===I.o?", no overall movement":oin?", diffusing in":", diffusing out")+". Carbon dioxide: "+I.c+" inside, "+c+" outside"+(c===I.c?", no overall movement":cout?", diffusing out":", diffusing in")+".");
+      S.append(sv("rect",{x:4,y:4,width:392,height:256,rx:14,fill:"#1B3550"}));txt(S,16,26,"outside the cell",{a:"start",z:15,f:"#D5DEE6"});
+      S.append(sv("circle",{cx:200,cy:135,r:86,fill:"#1F3A33",stroke:"#5FC8D4","stroke-width":6,"stroke-dasharray":"16 7"}));
+      S.append(sv("ellipse",{cx:200,cy:135,rx:34,ry:17,fill:"#E9A050",stroke:ok?"#FFD166":"#8A4A10","stroke-width":ok?5:2}));txt(S,200,166,"mitochondrion",{z:14,f:"#FBE1CC"});
+      function dot(x,y,k){if(k==="o")S.append(sv("circle",{cx:x,cy:y,r:7,fill:"#7FD0FF"}));else S.append(sv("rect",{x:x-6,y:y-6,width:12,height:12,fill:"#FF8A5C",transform:"rotate(45 "+x+" "+y+")"}));}
+      var IN=[[160,85],[240,85],[155,190],[200,68],[150,110],[250,110],[200,205],[245,190],[270,160]],OUT=[[30,60],[60,240],[340,50],[372,110],[30,180],[350,230],[90,40],[310,22],[22,120],[100,236],[290,245],[376,180],[60,110],[340,170],[120,24],[280,60],[50,150],[360,140],[80,200],[318,205],[150,246],[250,240],[20,230],[384,24]];
+      for(var i=0;i<I.o;i++)dot(IN[i][0],IN[i][1],"o");for(i=0;i<I.c;i++)dot(IN[I.o+i][0],IN[I.o+i][1],"c");
+      for(i=0;i<o;i++)dot(OUT[i*2][0],OUT[i*2][1],"o");for(i=0;i<c;i++)dot(OUT[i*2+1][0],OUT[i*2+1][1],"c");
+      if(o!==I.o)arrow(S,oin?72:150,135,oin?150:72,135,"#7FD0FF");if(c!==I.c)arrow(S,cout?250:330,135,cout?330:250,135,"#FF8A5C");
+      dot(30,280,"o");txt(S,44,286,"oxygen",{a:"start",z:16});dot(150,280,"c");txt(S,164,286,"carbon dioxide",{a:"start",z:16});
+      head(ok?"Energy keeps coming":"Oxygen "+o+" out, "+I.o+" in","glucose + oxygen \u2192 carbon dioxide + water + energy");
+      if(ok)return [true,"The cell can keep releasing energy!","Particles diffuse from where there are more to where there are fewer, so oxygen moves in for respiration and the carbon dioxide it makes moves out."];
+      if(o===I.o)return [false,"Oxygen is even on both sides.","There is no overall movement, so no fresh oxygen reaches the mitochondria."];
+      if(!oin)return [false,"Oxygen is leaving the cell.","There are "+I.o+" oxygen particles inside and only "+o+" outside, so oxygen diffuses out. The mitochondria need it."];
+      if(c===I.c)return [false,"Oxygen diffuses in.","But carbon dioxide is even on both sides, so the waste does not leave."];
+      return [false,"Oxygen diffuses in.","But there is more carbon dioxide outside ("+c+") than inside ("+I.c+"), so the waste cannot leave."];}}];
+  function start(i){g=i;v={};upd=[];$("c").textContent="";G[i].set();draw();}
+  function draw(){
+    upd.forEach(function(f){f();});
+    var T=G[g],r=T.draw(),ok=r[0],done,s=$("s"),p=el("p"),J=$("j"),N=G.length;
+    if(ok)CFR.solve(g);done=CFR.done();
+    s.className="cfr-say"+(ok?" win":"");s.textContent="";p.append(el("strong",null,r[1])," "+r[2]);s.append(p);
+    if(ok){var nx=G.map(function(_,i){return i;}).filter(function(i){return done.indexOf(i)<0;})[0];s.append(btn(nx===undefined?"Keep going: open the lessons":"Next challenge","cfr-go",function(){if(nx===undefined)document.querySelector("[role=tab]").click();else{start(nx);$("q").focus();}}));}
+    $("k").textContent="Challenge "+(g+1)+" of "+N;$("q").textContent=T.q;
+    if(!J.firstChild){G.forEach(function(_,i){J.append(btn("","n",function(){start(i);}));});J.append(btn("Start this one over","cfr-text",function(){start(g);}));}
+    G.forEach(function(_,i){var b=J.children[i],d=done.indexOf(i)>-1;b.textContent=d?"\u2713":i+1;b.classList.toggle("done",d);b.setAttribute("aria-pressed",i===g);b.setAttribute("aria-label","Challenge "+(i+1)+(d?", solved":""));});
+  }
+  start(0);
+})();
+</script>
