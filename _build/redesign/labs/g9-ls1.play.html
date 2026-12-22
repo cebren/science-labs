@@ -1,0 +1,100 @@
+<style>
+#vin-v{width:100%;max-width:520px}#vin-v svg{display:block;width:100%;height:auto}
+#vin-n{font:800 32px/1.1 'Bricolage Grotesque','Segoe UI',sans-serif;display:block}
+#vin-c{display:grid;gap:10px}#vin-c output{white-space:nowrap}#vin-c .cfr-text{justify-self:start}
+.vin-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.vin-h{font-weight:700}
+.vin-o{min-height:48px;border:2px solid var(--cfr-ink);border-radius:14px;background:none;color:var(--cfr-ink);padding:6px 14px;text-align:left}
+.vin-o:disabled,#vin-c .cfr-text:disabled{opacity:.45}.vin-o[aria-pressed=true]{background:var(--cfr-btn);color:var(--cfr-btni)}
+#vin-c .vin-card>b{font-size:18px}#vin-c .vin-card button:disabled{opacity:.35}
+.vin-i{background:var(--cfr-row);border-radius:16px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.vin-i>b{flex:1 1 200px;font-size:18px;line-height:1.3}.vin-i>span{display:flex;flex-wrap:wrap;gap:6px}
+.vin-i .vin-o{min-height:44px;padding:4px 12px;text-align:center}
+@media (max-width:480px){#vin-c .cfr-row>b{font-size:17px}}
+</style>
+<div class="cfr-see"><div id="vin-v"></div><p><strong id="vin-n"></strong><span id="vin-f"></span></p></div>
+<div class="cfr-do"><p class="cfr-kick" id="vin-k"></p><h2 id="vin-q" tabindex="-1"></h2><div id="vin-c"></div>
+<div class="cfr-say" id="vin-s" role="status"></div><div class="cfr-jump" id="vin-j"></div></div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById("vin-"+i);},g=0,v={},upd=[],S;
+  function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;}
+  function btn(x,c,f,l){var b=el("button",c,x);b.type="button";if(l)b.setAttribute("aria-label",l);b.addEventListener("click",f);return b;}
+  // drawing helpers: every picture is 400 units wide
+  function sv(t,a,x){var n=document.createElementNS("http://www.w3.org/2000/svg",t);for(var k in a)n.setAttribute(k,a[k]);if(x!=null)n.textContent=x;return n;}
+  function pic(label,h){S=sv("svg",{viewBox:"0 0 400 "+(h||300),role:"img","aria-label":label});$("v").textContent="";$("v").append(S);}
+  function T(x,y,t,o){o=o||{};S.append(sv("text",{x:x,y:y,style:"font:700 "+(o.z||16)+"px/1 'Atkinson Hyperlegible','Segoe UI',sans-serif;letter-spacing:0;text-anchor:"+(o.a||"middle")+";fill:"+(o.f||"#fff")},t));}
+  function R(x,y,w,h,f,o){o=o||{};S.append(sv("rect",{x:x,y:y,width:Math.max(0,w),height:Math.max(0,h),rx:o.r||0,fill:f,stroke:o.s||"none","stroke-width":o.w||0,opacity:o.o==null?1:o.o}));}
+  function L(x1,y1,x2,y2,c,w,d){var a={x1:x1,y1:y1,x2:x2,y2:y2,stroke:c,"stroke-width":w||3,"stroke-linecap":"round"};if(d)a["stroke-dasharray"]=d;S.append(sv("line",a));}
+  function C(x,y,r,f,k,w){S.append(sv("circle",{cx:x,cy:y,r:r,fill:f,stroke:k||"none","stroke-width":w||0}));}
+  function E(x,y,a,b,f,k,w){S.append(sv("ellipse",{cx:x,cy:y,rx:a,ry:b,fill:f,stroke:k||"none","stroke-width":w||0}));}
+  function P(d,f,k,w,o){S.append(sv("path",{d:d,fill:f||"none",stroke:k||"none","stroke-width":w||0,"stroke-linecap":"round","stroke-linejoin":"round",opacity:o==null?1:o}));}
+  function A(x1,y1,x2,y2,c,w){w=w||4;var a=Math.atan2(y2-y1,x2-x1),h=w*2.6;L(x1,y1,x2-Math.cos(a)*w,y2-Math.sin(a)*w,c,w);P("M"+x2+" "+y2+"L"+(x2-h*Math.cos(a-.5))+" "+(y2-h*Math.sin(a-.5))+"L"+(x2-h*Math.cos(a+.5))+" "+(y2-h*Math.sin(a+.5))+"Z",c);}
+  // controls. Each one changes v and redraws
+  function step(name,key,a,b,inc,fmt){var r=el("div","cfr-row"),o=el("output"),d=function(s){return function(){v[key]=clamp(Math.round((v[key]+s*inc)*1e6)/1e6,a,b);draw();};};
+    r.append(el("b",null,name),btn("\u2212","cfr-step",d(-1),"Less: "+name),o,btn("+","cfr-step up",d(1),"More: "+name));upd.push(function(){o.textContent=fmt?fmt(v[key]):v[key];});$("c").append(r);}
+  function note(t){$("c").append(el("p","vin-h",t));}
+  function grid(label){var w=el("div","vin-g");w.setAttribute("role","group");w.setAttribute("aria-label",label);$("c").append(w);return w;}
+  function acts(names,label,pick,off){var w=grid(label);names.forEach(function(n,i){var b=btn(n,"vin-o",function(){pick(i);draw();});if(off)upd.push(function(){b.disabled=!!off(i);});w.append(b);});}
+  function togs(names,label,key,max){var w=grid(label);names.forEach(function(n,i){var b=btn(n,"vin-o",function(){v[key][i]=!v[key][i];if(max&&v[key].filter(Boolean).length>max)v[key][i]=false;draw();});upd.push(function(){b.setAttribute("aria-pressed",!!v[key][i]);});w.append(b);});}
+  function pick(names,label,key){var w=grid(label);names.forEach(function(n,i){var b=btn(n,"vin-o",function(){v[key]=i;draw();});upd.push(function(){b.setAttribute("aria-pressed",v[key]===i);});w.append(b);});}
+  function place(items,bins,key){items.forEach(function(t,i){var r=el("div","vin-i"),s=el("span");s.setAttribute("role","group");s.setAttribute("aria-label",t);bins.forEach(function(n,j){var b=btn(n,"vin-o",function(){v[key][i]=j;v.h=i;draw();});upd.push(function(){b.setAttribute("aria-pressed",v[key][i]===j);});s.append(b);});r.append(el("b",null,t),s);$("c").append(r);});}
+  function order(names,init){v.o=init.slice();v.h=-1;init.forEach(function(_,p){var r=el("div","cfr-row vin-card"),b=el("b");
+    function mv(d){return function(){var q=p+d,o=v.o,t;if(q<0||q>=o.length)return;t=o[p];o[p]=o[q];o[q]=t;v.h=t;draw();};}
+    var up=btn("\u2191","cfr-step",mv(-1)),dn=btn("\u2193","cfr-step up",mv(1));r.append(el("output",null,String(p+1)),b,up,dn);
+    upd.push(function(){var e=names[v.o[p]];b.textContent=e;up.disabled=p===0;dn.disabled=p===v.o.length-1;up.setAttribute("aria-label","Move earlier: "+e);dn.setAttribute("aria-label","Move later: "+e);});$("c").append(r);});}
+  function back(label,f,off){var t=btn(label,"cfr-text",function(){f();draw();});upd.push(function(){t.disabled=!!off();});$("c").append(t);}
+  function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+  function rep(n,x){var a=[];while(n-->0)a.push(x);return a;}
+  function cnt(a){return a.filter(Boolean).length;}
+  function head(n,f){$("n").textContent=n;$("f").textContent=f;}
+  function list(a){return a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];}
+  function rn(i,k){var x=Math.sin(i*127.1+(k||1)*311.7)*43758.5453;return x-Math.floor(x);} // steady scatter for dots
+  function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+  var GOLD="#FFD166",PALE="#D5DEE6",INK="#12263A",RED="#F0764F",GRN="#5CC48A",BLU="#6FB1F5",GREY="#7C8F9E",BRN="#A9774B";
+  function dog(x,y,c,s){s=s||1;var g=sv("g",{transform:"translate("+x+" "+y+") scale("+s+")"}),q=S;S.append(g);S=g;E(0,0,26,14,c);C(26,-14,12,c);E(37,-10,8,5,c);E(20,-16,5,11,c);L(-16,10,-16,26,c,7);L(-6,12,-6,26,c,7);L(12,12,12,26,c,7);L(20,8,20,26,c,7);P("M-24 -4q-16 -8 -14 -20","none",c,6);C(28,-17,2,c==="#EBCF8B"?INK:"#fff");C(44,-11,2.5,c==="#EBCF8B"?INK:"#555");S=q;}
+  var GT=["EE","Ee"],BP={A:"T",T:"A",C:"G",G:"C"},BC={A:"#F0764F",T:"#6FB1F5",C:"#5CC48A",G:"#FFD166"},DN=["TAC","GGA","CTT"];
+  var TR=["Attached or free earlobes","Height"],HT=[2,5,9,12,8,4,1];
+  var G=[
+   {q:"Can two black Labs have a yellow puppy? Yellow needs two copies of e. Choose the parents' alleles and find out.",set:function(){v.a=0;v.b=0;note("Parent 1 (black)");pick(["EE","Ee"],"Parent 1","a");note("Parent 2 (black)");pick(["EE","Ee"],"Parent 2","b");},
+    draw:function(){var a=GT[v.a],b=GT[v.b],i,j,n=0;pic("A Punnett square crossing "+a+" with "+b+".",310);R(4,20,92,76,"#8FA1AE",{r:10});R(4,210,92,76,"#8FA1AE",{r:10});dog(44,64,"#0D1013",.95);dog(44,254,"#0D1013",.95);T(46,112,"parent 1: "+a,{z:14});T(46,300,"parent 2: "+b,{z:14});
+      for(i=0;i<2;i++){T(200+i*110,30,a[i],{z:24,f:GOLD});T(130,100+i*110,b[i],{z:24,f:GOLD});}for(i=0;i<2;i++)for(j=0;j<2;j++){var g=[a[i],b[j]].sort().join(""),y=g==="ee";if(y)n++;R(150+i*110,46+j*110,102,102,y?"#5A4A1E":"#5F7F97",{r:8,s:y?GOLD:"#4F6B82",w:3});T(201+i*110,72+j*110,g,{z:20});dog(196+i*110,110+j*110,y?"#EBCF8B":"#0D1013",.95);}
+      head(n?"1 in 4 chance of yellow":"Every puppy is black","E is dominant, e is recessive");
+      if(n)return [true,"Yes, they can!","Both black parents carry a hidden e. A puppy that gets e from each one is yellow. That is how a recessive trait can skip a generation."];
+      return [false,"No yellow puppies.",v.a||v.b?"One parent carries e, but a yellow puppy needs an e from each parent.":"Neither parent has an e to pass on. Could a black Lab carry one and still look black?"];}},
+   {q:"A gene is a code for a protein. Change one letter so the protein takes a new shape.",set:function(){v.p=0;v.l=0;step("Letter to change","p",1,3,1);v.p=1;pick(["A","T","C","G"],"New letter","l");v.l=-1;},
+    draw:function(){var s="TAC".split(""),old=s.join("");if(v.l>-1)s[v.p-1]="ATCG"[v.l];var c=s.join(""),same=c===old,silent=!same&&v.p===3&&"ATCG"[v.l]==="T",ch=!same&&!silent,i;pic("DNA code "+c+" "+DN[1]+" "+DN[2]+". The protein is "+(ch?"a new shape.":"the usual shape."));
+      var all=(c+DN[1]+DN[2]).split("");all.forEach(function(k,i){var x=24+i*41;R(x-16,40,32,38,BC[k],{r:5,s:i===v.p-1?"#fff":"none",w:4});T(x,66,k,{f:INK,z:20});R(x-16,82,32,38,BC[BP[k]],{r:5,o:.75});T(x,108,BP[k],{f:INK,z:20});});L(4,34,392,34,PALE,4);L(4,126,392,126,PALE,4);A(200,138,200,166,PALE,4);
+      if(ch)P("M110 250Q100 190 160 200Q190 150 220 210Q290 180 280 240Q250 290 200 260Q150 292 110 250Z",RED,"#fff",3);else P("M130 240Q120 180 200 184Q280 180 270 240Q260 280 200 276Q140 280 130 240Z",GRN,"#fff",3);T(200,236,"protein",{f:INK});
+      head(same?"The usual protein":ch?"A new protein shape":"A silent change",same?"code: "+c:"code: "+old+" changed to "+c);
+      if(ch)return [true,"That is a mutation!","One new letter changed the protein, and proteins shape traits. Mutations can help, harm or do nothing. Only one in a sex cell can be inherited."];
+      if(silent)return [false,"The letter changed, but the protein did not.","Some mutations have no effect. Try another letter or another spot."];
+      return [false,"Nothing has changed.","Pick a spot and a different letter. A pairs with T, and C pairs with G."];}},
+   {q:"Soot has turned the bark dark. Birds eat the moths they can see. Run the years until most moths are grey.",set:function(){v.g=0;v.b=0;note("Bark");pick(["Pale birch","Sooty bark"],"Bark","b");step("Generations","g",0,6,1);},
+    draw:function(){var g=v.g,b=v.b,p=.3,i;for(i=0;i<g;i++){var s1=b?.75:.35,s2=b?.35:.75;p=p*s1/(p*s1+(1-p)*s2);}var n=Math.round(p*20);pic("Twenty moths on "+(b?"dark":"pale")+" bark after "+g+" generations. "+n+" are grey and "+(20-n)+" are white.");R(10,10,380,210,b?"#3A3F44":"#DDDCD2",{r:10});for(i=0;i<18;i++)L(20+rn(i,1)*350,20+rn(i,2)*185,40+rn(i,1)*350,20+rn(i,2)*185,b?"#23272B":"#8D8C84",3);
+      for(i=0;i<20;i++){var x=48+(i%5)*76,y=44+Math.floor(i/5)*46,k=(i*7)%20<n?"#4A5056":"#F6F5EF";P("M"+x+" "+(y-8)+"q-22 -8 -20 10q8 10 20 4q12 6 20 -4q2 -18 -20 -10Z",k,b?"#777":"#A5A49B",1);E(x,y,3,9,k,b?"#777":"#A5A49B",1);}
+      T(20,250,"grey",{a:"start",z:14});R(70,238,300,16,"#36536B",{r:5});R(70,238,300*p,16,GREY,{r:5});T(20,280,"white",{a:"start",z:14});R(70,268,300,16,"#36536B",{r:5});R(70,268,300*(1-p),16,"#F6F5EF",{r:5});
+      head(Math.round(p*100)+"% grey",g+(g===1?" generation":" generations"));
+      if(b&&p>=.8)return [true,"Natural selection!","Grey moths hid better on dark bark, so more of them lived to have offspring. No moth changed colour. The population changed."];
+      if(!b)return [false,g?"White moths are winning.":"This bark is pale.","On pale bark, birds spot the grey ones first. What does soot do to the bark?"];
+      return [false,g?"The mix is shifting.":"30 percent are grey to start.","Birds see the white moths first. Let more generations pass."];}},
+   {q:"Your class measured two traits. Give each one the graph that suits it.",set:function(){v.p=[-1,-1];v.h=-1;place(TR,["Bar graph with gaps","Histogram, no gaps"],"p");},
+    draw:function(){var p=v.p,i,n=(p[0]===0?1:0)+(p[1]===1?1:0);pic("Two graph spaces. "+n+" of 2 are matched.");[0,1].forEach(function(k){var x=10+k*200;R(x,30,180,220,"#1B3448",{r:10,s:p[k]<0?"#4F6B82":p[k]===k?GRN:RED,w:3});T(x+90,54,["earlobes","height (cm)"][k],{z:16});L(x+14,220,x+168,220,PALE,2);if(p[k]>-1){var gp=p[k]===0;if(k===0){R(x+(gp?28:40),220-120,gp?44:50,120,BLU);R(x+(gp?108:90),220-58,gp?44:50,58,BLU);T(x+50,240,"free",{z:12,f:PALE});T(x+130,240,"attached",{z:12,f:PALE});}else{HT.forEach(function(h,i){R(x+18+i*21,220-h*11,gp?12:20.5,h*11,GOLD);});T(x+30,240,"140",{z:12,f:PALE});T(x+155,240,"175",{z:12,f:PALE});}}else T(x+90,150,"?",{z:40,f:GREY});});
+      head(n+" of 2 matched","discrete or continuous");
+      if(n===2)return [true,"Both graphs fit!","Earlobes are discrete, with nothing in between, so the bars have gaps. Height is continuous, a range with no gaps, so it suits a histogram."];
+      if(v.h<0)return [false,"Think about each trait.","Does it come in clear groups, or can it be any value in a range?"];
+      if(p[v.h]===v.h)return [false,"That fits.","Now try the other trait."];
+      return [false,"Not quite.",v.h===0?"There is no value between free and attached. Should the bars touch?":"Someone can be 151 cm, 152 cm or anywhere between. Should there be gaps?"];}}];
+  function start(i){g=i;v={};upd=[];$("c").textContent="";G[i].set();draw();}
+  function draw(){
+    upd.forEach(function(f){f();});
+    var t=G[g],r=t.draw(),ok=r[0],done,s=$("s"),p=el("p"),J=$("j"),N=G.length;
+    if(ok)CFR.solve(g);done=CFR.done();
+    s.className="cfr-say"+(ok?" win":"");s.textContent="";p.append(el("strong",null,r[1])," "+r[2]);s.append(p);
+    if(ok){var nx=G.map(function(_,i){return i;}).filter(function(i){return done.indexOf(i)<0;})[0];s.append(btn(nx===undefined?"Keep going: open the lessons":"Next challenge","cfr-go",function(){if(nx===undefined)(document.querySelector("[role=tab]")||document.querySelector("nav.tabs a")).click();else{start(nx);$("q").focus();}}));}
+    $("k").textContent="Challenge "+(g+1)+" of "+N;$("q").textContent=t.q.replace(/(\d) (?=(J|kJ|N|g|kg|mL|cm|km|m|W|V|A|Hz|\u00b0C|percent)\b|\u00b0C)/g,"$1\u00a0");
+    if(!J.firstChild){G.forEach(function(_,i){J.append(btn("","n",function(){start(i);}));});J.append(btn("Start this one over","cfr-text",function(){start(g);}));}
+    G.forEach(function(_,i){var b=J.children[i],d=done.indexOf(i)>-1;b.textContent=d?"\u2713":i+1;b.classList.toggle("done",d);b.setAttribute("aria-pressed",i===g);b.setAttribute("aria-label","Challenge "+(i+1)+(d?", solved":""));});
+  }
+  start(0);
+})();
+</script>

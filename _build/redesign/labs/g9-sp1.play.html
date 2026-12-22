@@ -1,0 +1,99 @@
+<style>
+#spx-v{width:100%;max-width:520px}#spx-v svg{display:block;width:100%;height:auto}
+#spx-n{font:800 32px/1.1 'Bricolage Grotesque','Segoe UI',sans-serif;display:block}
+#spx-c{display:grid;gap:10px}#spx-c output{white-space:nowrap}#spx-c .cfr-text{justify-self:start}
+.spx-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.spx-h{font-weight:700}
+.spx-o{min-height:48px;border:2px solid var(--cfr-ink);border-radius:14px;background:none;color:var(--cfr-ink);padding:6px 14px;text-align:left}
+.spx-o:disabled,#spx-c .cfr-text:disabled{opacity:.45}.spx-o[aria-pressed=true]{background:var(--cfr-btn);color:var(--cfr-btni)}
+#spx-c .spx-card>b{font-size:18px}#spx-c .spx-card button:disabled{opacity:.35}
+.spx-i{background:var(--cfr-row);border-radius:16px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.spx-i>b{flex:1 1 200px;font-size:18px;line-height:1.3}.spx-i>span{display:flex;flex-wrap:wrap;gap:6px}
+.spx-i .spx-o{min-height:44px;padding:4px 12px;text-align:center}
+@media (max-width:480px){#spx-c .cfr-row>b{font-size:17px}}
+</style>
+<div class="cfr-see"><div id="spx-v"></div><p><strong id="spx-n"></strong><span id="spx-f"></span></p></div>
+<div class="cfr-do"><p class="cfr-kick" id="spx-k"></p><h2 id="spx-q" tabindex="-1"></h2><div id="spx-c"></div>
+<div class="cfr-say" id="spx-s" role="status"></div><div class="cfr-jump" id="spx-j"></div></div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById("spx-"+i);},g=0,v={},upd=[],S;
+  function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;}
+  function btn(x,c,f,l){var b=el("button",c,x);b.type="button";if(l)b.setAttribute("aria-label",l);b.addEventListener("click",f);return b;}
+  // drawing helpers: every picture is 400 units wide
+  function sv(t,a,x){var n=document.createElementNS("http://www.w3.org/2000/svg",t);for(var k in a)n.setAttribute(k,a[k]);if(x!=null)n.textContent=x;return n;}
+  function pic(label,h){S=sv("svg",{viewBox:"0 0 400 "+(h||300),role:"img","aria-label":label});$("v").textContent="";$("v").append(S);}
+  function T(x,y,t,o){o=o||{};S.append(sv("text",{x:x,y:y,style:"font:700 "+(o.z||16)+"px/1 'Atkinson Hyperlegible','Segoe UI',sans-serif;letter-spacing:0;text-anchor:"+(o.a||"middle")+";fill:"+(o.f||"#fff")},t));}
+  function R(x,y,w,h,f,o){o=o||{};S.append(sv("rect",{x:x,y:y,width:Math.max(0,w),height:Math.max(0,h),rx:o.r||0,fill:f,stroke:o.s||"none","stroke-width":o.w||0,opacity:o.o==null?1:o.o}));}
+  function L(x1,y1,x2,y2,c,w,d){var a={x1:x1,y1:y1,x2:x2,y2:y2,stroke:c,"stroke-width":w||3,"stroke-linecap":"round"};if(d)a["stroke-dasharray"]=d;S.append(sv("line",a));}
+  function C(x,y,r,f,k,w){S.append(sv("circle",{cx:x,cy:y,r:r,fill:f,stroke:k||"none","stroke-width":w||0}));}
+  function E(x,y,a,b,f,k,w){S.append(sv("ellipse",{cx:x,cy:y,rx:a,ry:b,fill:f,stroke:k||"none","stroke-width":w||0}));}
+  function P(d,f,k,w,o){S.append(sv("path",{d:d,fill:f||"none",stroke:k||"none","stroke-width":w||0,"stroke-linecap":"round","stroke-linejoin":"round",opacity:o==null?1:o}));}
+  function A(x1,y1,x2,y2,c,w){w=w||4;var a=Math.atan2(y2-y1,x2-x1),h=w*2.6;L(x1,y1,x2-Math.cos(a)*w,y2-Math.sin(a)*w,c,w);P("M"+x2+" "+y2+"L"+(x2-h*Math.cos(a-.5))+" "+(y2-h*Math.sin(a-.5))+"L"+(x2-h*Math.cos(a+.5))+" "+(y2-h*Math.sin(a+.5))+"Z",c);}
+  // controls. Each one changes v and redraws
+  function step(name,key,a,b,inc,fmt){var r=el("div","cfr-row"),o=el("output"),d=function(s){return function(){v[key]=clamp(Math.round((v[key]+s*inc)*1e6)/1e6,a,b);draw();};};
+    r.append(el("b",null,name),btn("\u2212","cfr-step",d(-1),"Less: "+name),o,btn("+","cfr-step up",d(1),"More: "+name));upd.push(function(){o.textContent=fmt?fmt(v[key]):v[key];});$("c").append(r);}
+  function note(t){$("c").append(el("p","spx-h",t));}
+  function grid(label){var w=el("div","spx-g");w.setAttribute("role","group");w.setAttribute("aria-label",label);$("c").append(w);return w;}
+  function acts(names,label,pick,off){var w=grid(label);names.forEach(function(n,i){var b=btn(n,"spx-o",function(){pick(i);draw();});if(off)upd.push(function(){b.disabled=!!off(i);});w.append(b);});}
+  function togs(names,label,key,max){var w=grid(label);names.forEach(function(n,i){var b=btn(n,"spx-o",function(){v[key][i]=!v[key][i];if(max&&v[key].filter(Boolean).length>max)v[key][i]=false;draw();});upd.push(function(){b.setAttribute("aria-pressed",!!v[key][i]);});w.append(b);});}
+  function pick(names,label,key){var w=grid(label);names.forEach(function(n,i){var b=btn(n,"spx-o",function(){v[key]=i;draw();});upd.push(function(){b.setAttribute("aria-pressed",v[key]===i);});w.append(b);});}
+  function place(items,bins,key){items.forEach(function(t,i){var r=el("div","spx-i"),s=el("span");s.setAttribute("role","group");s.setAttribute("aria-label",t);bins.forEach(function(n,j){var b=btn(n,"spx-o",function(){v[key][i]=j;v.h=i;draw();});upd.push(function(){b.setAttribute("aria-pressed",v[key][i]===j);});s.append(b);});r.append(el("b",null,t),s);$("c").append(r);});}
+  function order(names,init){v.o=init.slice();v.h=-1;init.forEach(function(_,p){var r=el("div","cfr-row spx-card"),b=el("b");
+    function mv(d){return function(){var q=p+d,o=v.o,t;if(q<0||q>=o.length)return;t=o[p];o[p]=o[q];o[q]=t;v.h=t;draw();};}
+    var up=btn("\u2191","cfr-step",mv(-1)),dn=btn("\u2193","cfr-step up",mv(1));r.append(el("output",null,String(p+1)),b,up,dn);
+    upd.push(function(){var e=names[v.o[p]];b.textContent=e;up.disabled=p===0;dn.disabled=p===v.o.length-1;up.setAttribute("aria-label","Move earlier: "+e);dn.setAttribute("aria-label","Move later: "+e);});$("c").append(r);});}
+  function back(label,f,off){var t=btn(label,"cfr-text",function(){f();draw();});upd.push(function(){t.disabled=!!off();});$("c").append(t);}
+  function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+  function rep(n,x){var a=[];while(n-->0)a.push(x);return a;}
+  function cnt(a){return a.filter(Boolean).length;}
+  function head(n,f){$("n").textContent=n;$("f").textContent=f;}
+  function list(a){return a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];}
+  function rn(i,k){var x=Math.sin(i*127.1+(k||1)*311.7)*43758.5453;return x-Math.floor(x);} // steady scatter for dots
+  function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+  var GOLD="#FFD166",PALE="#D5DEE6",INK="#12263A",RED="#F0764F",GRN="#5CC48A",BLU="#6FB1F5",GREY="#7C8F9E",BRN="#A9774B";
+  var PL2=["A country claims a crater as its own","Scientists from any country study Moon rocks","A country puts a nuclear weapon in orbit","A company mines Moon ice and sells it"],PA=[1,0,1,2];
+  function stars(n){for(var i=0;i<n;i++)C(8+rn(i,1)*384,6+rn(i,2)*284,1.6,"#fff");}
+  var G=[
+   {q:"Who owns the Moon? You are the judge. Use the Outer Space Treaty to rule on each plan.",set:function(){v.p=rep(4,-1);v.h=-1;place(PL2,["Allowed","Not allowed","Rules unclear"],"p");},
+    draw:function(){var p=v.p,n=p.filter(function(x,i){return x===PA[i];}).length;pic("The Moon with four plans. "+n+" of 4 rulings fit the treaty.");stars(40);C(200,330,210,"#C9CABF");C(120,190,20,"#AEAFA3");C(270,170,28,"#AEAFA3");C(200,250,34,"#AEAFA3");
+      L(100,186,100,136,"#fff",4);P("M100 136h34v20h-34Z",RED);C(196,150,11,"#F4EFE6");R(185,160,22,28,"#F4EFE6",{r:7});C(216,184,8,"#8A8B80");E(330,60,22,9,GREY);P("M352 60l18 -9l0 18Z",GREY);T(330,65,"!",{z:16,f:RED});R(286,146,44,24,GOLD,{r:4});C(296,174,7,INK);C(320,174,7,INK);P("M330 150l20 -12l6 14Z",GOLD);
+      [[117,122],[196,130],[330,36],[308,136]].forEach(function(q,i){var k=p[i],W=[62,92,68][k];if(k>-1){R(q[0]-W/2,q[1]-15,W,20,INK,{r:6});T(q[0],q[1],["allowed","not allowed","unclear"][k],{z:14,f:k===PA[i]?GRN:"#FFB9A3"});}});
+      head(n+" of 4 rulings","Outer Space Treaty, 1967");var h=v.h;if(n===4)return [true,"Nobody owns the Moon!","No country can claim any part of space. It is open to everyone for peaceful use. But the treaty does not clearly cover companies that mine and sell."];
+      if(h<0)return [false,"The treaty says:","space belongs to no country, it is open to all, and no weapons of mass destruction in orbit. It was written before companies went to space."];
+      if(p[h]===PA[h])return [false,"Good ruling.",["No country can claim a part of space.","Space is open to all countries to explore.","Nuclear weapons are banned from orbit.","Countries disagree about this one, so new rules are needed."][h]];
+      return [false,"The other judges are not so sure.",["Can any country own part of the Moon?","Exploring in peace is what the treaty is for.","Remember what the treaty bans from orbit.","Does a treaty from 1967 say clearly what a company may sell?"][h]];}},
+   {q:"Your rover's camera shows a cliff ahead. Signals take 10 minutes each way. How early must you spot the cliff to stop in time?",set:function(){v.m=5;step("Minutes before it reaches the cliff","m",0,40,5);},
+    draw:function(){var m=v.m,ok=m>=20;pic("The camera saw the cliff "+m+" minutes before the rover would reach it. "+(ok?"The stop signal arrives in time.":"The rover goes over the edge."));stars(20);C(46,60,26,"#3E83BD");P("M34 46q14 8 8 18t10 18","none",GRN,6);T(46,108,"Earth",{z:14});R(0,200,290,100,"#B4552F");P("M290 200L308 300L0 300L0 200Z","#B4552F");
+      A(210,170,86,74,"#9CC9EE",4);R(26,127,112,20,INK);T(134,142,"picture: 10 min",{a:"end",z:14,f:"#9CC9EE"});A(96,56,226,154,GOLD,4);T(180,84,"stop! 10 min",{a:"start",z:14,f:GOLD});var x=ok?Math.max(70,268-(m-20)*7):322,y=ok?0:46,g=sv("g",{transform:"translate("+x+" "+(188+y)+") rotate("+(ok?0:50)+")"}),q=S;S.append(g);S=g;R(-22,-22,44,16,"#E8E8E0",{r:4});L(8,-22,8,-40,"#E8E8E0",4);R(2,-48,14,9,INK,{s:"#E8E8E0",w:2});[-16,0,16].forEach(function(w){C(w,4,7,INK,GREY,3);});S=q;
+      head(ok?"Stopped in time":"Too late","you spotted it "+m+" minutes ahead");
+      if(ok)return [true,"Safe!","The picture takes 10 minutes to reach you, and your command takes 10 more to get back. That is why rovers use computers to dodge rocks on their own."];
+      return [false,m<10?"The picture had not even reached Earth.":"You saw it, but the stop signal was still on its way.","Count both trips: picture to Earth, then command to Mars."];}},
+   {q:"Keep orbit safe for 30 years. Four launches add junk each year. End with no more than today's 40 thousand pieces.",set:function(){v.c=0;v.r=0;step("Old satellites brought down","c",0,100,20,function(x){return x+"%";});step("Junk removal missions","r",0,3,1);},
+    draw:function(){var N=40,s=[40],y,ok;for(y=0;y<30;y++){N=clamp(N+4*(1-v.c/100)+.0004*N*N-.02*N-v.r,5,400);s.push(N);}N=Math.round(N);ok=N<=40;pic("After 30 years there are "+N+" thousand pieces of junk.");C(110,130,46,"#3E83BD");P("M92 104q20 14 10 30t18 34","none",GRN,8);for(var i=0;i<Math.min(170,N);i++){var a=i*2.4,r=62+rn(i,1)*42;C(110+r*Math.cos(a),130+r*Math.sin(a),2.2,i<40?PALE:RED);}
+      L(240,30,240,230,PALE,2);L(240,230,390,230,PALE,2);var mx=Math.max(100,Math.max.apply(0,s)),d="";s.forEach(function(q,i){d+=(i?"L":"M")+(240+i*4.9)+" "+(230-q/mx*190);});L(240,230-40/mx*190,390,230-40/mx*190,GOLD,2,"6 5");P(d,"none",ok?GRN:RED,5);T(386,222-40/mx*190,"today",{a:"end",z:13,f:GOLD});T(315,252,"30 years",{z:14,f:PALE});
+      head(N+" thousand pieces","goal: 40 or fewer");
+      if(ok)return [true,"A sky that stays usable!","Fewer pieces means fewer crashes, and crashes make more pieces. Bringing satellites down is the biggest help."];
+      return [false,N>100?"It is running away.":"Still growing.",v.c<60?"Every dead satellite left up there can break into many pieces. What if most came back down?":"Close. Bring more satellites down or send a cleanup mission."];}},
+   {q:"Plan an astronaut's day. Keep bones strong, but leave at least 6 hours for work.",set:function(){v.e=0;v.s=8;step("Hours of exercise","e",0,5,1);step("Hours of sleep","s",5,10,1);},
+    draw:function(){var e=v.e,s=v.s,o=7,w=24-o-e-s,b=[90,55,18,14,12,11][e],ok=e>=2&&w>=6&&s>=7,a0=-Math.PI/2,sl=[["sleep",s,"#4A3AAE"],["exercise",e,GRN],["meals, chores",o,"#5F7F97"],["work",w,GOLD]];pic("Sleep "+s+" hours, exercise "+e+", meals and chores 7, work "+w+". Bone loss is "+b+" percent of the worst case.");
+      sl.forEach(function(q){if(!q[1])return;var a1=a0+q[1]/24*Math.PI*2;P("M120 140L"+(120+100*Math.cos(a0))+" "+(140+100*Math.sin(a0))+"A100 100 0 "+(q[1]>12?1:0)+" 1 "+(120+100*Math.cos(a1))+" "+(140+100*Math.sin(a1))+"Z",q[2],INK,2);a0=a1;});sl.forEach(function(q,i){R(240,32+i*34,16,16,q[2],{r:3});T(264,46+i*34,q[0]+": "+q[1]+" h",{a:"start",z:14});});
+      T(240,204,"bone and muscle loss",{a:"start",z:14,f:PALE});R(240,214,150,18,"#36536B",{r:5});R(240,214,b*1.5,18,b<20?GRN:RED,{r:5});T(200,284,"made-up amounts that show the pattern",{z:13,f:PALE});
+      head(b<20?"Bones stay strong":"Bones are getting weak",w+" hours of work");
+      if(ok)return [true,"A good day in orbit!","About two hours of exercise a day slows the loss of bone and muscle. On Earth, gravity gives your body that workout for free."];
+      if(e<2)return [false,"Weightless bodies weaken.","Bones and muscles are not holding anything up. How could they get a workout?"];
+      if(s<7)return [false,"This astronaut is exhausted.","Tired people make mistakes. Give back some sleep."];
+      return [false,"Not enough time for work.","The extra exercise helps only a little more. Trim something."];}}];
+  function start(i){g=i;v={};upd=[];$("c").textContent="";G[i].set();draw();}
+  function draw(){
+    upd.forEach(function(f){f();});
+    var t=G[g],r=t.draw(),ok=r[0],done,s=$("s"),p=el("p"),J=$("j"),N=G.length;
+    if(ok)CFR.solve(g);done=CFR.done();
+    s.className="cfr-say"+(ok?" win":"");s.textContent="";p.append(el("strong",null,r[1])," "+r[2]);s.append(p);
+    if(ok){var nx=G.map(function(_,i){return i;}).filter(function(i){return done.indexOf(i)<0;})[0];s.append(btn(nx===undefined?"Keep going: open the lessons":"Next challenge","cfr-go",function(){if(nx===undefined)(document.querySelector("[role=tab]")||document.querySelector("nav.tabs a")).click();else{start(nx);$("q").focus();}}));}
+    $("k").textContent="Challenge "+(g+1)+" of "+N;$("q").textContent=t.q.replace(/(\d) (?=(J|kJ|N|g|kg|mL|cm|km|m|W|V|A|Hz|\u00b0C|percent)\b|\u00b0C)/g,"$1\u00a0");
+    if(!J.firstChild){G.forEach(function(_,i){J.append(btn("","n",function(){start(i);}));});J.append(btn("Start this one over","cfr-text",function(){start(g);}));}
+    G.forEach(function(_,i){var b=J.children[i],d=done.indexOf(i)>-1;b.textContent=d?"\u2713":i+1;b.classList.toggle("done",d);b.setAttribute("aria-pressed",i===g);b.setAttribute("aria-label","Challenge "+(i+1)+(d?", solved":""));});
+  }
+  start(0);
+})();
+</script>

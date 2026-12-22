@@ -1,0 +1,94 @@
+<style>
+#mrl-v{width:100%;max-width:520px}#mrl-v svg{display:block;width:100%;height:auto}
+#mrl-n{font:800 32px/1.1 'Bricolage Grotesque','Segoe UI',sans-serif;display:block}
+#mrl-c{display:grid;gap:10px}#mrl-c output{white-space:nowrap}#mrl-c .cfr-text{justify-self:start}
+.mrl-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.mrl-h{font-weight:700}
+.mrl-o{min-height:48px;border:2px solid var(--cfr-ink);border-radius:14px;background:none;color:var(--cfr-ink);padding:6px 14px;text-align:left}
+.mrl-o:disabled,#mrl-c .cfr-text:disabled{opacity:.45}.mrl-o[aria-pressed=true]{background:var(--cfr-btn);color:var(--cfr-btni)}
+#mrl-c .mrl-card>b{font-size:18px}#mrl-c .mrl-card button:disabled{opacity:.35}
+.mrl-i{background:var(--cfr-row);border-radius:16px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.mrl-i>b{flex:1 1 200px;font-size:18px;line-height:1.3}.mrl-i>span{display:flex;flex-wrap:wrap;gap:6px}
+.mrl-i .mrl-o{min-height:44px;padding:4px 12px;text-align:center}
+@media (max-width:480px){#mrl-c .cfr-row>b{font-size:17px}}
+</style>
+<div class="cfr-see"><div id="mrl-v"></div><p><strong id="mrl-n"></strong><span id="mrl-f"></span></p></div>
+<div class="cfr-do"><p class="cfr-kick" id="mrl-k"></p><h2 id="mrl-q" tabindex="-1"></h2><div id="mrl-c"></div>
+<div class="cfr-say" id="mrl-s" role="status"></div><div class="cfr-jump" id="mrl-j"></div></div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById("mrl-"+i);},g=0,v={},upd=[],S;
+  function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;}
+  function btn(x,c,f,l){var b=el("button",c,x);b.type="button";if(l)b.setAttribute("aria-label",l);b.addEventListener("click",f);return b;}
+  // drawing helpers: every picture is 400 units wide
+  function sv(t,a,x){var n=document.createElementNS("http://www.w3.org/2000/svg",t);for(var k in a)n.setAttribute(k,a[k]);if(x!=null)n.textContent=x;return n;}
+  function pic(label,h){S=sv("svg",{viewBox:"0 0 400 "+(h||300),role:"img","aria-label":label});$("v").textContent="";$("v").append(S);}
+  function T(x,y,t,o){o=o||{};S.append(sv("text",{x:x,y:y,style:"font:700 "+(o.z||16)+"px/1 'Atkinson Hyperlegible','Segoe UI',sans-serif;letter-spacing:0;text-anchor:"+(o.a||"middle")+";fill:"+(o.f||"#fff")},t));}
+  function R(x,y,w,h,f,o){o=o||{};S.append(sv("rect",{x:x,y:y,width:Math.max(0,w),height:Math.max(0,h),rx:o.r||0,fill:f,stroke:o.s||"none","stroke-width":o.w||0,opacity:o.o==null?1:o.o}));}
+  function L(x1,y1,x2,y2,c,w,d){var a={x1:x1,y1:y1,x2:x2,y2:y2,stroke:c,"stroke-width":w||3,"stroke-linecap":"round"};if(d)a["stroke-dasharray"]=d;S.append(sv("line",a));}
+  function C(x,y,r,f,k,w){S.append(sv("circle",{cx:x,cy:y,r:r,fill:f,stroke:k||"none","stroke-width":w||0}));}
+  function E(x,y,a,b,f,k,w){S.append(sv("ellipse",{cx:x,cy:y,rx:a,ry:b,fill:f,stroke:k||"none","stroke-width":w||0}));}
+  function P(d,f,k,w,o){S.append(sv("path",{d:d,fill:f||"none",stroke:k||"none","stroke-width":w||0,"stroke-linecap":"round","stroke-linejoin":"round",opacity:o==null?1:o}));}
+  function A(x1,y1,x2,y2,c,w){w=w||4;var a=Math.atan2(y2-y1,x2-x1),h=w*2.6;L(x1,y1,x2-Math.cos(a)*w,y2-Math.sin(a)*w,c,w);P("M"+x2+" "+y2+"L"+(x2-h*Math.cos(a-.5))+" "+(y2-h*Math.sin(a-.5))+"L"+(x2-h*Math.cos(a+.5))+" "+(y2-h*Math.sin(a+.5))+"Z",c);}
+  // controls. Each one changes v and redraws
+  function step(name,key,a,b,inc,fmt){var r=el("div","cfr-row"),o=el("output"),d=function(s){return function(){v[key]=clamp(Math.round((v[key]+s*inc)*1e6)/1e6,a,b);draw();};};
+    r.append(el("b",null,name),btn("\u2212","cfr-step",d(-1),"Less: "+name),o,btn("+","cfr-step up",d(1),"More: "+name));upd.push(function(){o.textContent=fmt?fmt(v[key]):v[key];});$("c").append(r);}
+  function note(t){$("c").append(el("p","mrl-h",t));}
+  function grid(label){var w=el("div","mrl-g");w.setAttribute("role","group");w.setAttribute("aria-label",label);$("c").append(w);return w;}
+  function acts(names,label,pick,off){var w=grid(label);names.forEach(function(n,i){var b=btn(n,"mrl-o",function(){pick(i);draw();});if(off)upd.push(function(){b.disabled=!!off(i);});w.append(b);});}
+  function togs(names,label,key,max){var w=grid(label);names.forEach(function(n,i){var b=btn(n,"mrl-o",function(){v[key][i]=!v[key][i];if(max&&v[key].filter(Boolean).length>max)v[key][i]=false;draw();});upd.push(function(){b.setAttribute("aria-pressed",!!v[key][i]);});w.append(b);});}
+  function pick(names,label,key){var w=grid(label);names.forEach(function(n,i){var b=btn(n,"mrl-o",function(){v[key]=i;draw();});upd.push(function(){b.setAttribute("aria-pressed",v[key]===i);});w.append(b);});}
+  function place(items,bins,key){items.forEach(function(t,i){var r=el("div","mrl-i"),s=el("span");s.setAttribute("role","group");s.setAttribute("aria-label",t);bins.forEach(function(n,j){var b=btn(n,"mrl-o",function(){v[key][i]=j;v.h=i;draw();});upd.push(function(){b.setAttribute("aria-pressed",v[key][i]===j);});s.append(b);});r.append(el("b",null,t),s);$("c").append(r);});}
+  function order(names,init){v.o=init.slice();v.h=-1;init.forEach(function(_,p){var r=el("div","cfr-row mrl-card"),b=el("b");
+    function mv(d){return function(){var q=p+d,o=v.o,t;if(q<0||q>=o.length)return;t=o[p];o[p]=o[q];o[q]=t;v.h=t;draw();};}
+    var up=btn("\u2191","cfr-step",mv(-1)),dn=btn("\u2193","cfr-step up",mv(1));r.append(el("output",null,String(p+1)),b,up,dn);
+    upd.push(function(){var e=names[v.o[p]];b.textContent=e;up.disabled=p===0;dn.disabled=p===v.o.length-1;up.setAttribute("aria-label","Move earlier: "+e);dn.setAttribute("aria-label","Move later: "+e);});$("c").append(r);});}
+  function back(label,f,off){var t=btn(label,"cfr-text",function(){f();draw();});upd.push(function(){t.disabled=!!off();});$("c").append(t);}
+  function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+  function rep(n,x){var a=[];while(n-->0)a.push(x);return a;}
+  function cnt(a){return a.filter(Boolean).length;}
+  function head(n,f){$("n").textContent=n;$("f").textContent=f;}
+  function list(a){return a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];}
+  function rn(i,k){var x=Math.sin(i*127.1+(k||1)*311.7)*43758.5453;return x-Math.floor(x);} // steady scatter for dots
+  function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+  var GOLD="#FFD166",PALE="#D5DEE6",INK="#12263A",RED="#F0764F",GRN="#5CC48A",BLU="#6FB1F5",GREY="#7C8F9E",BRN="#A9774B";
+  var G=[
+   {q:"Can you bring the light to a single point? Choose a lens, then move the screen.",set:function(){v.l=1;v.d=10;pick(["Thicker in the middle","Thinner in the middle"],"Lens shape","l");step("Screen distance from the lens","d",10,60,10,function(x){return x+" cm";});},
+    draw:function(){var c=v.l===0,X=130+v.d*4,i,sp=0;pic((c?"A convex lens":"A concave lens")+" with the screen "+v.d+" centimetres away.");R(X,20,10,230,"#F4EFE6");for(i=-2;i<=2;i++){var y0=135+i*28,yq=c?135+i*28*(1-v.d/30):135+i*28*(1+v.d/40);L(6,y0,130,y0,GOLD,3);L(130,y0,X,clamp(yq,10,262),GOLD,3);C(X,clamp(yq,10,262),5,RED);sp=Math.max(sp,Math.abs(yq-135));}
+      if(c)P("M130 60Q160 135 130 210Q100 135 130 60Z","#BFE3FF","#fff",2,.75);else P("M112 60L148 60Q132 135 148 210L112 210Q128 135 112 60Z","#BFE3FF","#fff",2,.75);T(60,36,"sunlight",{z:14,f:GOLD});T(130,240,"lens",{z:14,f:PALE});T(clamp(X,150,360),282,"screen at "+v.d+" cm",{z:14,f:PALE});
+      head(sp<1?"One bright point":c?"A blurry spot":"The light spreads out",c?"convex lens":"concave lens");
+      if(sp<1)return [true,"All the light in one point!","This is the focal point, 30 cm from the lens. A convex lens bends parallel rays inward to meet there. Never look at the Sun through a lens."];
+      if(!c)return [false,"The rays are moving apart.","No screen position will fix this. Which shape bends light inward?"];
+      return [false,v.d<30?"The rays have not met yet.":"The rays met and then crossed.",v.d<30?"Move the screen farther away.":"Move the screen closer."];}},
+   {q:"Build a periscope to see over this fence. Tilt both mirrors so the light reaches your eye.",set:function(){v.a=15;v.b=75;step("Top mirror tilt","a",15,75,15,function(x){return x+"\u00b0";});step("Bottom mirror tilt","b",15,75,15,function(x){return x+"\u00b0";});},
+    draw:function(){var a=v.a,b=v.b,ok1=a===45,ok=ok1&&b===45,M=function(x,y,t){var r=t*Math.PI/180,q=26;L(x-q*Math.cos(r),y-q*Math.sin(r),x+q*Math.cos(r),y+q*Math.sin(r),"#DDF1FF",8);};pic("The top mirror is tilted "+a+" degrees and the bottom "+b+". "+(ok?"The light reaches your eye.":"The light misses."));R(0,240,400,60,"#3E6B45");R(250,110,14,130,"#8A5A2B");for(var i=0;i<4;i++)R(264+i*28,120,22,120,"#A9774B");
+      C(350,64,17,RED);T(350,34,"bird",{z:14});R(112,34,76,196,"none",{s:GREY,w:3,r:6});L(330,64,150,64,GOLD,4);var t=2*a*Math.PI/180,dx=Math.cos(t),dy=Math.sin(t);if(ok1){L(150,64,150,196,GOLD,4);var u=2*b*Math.PI/180;if(b===45)A(150,196,66,196,GOLD,4);else A(150,196,150-84*Math.sin(u),196-84*-Math.cos(u)*-1,GOLD,4);}else A(150,64,150+62*dx,64+62*dy,GOLD,4);M(150,64,a);M(150,196,b);C(48,190,17,"#F2C7A5");C(58,186,3,INK);R(32,208,32,34,"#7767DB",{r:8});
+      head(ok?"You can see the bird":ok1?"The bottom mirror misses your eye":"The top mirror sends light the wrong way","angle in = angle out");
+      if(ok)return [true,"Hello, bird!","At 45\u00b0, each mirror turns the light by exactly 90\u00b0: down the tube, then across to your eye. That is the law of reflection, twice."];
+      return [false,ok1?"The light comes straight down the tube.":"The light has to go straight down the tube.",ok1?"Now it needs to turn toward your eye.":"It must turn by 90\u00b0. The tilt is half of that turn."];}},
+   {q:"Turn this lens into a movie projector. You need a big, upside down picture that lands on a screen.",set:function(){v.d=70;step("Film distance from the lens","d",10,70,5,function(x){return x+" cm";});},
+    draw:function(){var d=v.d,f=20,inf=d===f,di=inf?1e4:f*d/(d-f),m=-di/d,real=d>f&&!inf,s=1.45,X=130,ok=real&&Math.abs(m)>1.2,h=26;pic("The film is "+d+" centimetres from a lens with focal length 20. The image is "+(inf?"not formed.":real?"real, upside down and "+Math.abs(m).toFixed(1)+" times as tall.":"virtual and upright."));L(6,140,394,140,"#4F6B82",2);P("M"+X+" 60Q"+(X+20)+" 140 "+X+" 220Q"+(X-20)+" 140 "+X+" 60Z","#BFE3FF","#fff",2,.75);C(X-f*s,140,4,GOLD);C(X+f*s,140,4,GOLD);T(X+f*s,164,"F",{z:14,f:GOLD});
+      var ox=X-d*s;A(ox,140,ox,140-h,GRN,5);T(ox,164,"film",{z:14,f:GRN});if(!inf){var ix=X+di*s,ih=-m*h;if(real){if(ix<392&&ih<128){L(ox,140-h,X,140-h,GOLD,2);L(X,140-h,ix,140+ih,GOLD,2);L(ox,140-h,ix,140+ih,GOLD,2);A(ix,140,ix,140+ih,RED,5);R(ix+4,20,6,250,"#F4EFE6");}else T(300,60,"the picture is far off to the right",{z:14,f:PALE});}else{L(ox,140-h,X,140-h,GOLD,2);A(Math.max(10,ix),140,Math.max(10,ix),Math.max(20,140+ih),RED,5);T(270,60,"no picture on a screen",{z:15,f:"#FFB9A3"});}}else T(280,60,"the rays never meet",{z:15,f:"#FFB9A3"});
+      head(inf?"No image":real?(Math.abs(m)>1.05?"Larger":Math.abs(m)<.95?"Smaller":"Same size")+", upside down":"Upright, like a magnifying glass",inf?"film at the focal point":real?Math.abs(m).toFixed(1)+" times as tall":"virtual image");
+      if(ok)return [true,"Movie night!","Between one and two focal lengths, a convex lens makes a real, larger, upside down image. That is why film goes in upside down."];
+      if(real)return [false,Math.abs(m)<.95?"That is a camera, not a projector.":"The picture is about the same size.","The image is small when the film is far away. Move it closer to the lens."];
+      return [false,inf?"The film is right at the focal point.":"Now it is a magnifying glass.",inf?"The rays leave side by side. Move it back a little.":"A virtual image cannot land on a screen. Move the film past F."];}},
+   {q:"Build a telescope that makes the Moon look 20 times larger.",set:function(){v.o=400;v.e=50;step("Objective focal length","o",400,1000,200,function(x){return x+" mm";});step("Eyepiece focal length","e",10,50,10,function(x){return x+" mm";});},
+    draw:function(){var o=v.o,e=v.e,m=Math.round(o/e*10)/10,w=o/1000*250,r=Math.min(130,m*4.2);pic("A telescope with a "+o+" millimetre objective and a "+e+" millimetre eyepiece. It magnifies "+m+" times.");R(20,30,w,54,"#36536B",{r:6,s:PALE,w:2});R(20+w,44,34,26,"#5F7F97",{r:4,s:PALE,w:2});E(24,57,7,26,"#BFE3FF");E(20+w+26,57,4,9,"#BFE3FF");
+      S.append((function(){var c=sv("clipPath",{id:"mrl-disc"});c.append(sv("circle",{cx:200,cy:196,r:92}));return c;})());C(200,196,96,PALE);var g=sv("g",{"clip-path":"url(#mrl-disc)"}),q=S;S.append(g);S=g;R(100,96,200,200,"#0B1722");C(200,196,r,"#D8D8CE");[[-.35,-.3,.2],[.3,.1,.26],[-.1,.45,.14],[.35,-.45,.1]].forEach(function(k){C(200+k[0]*r,196+k[1]*r,k[2]*r,"#B4B4A8");});S=q;
+      T(20,120,o+" mm",{a:"start",z:14,f:PALE});T(380,120,e+" mm eyepiece",{a:"end",z:14,f:PALE});head(m+" times larger",o+" \u00f7 "+e);
+      if(m===20)return [true,"20 times!","Magnification is the objective's focal length divided by the eyepiece's. The objective makes an image, and the eyepiece magnifies it."];
+      return [false,m<20?"The Moon looks too small.":"That is more than 20 times.",m<20?"A longer objective or a shorter eyepiece makes it larger.":"Too much magnification can look dim and shaky. Try a longer eyepiece."];}}];
+  function start(i){g=i;v={};upd=[];$("c").textContent="";G[i].set();draw();}
+  function draw(){
+    upd.forEach(function(f){f();});
+    var t=G[g],r=t.draw(),ok=r[0],done,s=$("s"),p=el("p"),J=$("j"),N=G.length;
+    if(ok)CFR.solve(g);done=CFR.done();
+    s.className="cfr-say"+(ok?" win":"");s.textContent="";p.append(el("strong",null,r[1])," "+r[2]);s.append(p);
+    if(ok){var nx=G.map(function(_,i){return i;}).filter(function(i){return done.indexOf(i)<0;})[0];s.append(btn(nx===undefined?"Keep going: open the lessons":"Next challenge","cfr-go",function(){if(nx===undefined)(document.querySelector("[role=tab]")||document.querySelector("nav.tabs a")).click();else{start(nx);$("q").focus();}}));}
+    $("k").textContent="Challenge "+(g+1)+" of "+N;$("q").textContent=t.q.replace(/(\d) (?=(J|kJ|N|g|kg|mL|cm|km|m|W|V|A|Hz|\u00b0C|percent)\b|\u00b0C)/g,"$1\u00a0");
+    if(!J.firstChild){G.forEach(function(_,i){J.append(btn("","n",function(){start(i);}));});J.append(btn("Start this one over","cfr-text",function(){start(g);}));}
+    G.forEach(function(_,i){var b=J.children[i],d=done.indexOf(i)>-1;b.textContent=d?"\u2713":i+1;b.classList.toggle("done",d);b.setAttribute("aria-pressed",i===g);b.setAttribute("aria-label","Challenge "+(i+1)+(d?", solved":""));});
+  }
+  start(0);
+})();
+</script>

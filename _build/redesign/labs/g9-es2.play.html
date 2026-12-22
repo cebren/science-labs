@@ -1,0 +1,99 @@
+<style>
+#hzw-v{width:100%;max-width:520px}#hzw-v svg{display:block;width:100%;height:auto}
+#hzw-n{font:800 32px/1.1 'Bricolage Grotesque','Segoe UI',sans-serif;display:block}
+#hzw-c{display:grid;gap:10px}#hzw-c output{white-space:nowrap}#hzw-c .cfr-text{justify-self:start}
+.hzw-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.hzw-h{font-weight:700}
+.hzw-o{min-height:48px;border:2px solid var(--cfr-ink);border-radius:14px;background:none;color:var(--cfr-ink);padding:6px 14px;text-align:left}
+.hzw-o:disabled,#hzw-c .cfr-text:disabled{opacity:.45}.hzw-o[aria-pressed=true]{background:var(--cfr-btn);color:var(--cfr-btni)}
+#hzw-c .hzw-card>b{font-size:18px}#hzw-c .hzw-card button:disabled{opacity:.35}
+.hzw-i{background:var(--cfr-row);border-radius:16px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.hzw-i>b{flex:1 1 200px;font-size:18px;line-height:1.3}.hzw-i>span{display:flex;flex-wrap:wrap;gap:6px}
+.hzw-i .hzw-o{min-height:44px;padding:4px 12px;text-align:center}
+@media (max-width:480px){#hzw-c .cfr-row>b{font-size:17px}}
+</style>
+<div class="cfr-see"><div id="hzw-v"></div><p><strong id="hzw-n"></strong><span id="hzw-f"></span></p></div>
+<div class="cfr-do"><p class="cfr-kick" id="hzw-k"></p><h2 id="hzw-q" tabindex="-1"></h2><div id="hzw-c"></div>
+<div class="cfr-say" id="hzw-s" role="status"></div><div class="cfr-jump" id="hzw-j"></div></div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById("hzw-"+i);},g=0,v={},upd=[],S;
+  function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;}
+  function btn(x,c,f,l){var b=el("button",c,x);b.type="button";if(l)b.setAttribute("aria-label",l);b.addEventListener("click",f);return b;}
+  // drawing helpers: every picture is 400 units wide
+  function sv(t,a,x){var n=document.createElementNS("http://www.w3.org/2000/svg",t);for(var k in a)n.setAttribute(k,a[k]);if(x!=null)n.textContent=x;return n;}
+  function pic(label,h){S=sv("svg",{viewBox:"0 0 400 "+(h||300),role:"img","aria-label":label});$("v").textContent="";$("v").append(S);}
+  function T(x,y,t,o){o=o||{};S.append(sv("text",{x:x,y:y,style:"font:700 "+(o.z||16)+"px/1 'Atkinson Hyperlegible','Segoe UI',sans-serif;letter-spacing:0;text-anchor:"+(o.a||"middle")+";fill:"+(o.f||"#fff")},t));}
+  function R(x,y,w,h,f,o){o=o||{};S.append(sv("rect",{x:x,y:y,width:Math.max(0,w),height:Math.max(0,h),rx:o.r||0,fill:f,stroke:o.s||"none","stroke-width":o.w||0,opacity:o.o==null?1:o.o}));}
+  function L(x1,y1,x2,y2,c,w,d){var a={x1:x1,y1:y1,x2:x2,y2:y2,stroke:c,"stroke-width":w||3,"stroke-linecap":"round"};if(d)a["stroke-dasharray"]=d;S.append(sv("line",a));}
+  function C(x,y,r,f,k,w){S.append(sv("circle",{cx:x,cy:y,r:r,fill:f,stroke:k||"none","stroke-width":w||0}));}
+  function E(x,y,a,b,f,k,w){S.append(sv("ellipse",{cx:x,cy:y,rx:a,ry:b,fill:f,stroke:k||"none","stroke-width":w||0}));}
+  function P(d,f,k,w,o){S.append(sv("path",{d:d,fill:f||"none",stroke:k||"none","stroke-width":w||0,"stroke-linecap":"round","stroke-linejoin":"round",opacity:o==null?1:o}));}
+  function A(x1,y1,x2,y2,c,w){w=w||4;var a=Math.atan2(y2-y1,x2-x1),h=w*2.6;L(x1,y1,x2-Math.cos(a)*w,y2-Math.sin(a)*w,c,w);P("M"+x2+" "+y2+"L"+(x2-h*Math.cos(a-.5))+" "+(y2-h*Math.sin(a-.5))+"L"+(x2-h*Math.cos(a+.5))+" "+(y2-h*Math.sin(a+.5))+"Z",c);}
+  // controls. Each one changes v and redraws
+  function step(name,key,a,b,inc,fmt){var r=el("div","cfr-row"),o=el("output"),d=function(s){return function(){v[key]=clamp(Math.round((v[key]+s*inc)*1e6)/1e6,a,b);draw();};};
+    r.append(el("b",null,name),btn("\u2212","cfr-step",d(-1),"Less: "+name),o,btn("+","cfr-step up",d(1),"More: "+name));upd.push(function(){o.textContent=fmt?fmt(v[key]):v[key];});$("c").append(r);}
+  function note(t){$("c").append(el("p","hzw-h",t));}
+  function grid(label){var w=el("div","hzw-g");w.setAttribute("role","group");w.setAttribute("aria-label",label);$("c").append(w);return w;}
+  function acts(names,label,pick,off){var w=grid(label);names.forEach(function(n,i){var b=btn(n,"hzw-o",function(){pick(i);draw();});if(off)upd.push(function(){b.disabled=!!off(i);});w.append(b);});}
+  function togs(names,label,key,max){var w=grid(label);names.forEach(function(n,i){var b=btn(n,"hzw-o",function(){v[key][i]=!v[key][i];if(max&&v[key].filter(Boolean).length>max)v[key][i]=false;draw();});upd.push(function(){b.setAttribute("aria-pressed",!!v[key][i]);});w.append(b);});}
+  function pick(names,label,key){var w=grid(label);names.forEach(function(n,i){var b=btn(n,"hzw-o",function(){v[key]=i;draw();});upd.push(function(){b.setAttribute("aria-pressed",v[key]===i);});w.append(b);});}
+  function place(items,bins,key){items.forEach(function(t,i){var r=el("div","hzw-i"),s=el("span");s.setAttribute("role","group");s.setAttribute("aria-label",t);bins.forEach(function(n,j){var b=btn(n,"hzw-o",function(){v[key][i]=j;v.h=i;draw();});upd.push(function(){b.setAttribute("aria-pressed",v[key][i]===j);});s.append(b);});r.append(el("b",null,t),s);$("c").append(r);});}
+  function order(names,init){v.o=init.slice();v.h=-1;init.forEach(function(_,p){var r=el("div","cfr-row hzw-card"),b=el("b");
+    function mv(d){return function(){var q=p+d,o=v.o,t;if(q<0||q>=o.length)return;t=o[p];o[p]=o[q];o[q]=t;v.h=t;draw();};}
+    var up=btn("\u2191","cfr-step",mv(-1)),dn=btn("\u2193","cfr-step up",mv(1));r.append(el("output",null,String(p+1)),b,up,dn);
+    upd.push(function(){var e=names[v.o[p]];b.textContent=e;up.disabled=p===0;dn.disabled=p===v.o.length-1;up.setAttribute("aria-label","Move earlier: "+e);dn.setAttribute("aria-label","Move later: "+e);});$("c").append(r);});}
+  function back(label,f,off){var t=btn(label,"cfr-text",function(){f();draw();});upd.push(function(){t.disabled=!!off();});$("c").append(t);}
+  function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+  function rep(n,x){var a=[];while(n-->0)a.push(x);return a;}
+  function cnt(a){return a.filter(Boolean).length;}
+  function head(n,f){$("n").textContent=n;$("f").textContent=f;}
+  function list(a){return a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];}
+  function rn(i,k){var x=Math.sin(i*127.1+(k||1)*311.7)*43758.5453;return x-Math.floor(x);} // steady scatter for dots
+  function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+  var GOLD="#FFD166",PALE="#D5DEE6",INK="#12263A",RED="#F0764F",GRN="#5CC48A",BLU="#6FB1F5",GREY="#7C8F9E",BRN="#A9774B";
+  var SI=["On the beach","Under the steep slope","On soft river mud","On firm, high ground"];
+  var G=[
+   {q:"Where would you build the town? Pick a site, then see how it does in a strong earthquake.",set:function(){v.s=0;v.q=false;pick(SI,"Site","s");acts(["Run the earthquake"],"Test",function(){v.q=v.s+1;});},
+    draw:function(){var s=v.s,q=v.q===s+1,px=[92,322,184,258],py=[196,176,190,150][s];pic("A coast with a town "+SI[s].toLowerCase()+". "+(q?["A tsunami floods it.","A landslide reaches it.","Soft ground shakes hard and buildings tilt.","The town stands."][s]:"The earthquake has not started."));R(0,0,400,300,"#8FC7E8",{r:8});
+      P("M0 210L70 210Q110 204 140 200L214 200L234 160L286 160L300 190L340 184L392 30L400 30L400 300L0 300Z","#8A9A5B");R(140,200,76,24,"#7A5C3C");P("M340 184L392 30L400 30L400 186Z","#8A939B");R(0,206,78,94,"#2C6E9E");
+      if(q&&s===0)P("M0 150Q60 130 100 176Q124 190 146 200L70 240L0 300Z","#2C6E9E","#fff",3);if(q)for(var i=0;i<9;i++)C(316+rn(i,1)*44,150+rn(i,2)*40,5+rn(i,3)*6,"#6B7580",INK,1);
+      var g=sv("g",{transform:"translate("+px[s]+" "+(py+(s===2?10:s===1?12:s===3?10:8))+") rotate("+(q&&s===2?9:0)+")"}),r=S;S.append(g);S=g;[[-26,24],[0,34],[24,22]].forEach(function(h,j){R(h[0]-10,-h[1],20,h[1],["#F7E3B0","#E8B7A0","#D9C7E8"][j],{s:INK,w:1});P("M"+(h[0]-13)+" "+(-h[1])+"l13 -11l13 11Z",RED);});S=r;if(q&&s===1)for(i=0;i<7;i++)C(296+rn(i,4)*52,170+rn(i,5)*18,9,"#6B7580",INK,1);
+      if(q)P("M10 26l10 -12l10 24l10 -24l10 24l10 -24l10 24l10 -12","none",RED,4);T(12,286,"sea",{a:"start",z:14});head(SI[s],q?["flooded by a tsunami","hit by a landslide","the ground shook like jelly","shaken, but standing"][s]:"not tested yet");
+      if(q&&s===3)return [true,"A safer town!","Firm ground shakes less, and high ground is out of a tsunami's reach. Land-use planning cannot stop a hazard, but it lowers the harm."];
+      if(!q)return [false,"It looks like a nice spot.","What could an earthquake do here?"];
+      return [false,["The sea floor moved and sent a tsunami.","The shaking set off a landslide.","Soft, wet ground makes shaking stronger."][s],"Find a site that is away from that hazard."];}},
+   {q:"This quake is magnitude 3. Find the one whose waves are 100 times taller on the seismograph.",set:function(){v.m=3;step("Magnitude","m",3,8,1);},
+    draw:function(){var m=v.m,r=Math.pow(10,m-3),h=[4,20,44,64,74,80][m-3],d="M20 210",i;pic("A magnitude "+m+" quake. Its waves are "+r+" times as tall as magnitude 3.");R(10,20,380,64,"#F4EFE6",{r:6});P("M20 52L140 52l6 -4l8 8l8 -8l8 8l8 -8l6 4L380 52","none","#333",2);T(24,40,"magnitude 3",{a:"start",f:INK,z:14});
+      R(10,100,380,172,"#F4EFE6",{r:6});for(i=0;i<60;i++){var a=i<14?0:Math.exp(-(i-14)/16)*h*(i%2?1:-1);d=i?d+"L"+(20+i*6)+" "+(186+a):"M20 186";}P(d,"none",RED,2.5);T(24,122,"magnitude "+m,{a:"start",f:INK,z:14});if(m>5)T(376,122,"drawn smaller to fit",{a:"end",f:"#555",z:13});
+      head(r===1?"The same height":r.toLocaleString("en-CA").replace(/,/g," ")+" times taller","about "+(m===3?1:m===4?32:m===5?"1000":m===6?"32 000":m===7?"1 million":"32 million")+" times the energy");
+      if(m===5)return [true,"Magnitude 5!","Each whole step means waves 10 times taller, so two steps is 10 \u00d7 10. The energy goes up even faster, about 32 times each step."];
+      return [false,m<5?m===3?"That is the quake you started with.":"Only 10 times taller.":"Far too big.",m<5?"One step up is 10 times. What do two steps make?":"It is not 100 steps up. Each step multiplies by 10."];}},
+   {q:"An alert goes out 10 seconds after an earthquake. How far away must a school be to get at least 20 seconds of warning?",set:function(){v.d=15;step("Distance from the earthquake","d",15,195,15,function(x){return x+" km";});},
+    draw:function(){var d=v.d,s=d/3.5,w=s-10,x=function(t){return 20+t*6.2;};pic("At "+d+" kilometres the strong waves arrive after "+s.toFixed(1)+" seconds. Warning: "+(w>0?w.toFixed(1)+" seconds.":"none."));
+      C(40,80,10,RED);for(var i=1;i<4;i++)C(40,80,10+i*12,"none",RED,2);var sx=70+d*1.5;L(40,96,sx,96,PALE,2,"5 5");R(sx-16,60,32,32,"#F7E3B0");P("M"+(sx-20)+" 60l20 -16l20 16Z",RED);T(clamp((40+sx)/2,70,300),120,d+" km",{z:15,f:PALE});
+      L(20,210,380,210,PALE,3);[0,10,20,30,40,50].forEach(function(t){L(x(t),204,x(t),216,PALE,2);T(x(t),236,t+" s",{z:13,f:PALE});});if(w>0)R(x(10),196,(Math.min(s,58)-10)*6.2,28,GRN,{o:.6});L(x(10),170,x(10),220,GOLD,4);T(x(10),162,"alert",{z:15,f:GOLD});L(x(s),186,x(s),220,RED,4);T(x(s)+(s<16?4:0),s<16&&s>4?258:180,"shaking",{z:15,f:"#FFB9A3"});
+      head(w>0?w.toFixed(1)+" seconds of warning":"No warning","strong waves travel 3.5 km each second");
+      if(w>=20)return [true,"Time to drop, cover and hold on!","Alerts travel almost instantly, but shaking takes time to arrive. Places close to the source may get no warning at all."];
+      return [false,w>0?"Only "+w.toFixed(1)+" seconds.":"The shaking gets there before the alert.","The waves need 30 seconds to arrive. How far do they go in that time at 3.5 km each second?"];}},
+   {q:"Get this school ready for a strong earthquake. Choose two changes that let it bend without falling.",set:function(){v.t=rep(4,false);togs(["Add X bracing","Bolt it to its foundation","Add a heavy tile roof","Take out walls for big windows"],"Building changes","t",2);},
+    draw:function(){var t=v.t,g=(t[0]?1:0)+(t[1]?1:0),b=t[2]||t[3],lean=b?26:g===2?3:g?12:20,i;pic("A school leaning "+lean+" units in the shaking. "+(g===2?"It stands.":"It is badly damaged."));R(0,240,400,60,"#6B4A2A");P("M14 270l14 -14l14 28l14 -28l14 28l14 -28l14 28M288 270l14 -14l14 28l14 -28l14 28l14 -28l14 28","none",RED,4);
+      var o=t[1]?0:14,x=function(k,f){return 100+o+k*200+lean*f;};R(96,232,208,12,GREY);for(var f=0;f<3;f++){var y0=232-f*56,y1=y0-56;P("M"+x(0,f)+" "+y0+"L"+x(0,f+1)+" "+y1+"L"+x(1,f+1)+" "+y1+"L"+x(1,f)+" "+y0+"Z","#F7E3B0",INK,3);if(t[0]){L(x(0,f),y0,x(1,f+1),y1,"#4A6FA5",5);L(x(1,f),y0,x(0,f+1),y1,"#4A6FA5",5);}for(i=0;i<(t[3]?1:3);i++){var wx=x(0,f+.5)+(t[3]?16:20+i*60);R(wx,y0-44,t[3]?168:36,30,"#8FC7E8",{s:INK,w:1,o:.9});}}
+      P("M"+(x(0,3)-8)+" 64l"+(t[2]?"0 -26":"0 -10")+"l216 0l0 "+(t[2]?26:10)+"Z",t[2]?"#8A3B2A":RED);if(t[1])for(i=0;i<5;i++)L(112+i*44,226,112+i*44,250,GOLD,5);
+      head(g===2?"It bends and stands":b?"It collapses":"Badly damaged",cnt(t)+" of 2 changes");
+      if(g===2)return [true,"The school stands!","Bracing makes stiff triangles, and bolts stop it from sliding off. Building codes ask for strong connections like these."];
+      if(b)return [false,t[2]?"All that weight up high swings hard.":"Fewer walls means less to hold it up.","Think about what makes a building strong and well connected."];
+      return [false,g?"Better, but not safe yet.":"It sways and slides.",g?"Add one more good change.":"What could stop it from leaning over or sliding off its base?"];}}];
+  function start(i){g=i;v={};upd=[];$("c").textContent="";G[i].set();draw();}
+  function draw(){
+    upd.forEach(function(f){f();});
+    var t=G[g],r=t.draw(),ok=r[0],done,s=$("s"),p=el("p"),J=$("j"),N=G.length;
+    if(ok)CFR.solve(g);done=CFR.done();
+    s.className="cfr-say"+(ok?" win":"");s.textContent="";p.append(el("strong",null,r[1])," "+r[2]);s.append(p);
+    if(ok){var nx=G.map(function(_,i){return i;}).filter(function(i){return done.indexOf(i)<0;})[0];s.append(btn(nx===undefined?"Keep going: open the lessons":"Next challenge","cfr-go",function(){if(nx===undefined)(document.querySelector("[role=tab]")||document.querySelector("nav.tabs a")).click();else{start(nx);$("q").focus();}}));}
+    $("k").textContent="Challenge "+(g+1)+" of "+N;$("q").textContent=t.q.replace(/(\d) (?=(J|kJ|N|g|kg|mL|cm|km|m|W|V|A|Hz|\u00b0C|percent)\b|\u00b0C)/g,"$1\u00a0");
+    if(!J.firstChild){G.forEach(function(_,i){J.append(btn("","n",function(){start(i);}));});J.append(btn("Start this one over","cfr-text",function(){start(g);}));}
+    G.forEach(function(_,i){var b=J.children[i],d=done.indexOf(i)>-1;b.textContent=d?"\u2713":i+1;b.classList.toggle("done",d);b.setAttribute("aria-pressed",i===g);b.setAttribute("aria-label","Challenge "+(i+1)+(d?", solved":""));});
+  }
+  start(0);
+})();
+</script>

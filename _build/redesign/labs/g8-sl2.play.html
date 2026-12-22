@@ -1,0 +1,97 @@
+<style>
+#pbs-v{width:100%;max-width:520px}#pbs-v svg{display:block;width:100%;height:auto}
+#pbs-n{font:800 32px/1.1 'Bricolage Grotesque','Segoe UI',sans-serif;display:block}
+#pbs-c{display:grid;gap:10px}#pbs-c output{white-space:nowrap}#pbs-c .cfr-text{justify-self:start}
+.pbs-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.pbs-h{font-weight:700}
+.pbs-o{min-height:48px;border:2px solid var(--cfr-ink);border-radius:14px;background:none;color:var(--cfr-ink);padding:6px 14px;text-align:left}
+.pbs-o:disabled,#pbs-c .cfr-text:disabled{opacity:.45}.pbs-o[aria-pressed=true]{background:var(--cfr-btn);color:var(--cfr-btni)}
+#pbs-c .pbs-card>b{font-size:18px}#pbs-c .pbs-card button:disabled{opacity:.35}
+.pbs-i{background:var(--cfr-row);border-radius:16px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.pbs-i>b{flex:1 1 200px;font-size:18px;line-height:1.3}.pbs-i>span{display:flex;flex-wrap:wrap;gap:6px}
+.pbs-i .pbs-o{min-height:44px;padding:4px 12px;text-align:center}
+@media (max-width:480px){#pbs-c .cfr-row>b{font-size:17px}}
+</style>
+<div class="cfr-see"><div id="pbs-v"></div><p><strong id="pbs-n"></strong><span id="pbs-f"></span></p></div>
+<div class="cfr-do"><p class="cfr-kick" id="pbs-k"></p><h2 id="pbs-q" tabindex="-1"></h2><div id="pbs-c"></div>
+<div class="cfr-say" id="pbs-s" role="status"></div><div class="cfr-jump" id="pbs-j"></div></div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById("pbs-"+i);},g=0,v={},upd=[],S;
+  function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;}
+  function btn(x,c,f,l){var b=el("button",c,x);b.type="button";if(l)b.setAttribute("aria-label",l);b.addEventListener("click",f);return b;}
+  // drawing helpers: every picture is 400 units wide
+  function sv(t,a,x){var n=document.createElementNS("http://www.w3.org/2000/svg",t);for(var k in a)n.setAttribute(k,a[k]);if(x!=null)n.textContent=x;return n;}
+  function pic(label,h){S=sv("svg",{viewBox:"0 0 400 "+(h||300),role:"img","aria-label":label});$("v").textContent="";$("v").append(S);}
+  function T(x,y,t,o){o=o||{};S.append(sv("text",{x:x,y:y,style:"font:700 "+(o.z||16)+"px/1 'Atkinson Hyperlegible','Segoe UI',sans-serif;letter-spacing:0;text-anchor:"+(o.a||"middle")+";fill:"+(o.f||"#fff")},t));}
+  function R(x,y,w,h,f,o){o=o||{};S.append(sv("rect",{x:x,y:y,width:Math.max(0,w),height:Math.max(0,h),rx:o.r||0,fill:f,stroke:o.s||"none","stroke-width":o.w||0,opacity:o.o==null?1:o.o}));}
+  function L(x1,y1,x2,y2,c,w,d){var a={x1:x1,y1:y1,x2:x2,y2:y2,stroke:c,"stroke-width":w||3,"stroke-linecap":"round"};if(d)a["stroke-dasharray"]=d;S.append(sv("line",a));}
+  function C(x,y,r,f,k,w){S.append(sv("circle",{cx:x,cy:y,r:r,fill:f,stroke:k||"none","stroke-width":w||0}));}
+  function E(x,y,a,b,f,k,w){S.append(sv("ellipse",{cx:x,cy:y,rx:a,ry:b,fill:f,stroke:k||"none","stroke-width":w||0}));}
+  function P(d,f,k,w,o){S.append(sv("path",{d:d,fill:f||"none",stroke:k||"none","stroke-width":w||0,"stroke-linecap":"round","stroke-linejoin":"round",opacity:o==null?1:o}));}
+  function A(x1,y1,x2,y2,c,w){w=w||4;var a=Math.atan2(y2-y1,x2-x1),h=w*2.6;L(x1,y1,x2-Math.cos(a)*w,y2-Math.sin(a)*w,c,w);P("M"+x2+" "+y2+"L"+(x2-h*Math.cos(a-.5))+" "+(y2-h*Math.sin(a-.5))+"L"+(x2-h*Math.cos(a+.5))+" "+(y2-h*Math.sin(a+.5))+"Z",c);}
+  // controls. Each one changes v and redraws
+  function step(name,key,a,b,inc,fmt){var r=el("div","cfr-row"),o=el("output"),d=function(s){return function(){v[key]=clamp(Math.round((v[key]+s*inc)*1e6)/1e6,a,b);draw();};};
+    r.append(el("b",null,name),btn("\u2212","cfr-step",d(-1),"Less: "+name),o,btn("+","cfr-step up",d(1),"More: "+name));upd.push(function(){o.textContent=fmt?fmt(v[key]):v[key];});$("c").append(r);}
+  function note(t){$("c").append(el("p","pbs-h",t));}
+  function grid(label){var w=el("div","pbs-g");w.setAttribute("role","group");w.setAttribute("aria-label",label);$("c").append(w);return w;}
+  function acts(names,label,pick,off){var w=grid(label);names.forEach(function(n,i){var b=btn(n,"pbs-o",function(){pick(i);draw();});if(off)upd.push(function(){b.disabled=!!off(i);});w.append(b);});}
+  function togs(names,label,key,max){var w=grid(label);names.forEach(function(n,i){var b=btn(n,"pbs-o",function(){v[key][i]=!v[key][i];if(max&&v[key].filter(Boolean).length>max)v[key][i]=false;draw();});upd.push(function(){b.setAttribute("aria-pressed",!!v[key][i]);});w.append(b);});}
+  function pick(names,label,key){var w=grid(label);names.forEach(function(n,i){var b=btn(n,"pbs-o",function(){v[key]=i;draw();});upd.push(function(){b.setAttribute("aria-pressed",v[key]===i);});w.append(b);});}
+  function place(items,bins,key){items.forEach(function(t,i){var r=el("div","pbs-i"),s=el("span");s.setAttribute("role","group");s.setAttribute("aria-label",t);bins.forEach(function(n,j){var b=btn(n,"pbs-o",function(){v[key][i]=j;v.h=i;draw();});upd.push(function(){b.setAttribute("aria-pressed",v[key][i]===j);});s.append(b);});r.append(el("b",null,t),s);$("c").append(r);});}
+  function order(names,init){v.o=init.slice();v.h=-1;init.forEach(function(_,p){var r=el("div","cfr-row pbs-card"),b=el("b");
+    function mv(d){return function(){var q=p+d,o=v.o,t;if(q<0||q>=o.length)return;t=o[p];o[p]=o[q];o[q]=t;v.h=t;draw();};}
+    var up=btn("\u2191","cfr-step",mv(-1)),dn=btn("\u2193","cfr-step up",mv(1));r.append(el("output",null,String(p+1)),b,up,dn);
+    upd.push(function(){var e=names[v.o[p]];b.textContent=e;up.disabled=p===0;dn.disabled=p===v.o.length-1;up.setAttribute("aria-label","Move earlier: "+e);dn.setAttribute("aria-label","Move later: "+e);});$("c").append(r);});}
+  function back(label,f,off){var t=btn(label,"cfr-text",function(){f();draw();});upd.push(function(){t.disabled=!!off();});$("c").append(t);}
+  function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+  function rep(n,x){var a=[];while(n-->0)a.push(x);return a;}
+  function cnt(a){return a.filter(Boolean).length;}
+  function head(n,f){$("n").textContent=n;$("f").textContent=f;}
+  function list(a){return a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];}
+  function rn(i,k){var x=Math.sin(i*127.1+(k||1)*311.7)*43758.5453;return x-Math.floor(x);} // steady scatter for dots
+  function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+  var GOLD="#FFD166",PALE="#D5DEE6",INK="#12263A",RED="#F0764F",GRN="#5CC48A",BLU="#6FB1F5",GREY="#7C8F9E",BRN="#A9774B";
+  var WK=[5.2,5.6,6.1,6.0,6.6,7.0,6.7,6.3,5.9,6.8,7.3,7.8];
+  var RD=[[7,6.4,30],[6,5.2,27],[8,7.4,31],[5,5.8,26],[7.6,5.4,29],[6.4,7,28],[2,2.4,14],[3,1.6,17],[1.4,1.4,12],[2.6,3,16],[3.6,2.4,18],[1.8,2,13]];
+  var G=[
+   {q:"Can you spot the graph that misleads? Brand B says it cleans far better. Move the bottom of the axis until the bars are fair.",set:function(){v.s=60;step("The axis starts at","s",0,60,20,function(x){return x+"%";});},
+    draw:function(){var s=v.s,f=function(x){return (x-s)/(70-s)*190;},r=(66-s)/(62-s);pic("Two bars. A is 62 percent and B is 66 percent. The axis starts at "+s+". B looks "+(Math.round(r*100)/100)+" times as tall as A.");L(70,30,70,240,PALE,2);L(70,240,360,240,PALE,2);T(62,245,s+"%",{a:"end",z:15,f:s?RED:GRN});T(62,55,"70%",{a:"end",z:15,f:PALE});
+      R(110,240-f(62),80,f(62),GREY);R(230,240-f(66),80,f(66),GOLD);T(150,232-f(62),"62%",{z:18});T(270,232-f(66),"66%",{z:18});T(150,264,"Brand A",{z:16});T(270,264,"Brand B",{z:16});
+      head("B looks "+(r<1.1?"about the same":Math.round(r*10)/10+" times as tall"),"it is really 1.06 times as much");
+      if(!s)return [true,"Now the bars tell the truth!","With the axis at zero, 66 percent looks only a little taller than 62 percent. Always check where the axis starts."];
+      return [false,s===60?"B looks three times as good!":"Better, but still stretched.","The numbers are 62 and 66. Look at where the bottom of the axis starts."];}},
+   {q:"Be a trickster! This class walked more and more all term. Find 4 weeks that make it look like they walked less.",set:function(){v.w=1;step("Show weeks starting at","w",1,9,1);},
+    draw:function(){var w=v.w-1,d=Math.round((WK[w+3]-WK[w])*10)/10,ok=d<=-.6,i;pic("Average steps for 12 weeks. You are showing weeks "+(w+1)+" to "+(w+4)+". Change: "+d+" thousand steps.");
+      T(20,22,"what you show",{a:"start",z:14,f:GOLD});for(i=0;i<4;i++){var h=(WK[w+i]-4.6)*42;R(60+i*78,166-h,54,h,ok?RED:BLU,{r:4});T(87+i*78,184,"week "+(w+i+1),{z:13,f:PALE});}
+      T(20,212,"all 12 weeks",{a:"start",z:14,f:PALE});for(i=0;i<12;i++){var q=(WK[i]-4.6)*17;R(30+i*29,280-q,20,q,i>=w&&i<w+4?GOLD:GREY,{r:2});}
+      head(d>0?"Looks like a rise of "+Math.round(d*1000):"Looks like a drop of "+Math.round(-d*1000),"steps a day, over 4 weeks");
+      if(ok)return [true,"Fooled you!","That is cherry-picking. The numbers are real, but they hide the other eight weeks, where the steps kept going up. Ask to see all the data."];
+      return [false,d>0?"These weeks still go up.":"Only a small drop.","Slide the window along. Look for a dip in the small graph."];}},
+   {q:"What percent of students bike to school? Choose who to ask and how many. Land close to the real answer.",set:function(){v.p=0;v.n=0;v.r=false;note("Who to ask");pick(["Students at the bike rack","Names drawn from the school list"],"Who to ask","p");note("How many");pick(["10","50","100"],"How many","n");},
+    draw:function(){var k=[[90,92,91],[40,22,21]][v.p][v.n],ok=v.p===1&&v.n>0,i;pic("Your sample says "+k+" percent bike. The real answer is "+(ok?"20 percent.":"hidden."));
+      for(i=0;i<100;i++){var on=i<[10,50,100][v.n];C(30+(i%20)*18,34+Math.floor(i/20)*22,7,on?((i*37)%100<k?BLU:GREY):"#1E3448");}T(20,176,"your sample",{a:"start",z:14,f:PALE});R(130,162,250,20,"#36536B",{r:6});R(130,162,k*2.5,20,ok?GRN:RED,{r:6});T(20,216,"real answer",{a:"start",z:14,f:PALE});R(130,202,250,20,"#36536B",{r:6});if(ok)R(130,202,50,20,GOLD,{r:6});else T(255,217,"?",{z:16});
+      T(200,262,"400 students go to this school",{z:14,f:PALE});head(k+"% bike, says your sample",[10,50,100][v.n]+" students asked");
+      if(ok)return [true,"Close to the real 20 percent!","A random sample gives everyone the same chance, and asking more people evens out luck."];
+      if(!v.p)return [false,"Everyone at a bike rack bikes!",v.n===2?"You asked 100 people and it is still wrong. More biased data does not fix bias.":"This sample leaves out students who walk, ride the bus or get a lift."];
+      return [false,"Random, but tiny.","With only 10 students, luck can throw it off. Ask more."];}},
+   {q:"At camp, days with more ice cream had more sunburns. Does ice cream cause sunburn? Look closer.",set:function(){v.t=[false];v.d=0;togs(["Colour each day by temperature"],"Colour","t");pick(["All days","Only cool days","Only hot days"],"Days to show","d");},
+    draw:function(){var d=v.d,c=v.t[0],i;pic((d?d===1?"Only cool days":"Only hot days":"All 12 camp days")+" on a graph of ice cream sold and sunburns. "+(d?"There is no clear pattern.":"The points rise together."));L(50,20,50,240,PALE,2);L(50,240,390,240,PALE,2);T(220,264,"ice cream sold \u2192",{z:14,f:PALE});T(58,28,"sunburns \u2191",{a:"start",z:14,f:PALE});
+      if(!d)L(74,214,372,50,"#4F6B82",4,"8 8");RD.forEach(function(p){var hot=p[2]>=25;if(d===1&&hot||d===2&&!hot)return;C(50+p[0]*40,240-p[1]*26,10,c?(hot?RED:BLU):PALE);});if(c){C(230,290,7,RED);T(242,295,"hot day",{a:"start",z:14});C(90,290,7,BLU);T(102,295,"cool day",{a:"start",z:14});}
+      head(d?"No clear pattern":"They rise together",["12 camp days","cool days only","hot days only"][d]);
+      if(c&&d)return [true,"It was the hot sun!","When you compare days that are alike, the pattern disappears. Hot, sunny days cause both more ice cream and more sunburns."];
+      if(d)return [false,"The pattern vanished!","Why? Turn on the temperature colours to see what these days share."];
+      return [false,c?"Look at the colours.":"The dots do go up together.",c?"Hot days are at one end and cool days at the other. Now compare only days that are alike.":"But two things can rise together without one causing the other. What else changes from day to day?"];}}];
+  function start(i){g=i;v={};upd=[];$("c").textContent="";G[i].set();draw();}
+  function draw(){
+    upd.forEach(function(f){f();});
+    var t=G[g],r=t.draw(),ok=r[0],done,s=$("s"),p=el("p"),J=$("j"),N=G.length;
+    if(ok)CFR.solve(g);done=CFR.done();
+    s.className="cfr-say"+(ok?" win":"");s.textContent="";p.append(el("strong",null,r[1])," "+r[2]);s.append(p);
+    if(ok){var nx=G.map(function(_,i){return i;}).filter(function(i){return done.indexOf(i)<0;})[0];s.append(btn(nx===undefined?"Keep going: open the lessons":"Next challenge","cfr-go",function(){if(nx===undefined)(document.querySelector("[role=tab]")||document.querySelector("nav.tabs a")).click();else{start(nx);$("q").focus();}}));}
+    $("k").textContent="Challenge "+(g+1)+" of "+N;$("q").textContent=t.q.replace(/(\d) (?=(J|kJ|N|g|kg|mL|cm|km|m|W|V|A|Hz|\u00b0C|percent)\b|\u00b0C)/g,"$1\u00a0");
+    if(!J.firstChild){G.forEach(function(_,i){J.append(btn("","n",function(){start(i);}));});J.append(btn("Start this one over","cfr-text",function(){start(g);}));}
+    G.forEach(function(_,i){var b=J.children[i],d=done.indexOf(i)>-1;b.textContent=d?"\u2713":i+1;b.classList.toggle("done",d);b.setAttribute("aria-pressed",i===g);b.setAttribute("aria-label","Challenge "+(i+1)+(d?", solved":""));});
+  }
+  start(0);
+})();
+</script>

@@ -1,0 +1,101 @@
+<style>
+#tsl-v{width:100%;max-width:520px}#tsl-v svg{display:block;width:100%;height:auto}
+#tsl-n{font:800 32px/1.1 'Bricolage Grotesque','Segoe UI',sans-serif;display:block}
+#tsl-c{display:grid;gap:10px}#tsl-c output{white-space:nowrap}#tsl-c .cfr-text{justify-self:start}
+.tsl-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.tsl-h{font-weight:700}
+.tsl-o{min-height:48px;border:2px solid var(--cfr-ink);border-radius:14px;background:none;color:var(--cfr-ink);padding:6px 14px;text-align:left}
+.tsl-o:disabled,#tsl-c .cfr-text:disabled{opacity:.45}.tsl-o[aria-pressed=true]{background:var(--cfr-btn);color:var(--cfr-btni)}
+#tsl-c .tsl-card>b{font-size:18px}#tsl-c .tsl-card button:disabled{opacity:.35}
+.tsl-i{background:var(--cfr-row);border-radius:16px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.tsl-i>b{flex:1 1 200px;font-size:18px;line-height:1.3}.tsl-i>span{display:flex;flex-wrap:wrap;gap:6px}
+.tsl-i .tsl-o{min-height:44px;padding:4px 12px;text-align:center}
+@media (max-width:480px){#tsl-c .cfr-row>b{font-size:17px}}
+</style>
+<div class="cfr-see"><div id="tsl-v"></div><p><strong id="tsl-n"></strong><span id="tsl-f"></span></p></div>
+<div class="cfr-do"><p class="cfr-kick" id="tsl-k"></p><h2 id="tsl-q" tabindex="-1"></h2><div id="tsl-c"></div>
+<div class="cfr-say" id="tsl-s" role="status"></div><div class="cfr-jump" id="tsl-j"></div></div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById("tsl-"+i);},g=0,v={},upd=[],S;
+  function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;}
+  function btn(x,c,f,l){var b=el("button",c,x);b.type="button";if(l)b.setAttribute("aria-label",l);b.addEventListener("click",f);return b;}
+  // drawing helpers: every picture is 400 units wide
+  function sv(t,a,x){var n=document.createElementNS("http://www.w3.org/2000/svg",t);for(var k in a)n.setAttribute(k,a[k]);if(x!=null)n.textContent=x;return n;}
+  function pic(label,h){S=sv("svg",{viewBox:"0 0 400 "+(h||300),role:"img","aria-label":label});$("v").textContent="";$("v").append(S);}
+  function T(x,y,t,o){o=o||{};S.append(sv("text",{x:x,y:y,style:"font:700 "+(o.z||16)+"px/1 'Atkinson Hyperlegible','Segoe UI',sans-serif;letter-spacing:0;text-anchor:"+(o.a||"middle")+";fill:"+(o.f||"#fff")},t));}
+  function R(x,y,w,h,f,o){o=o||{};S.append(sv("rect",{x:x,y:y,width:Math.max(0,w),height:Math.max(0,h),rx:o.r||0,fill:f,stroke:o.s||"none","stroke-width":o.w||0,opacity:o.o==null?1:o.o}));}
+  function L(x1,y1,x2,y2,c,w,d){var a={x1:x1,y1:y1,x2:x2,y2:y2,stroke:c,"stroke-width":w||3,"stroke-linecap":"round"};if(d)a["stroke-dasharray"]=d;S.append(sv("line",a));}
+  function C(x,y,r,f,k,w){S.append(sv("circle",{cx:x,cy:y,r:r,fill:f,stroke:k||"none","stroke-width":w||0}));}
+  function E(x,y,a,b,f,k,w){S.append(sv("ellipse",{cx:x,cy:y,rx:a,ry:b,fill:f,stroke:k||"none","stroke-width":w||0}));}
+  function P(d,f,k,w,o){S.append(sv("path",{d:d,fill:f||"none",stroke:k||"none","stroke-width":w||0,"stroke-linecap":"round","stroke-linejoin":"round",opacity:o==null?1:o}));}
+  function A(x1,y1,x2,y2,c,w){w=w||4;var a=Math.atan2(y2-y1,x2-x1),h=w*2.6;L(x1,y1,x2-Math.cos(a)*w,y2-Math.sin(a)*w,c,w);P("M"+x2+" "+y2+"L"+(x2-h*Math.cos(a-.5))+" "+(y2-h*Math.sin(a-.5))+"L"+(x2-h*Math.cos(a+.5))+" "+(y2-h*Math.sin(a+.5))+"Z",c);}
+  // controls. Each one changes v and redraws
+  function step(name,key,a,b,inc,fmt){var r=el("div","cfr-row"),o=el("output"),d=function(s){return function(){v[key]=clamp(Math.round((v[key]+s*inc)*1e6)/1e6,a,b);draw();};};
+    r.append(el("b",null,name),btn("\u2212","cfr-step",d(-1),"Less: "+name),o,btn("+","cfr-step up",d(1),"More: "+name));upd.push(function(){o.textContent=fmt?fmt(v[key]):v[key];});$("c").append(r);}
+  function note(t){$("c").append(el("p","tsl-h",t));}
+  function grid(label){var w=el("div","tsl-g");w.setAttribute("role","group");w.setAttribute("aria-label",label);$("c").append(w);return w;}
+  function acts(names,label,pick,off){var w=grid(label);names.forEach(function(n,i){var b=btn(n,"tsl-o",function(){pick(i);draw();});if(off)upd.push(function(){b.disabled=!!off(i);});w.append(b);});}
+  function togs(names,label,key,max){var w=grid(label);names.forEach(function(n,i){var b=btn(n,"tsl-o",function(){v[key][i]=!v[key][i];if(max&&v[key].filter(Boolean).length>max)v[key][i]=false;draw();});upd.push(function(){b.setAttribute("aria-pressed",!!v[key][i]);});w.append(b);});}
+  function pick(names,label,key){var w=grid(label);names.forEach(function(n,i){var b=btn(n,"tsl-o",function(){v[key]=i;draw();});upd.push(function(){b.setAttribute("aria-pressed",v[key]===i);});w.append(b);});}
+  function place(items,bins,key){items.forEach(function(t,i){var r=el("div","tsl-i"),s=el("span");s.setAttribute("role","group");s.setAttribute("aria-label",t);bins.forEach(function(n,j){var b=btn(n,"tsl-o",function(){v[key][i]=j;v.h=i;draw();});upd.push(function(){b.setAttribute("aria-pressed",v[key][i]===j);});s.append(b);});r.append(el("b",null,t),s);$("c").append(r);});}
+  function order(names,init){v.o=init.slice();v.h=-1;init.forEach(function(_,p){var r=el("div","cfr-row tsl-card"),b=el("b");
+    function mv(d){return function(){var q=p+d,o=v.o,t;if(q<0||q>=o.length)return;t=o[p];o[p]=o[q];o[q]=t;v.h=t;draw();};}
+    var up=btn("\u2191","cfr-step",mv(-1)),dn=btn("\u2193","cfr-step up",mv(1));r.append(el("output",null,String(p+1)),b,up,dn);
+    upd.push(function(){var e=names[v.o[p]];b.textContent=e;up.disabled=p===0;dn.disabled=p===v.o.length-1;up.setAttribute("aria-label","Move earlier: "+e);dn.setAttribute("aria-label","Move later: "+e);});$("c").append(r);});}
+  function back(label,f,off){var t=btn(label,"cfr-text",function(){f();draw();});upd.push(function(){t.disabled=!!off();});$("c").append(t);}
+  function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+  function rep(n,x){var a=[];while(n-->0)a.push(x);return a;}
+  function cnt(a){return a.filter(Boolean).length;}
+  function head(n,f){$("n").textContent=n;$("f").textContent=f;}
+  function list(a){return a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];}
+  function rn(i,k){var x=Math.sin(i*127.1+(k||1)*311.7)*43758.5453;return x-Math.floor(x);} // steady scatter for dots
+  function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+  var GOLD="#FFD166",PALE="#D5DEE6",INK="#12263A",RED="#F0764F",GRN="#5CC48A",BLU="#6FB1F5",GREY="#7C8F9E",BRN="#A9774B";
+  var EV=[["Iridium layer",2,0],["Shocked quartz",2,0],["Deccan Traps lava",0,2],["Buried crater",3,0],["Climate stress before the end",0,1],["Better dating",2,1]];
+  var OT=["Newton's laws of motion: they fail near light speed, but work well every day.","Dalton's solid atoms: atoms are real, but they have parts inside.","Earth at the centre: the planets' motions and Venus's phases do not fit."];
+  var G=[
+   {q:"When should scientists change their minds? Two ideas explain the dinosaurs' end. Gather evidence until one is clearly ahead.",set:function(){v.t=rep(6,false);v.l=-1;acts(EV.map(function(e){return e[0];}),"Evidence to look for",function(i){v.t[i]=true;v.l=i;},function(i){return v.t[i];});},
+    draw:function(){var a=0,b=0;EV.forEach(function(e,i){if(v.t[i]){a+=e[1];b+=e[2];}});var d=clamp((a-b)*3.2,-26,26);pic("A balance. Asteroid evidence scores "+a+", volcano evidence scores "+b+".");
+      L(200,70,200,250,PALE,8);R(150,250,100,12,PALE,{r:5});L(80,110+d,320,110-d,PALE,8);C(200,110,9,GOLD);[[80,d,a,"asteroid",RED],[320,-d,b,"volcanoes","#D99548"]].forEach(function(q){var y=110+q[1];L(q[0],y,q[0]-34,y+58,PALE,2);L(q[0],y,q[0]+34,y+58,PALE,2);R(q[0]-46,y+58,92,8,PALE,{r:4});for(var i=0;i<q[2];i++)R(q[0]-38+(i%4)*20,y+44-Math.floor(i/4)*14,17,12,q[4],{r:2});T(q[0],y+90,q[3],{z:16});});
+      T(200,40,v.l<0?"no evidence yet":"new: "+EV[v.l][0].toLowerCase(),{z:15,f:GOLD});head(a===b?"Too close to call":a>b?"Impact is ahead by "+(a-b):"Volcanoes are ahead by "+(b-a),cnt(v.t)+" of 6 pieces of evidence");
+      if(a-b>=5)return [true,"The evidence points to an impact!","Several clues fit an asteroid and not the eruptions. Scientists still study how the eruptions added to the stress."];
+      if(v.l<0)return [false,"Both ideas could work.","Arguing will not settle it. Look for evidence that one idea predicts and the other does not."];
+      return [false,EV[v.l][1]>EV[v.l][2]?"That fits an impact.":"That fits the volcanoes.",cnt(v.t)<3?"One clue is not enough to change minds. Keep looking.":"It is still close. Keep looking."];}},
+   {q:"You review a study: \"Music makes beans grow taller.\" Send back three requests that would make it a fair test.",set:function(){v.t=rep(6,false);togs(["Give both groups the same light","Grow 30 plants per group, not 1","Measure both groups the same way","Play louder music","Use a prettier graph","Pick only the tallest plants"],"Requests to the authors","t",3);},
+    draw:function(){var t=v.t,g=(t[0]?1:0)+(t[1]?1:0)+(t[2]?1:0),b=t[3]||t[4]||t[5],i;pic("Two groups of bean plants. The study meets "+g+" of 3 fair test checks.");
+      R(20,190,160,20,"#6B4A2A");R(220,190,160,20,"#6B4A2A");var n=t[1]?6:1;for(i=0;i<n;i++){var h=(t[0]?86:120)-rn(i,1)*26,x=n===1?100:36+i*26;L(x,190,x,190-h,GRN,4);E(x-7,190-h*.6,7,4,GRN);E(x+7,190-h*.8,7,4,GRN);h=(t[0]?84:62)-rn(i,2)*26;x=n===1?300:236+i*26;L(x,190,x,190-h,GRN,4);E(x-7,190-h*.6,7,4,GRN);E(x+7,190-h*.8,7,4,GRN);}
+      C(100,30,16,GOLD);C(300,30,t[0]?16:7,t[0]?GOLD:"#8A7A46");T(100,232,"music",{z:16});T(300,232,"no music",{z:16});if(t[2]){L(190,190,190,70,PALE,3);L(210,190,210,70,PALE,3);for(i=0;i<6;i++){L(190,190-i*24,184,190-i*24,PALE,2);L(210,190-i*24,216,190-i*24,PALE,2);}}
+      ["same light","many plants","same measuring"].forEach(function(q,i){T(12+i*128,276,(t[i]?"\u2713 ":"\u2717 ")+q,{a:"start",z:13.5,f:t[i]?GRN:"#FFB9A3"});});
+      head(g===3?"Accepted":"Sent back",g+" of 3 checks passed");
+      if(g===3)return [true,"Now it is a fair test!","Peer review checks how the work was done and what the data shows. With a fair test, the two groups look much the same."];
+      if(b)return [false,"That does not make the test fair.",t[5]?"Picking only the results you like is bias.":t[4]?"A nicer graph does not fix weak data.":"What else was different between the two groups?"];
+      return [false,g?"Good catch. Something else is still wrong.":"The music plants look taller.",!t[0]?"Look at the light on each group.":!t[1]?"Count the plants in each group.":"Were both groups measured the same way?"];}},
+   {q:"Telescopes show Venus with a full set of phases. Which model explains it with the fewest extra circles?",set:function(){v.m=0;v.c=3;pick(["Earth at the centre","Sun at the centre"],"Model","m");step("Extra small circles for each planet","c",0,3,1);},
+    draw:function(){var m=v.m,c=v.c,i,fit=m?100:c?40+c*10:20;pic((m?"A Sun-centred model":"An Earth-centred model")+" with "+c+" extra circles. Fits "+fit+" percent of the evidence.");C(150,150,16,m?GOLD:BLU);T(150,190,m?"Sun":"Earth",{z:14});[48,78,108].forEach(function(r,j){C(150,150,r,"none","#4F6B82",2);var a=.6+j*2.1,x=150+r*Math.cos(a),y=150+r*Math.sin(a);for(i=0;i<c;i++){var q=16-i*4,b=a+i*1.7+.8;C(x,y,q,"none",GOLD,1.5);x+=q*Math.cos(b);y+=q*Math.sin(b);}C(x,y,6,j===1?(m?BLU:GOLD):["#F0D9A0","","#E07A4B"][j]);});
+      T(280,80,"fits the evidence",{a:"start",z:14,f:PALE});R(280,92,110,18,"#36536B",{r:6});R(280,92,fit*1.1,18,fit===100?GRN:RED,{r:6});T(280,150,"extra parts",{a:"start",z:14,f:PALE});for(i=0;i<3;i++)C(290+i*28,172,9,i<c?GOLD:"#36536B");T(280,226,m?"full phases: yes":"full phases: no",{a:"start",z:14,f:m?GRN:"#FFB9A3"});
+      head(m?"Sun-centred":"Earth-centred",c?c+(c>1?" extra circles":" extra circle"):"no extra circles");
+      if(m&&!c)return [true,"Best supported and simplest!","The Sun-centred model fits what the telescope showed, and it needs no extra circles. Kepler's oval orbits made it fit even better."];
+      if(!m)return [false,"It cannot give Venus a full set of phases.",c?"Adding circles does not fix that.":"And now it fits the planets' motions even less."];
+      return [false,"This model fits the evidence.","But does it need those extra circles? Between ideas that fit equally well, the simpler one is preferred."];}},
+   {q:"New evidence goes against three old theories. Decide what happens to each one.",set:function(){v.p=rep(3,-1);v.h=-1;place(OT,["Restricted","Revised","Replaced"],"p");},
+    draw:function(){var p=v.p,n=p.filter(function(x,i){return x===i;}).length,cl=["#E9B35F","#5CCBBC","#F08A97"],nm=["Newton","Dalton","Earth-centred"];pic(n+" of 3 decisions fit the evidence.");for(var i=0;i<3;i++){var x=16+i*126;R(x,40,116,190,"#F4F1E8",{r:6});T(x+58,66,nm[i],{f:INK,z:15});if(i===0){A(x+20,130,x+92,130,BLU,6);C(x+58,110,12,GREY);}if(i===1){C(x+58,120,30,GREY);C(x+58,120,6,RED);C(x+38,108,4,BLU);C(x+78,130,4,BLU);}if(i===2){C(x+58,120,10,BLU);C(x+58,120,32,"none",GREY,2);C(x+90,120,7,GOLD);}
+        if(p[i]>-1){S.append(sv("g",{transform:"translate("+(x+58)+" 196) rotate(-8)"}));var q=S;S=S.lastChild;R(-52,-17,104,34,"none",{s:cl[p[i]]==="#E9B35F"?"#9A5B00":cl[p[i]]==="#5CCBBC"?"#0B7468":"#B03140",w:3,r:5});T(0,6,["RESTRICTED","REVISED","REPLACED"][p[i]],{z:14,f:["#9A5B00","#0B7468","#B03140"][p[i]]});S=q;}}
+      head(n+" of 3 decided","restricted, revised or replaced");var h=v.h;
+      if(n===3)return [true,"That is how science grows!","Newton's laws still work within limits, Dalton's main idea was kept and updated, and the Earth-centred model was dropped."];
+      if(h<0)return [false,"Read what each one still gets right.","Does it work in some conditions, need an update, or fail?"];
+      if(p[h]===h)return [false,"That fits.",["It still works, as long as nothing moves near light speed.","The main idea stays, with new parts.","A better theory took its place."][h]];
+      return [false,"Think about what still works.",["Engineers still use it every day, within limits.","Atoms are real. Only part of the idea was wrong.","Did its main idea survive?"][h]];}}];
+  function start(i){g=i;v={};upd=[];$("c").textContent="";G[i].set();draw();}
+  function draw(){
+    upd.forEach(function(f){f();});
+    var t=G[g],r=t.draw(),ok=r[0],done,s=$("s"),p=el("p"),J=$("j"),N=G.length;
+    if(ok)CFR.solve(g);done=CFR.done();
+    s.className="cfr-say"+(ok?" win":"");s.textContent="";p.append(el("strong",null,r[1])," "+r[2]);s.append(p);
+    if(ok){var nx=G.map(function(_,i){return i;}).filter(function(i){return done.indexOf(i)<0;})[0];s.append(btn(nx===undefined?"Keep going: open the lessons":"Next challenge","cfr-go",function(){if(nx===undefined)(document.querySelector("[role=tab]")||document.querySelector("nav.tabs a")).click();else{start(nx);$("q").focus();}}));}
+    $("k").textContent="Challenge "+(g+1)+" of "+N;$("q").textContent=t.q.replace(/(\d) (?=(J|kJ|N|g|kg|mL|cm|km|m|W|V|A|Hz|\u00b0C|percent)\b|\u00b0C)/g,"$1\u00a0");
+    if(!J.firstChild){G.forEach(function(_,i){J.append(btn("","n",function(){start(i);}));});J.append(btn("Start this one over","cfr-text",function(){start(g);}));}
+    G.forEach(function(_,i){var b=J.children[i],d=done.indexOf(i)>-1;b.textContent=d?"\u2713":i+1;b.classList.toggle("done",d);b.setAttribute("aria-pressed",i===g);b.setAttribute("aria-label","Challenge "+(i+1)+(d?", solved":""));});
+  }
+  start(0);
+})();
+</script>
