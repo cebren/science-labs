@@ -29,7 +29,7 @@
   function hush(){ if (talking){ talking.textContent = "Read it to me"; talking = null; } if (speech) speech.cancel(); }
   var lessons = document.querySelectorAll(D.lessons || "#learn .lesson");
   Array.prototype.forEach.call(lessons, function(L, i){
-    var t = $(D.text || ".text", L) || L, h = $("h3", t); if (!h) return;
+    var t = $(D.text || ".text", L) || L, h = (D.head && $(D.head, L)) || $("h3", t); if (!h) return;
     var bar = el("div", "cfr cfr-tools"), plain = null;
     if (D.plain && D.plain[i]){
       plain = el("p", "cfr cfr-plain", D.plain[i]); plain.hidden = true;
@@ -41,7 +41,7 @@
       var rb = el("button", null, "Read it to me"); rb.type = "button";
       rb.addEventListener("click", function(){
         if (talking === rb){ hush(); return; } hush();
-        var words = plain && !plain.hidden ? plain.textContent : h.textContent + ". " + Array.prototype.map.call(t.querySelectorAll("p:not(.cfr *):not(.cfr), li:not(.cfr *)"), function(p){ return p.textContent; }).join(" ");
+        var words = plain && !plain.hidden ? plain.textContent : h.textContent + ". " + Array.prototype.map.call(t.querySelectorAll("p:not(.cfr *):not(.cfr):not(.model *), li:not(.cfr *):not(.model *)"), function(p){ return p.textContent; }).join(" ");
         var u = new SpeechSynthesisUtterance(words); u.lang = "en-CA"; u.rate = .95; u.onend = function(){ if (talking === rb) hush(); };
         talking = rb; rb.textContent = "Stop reading"; speech.speak(u);
       });

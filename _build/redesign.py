@@ -36,7 +36,7 @@ def dress(key, s):
     deck = next((hosted[r["url"]]["path"] for r in l.get("resources", []) if r.get("type") == "slides" and r["url"] in hosted), None)
     codes = " ".join(f"<strong>Science {g} {e(x['code'])}.</strong> {e(x['understanding'])}" for x in same)
     pills = (f'<a href="{deck}">Slides</a>' if deck else "") + f'<a href="/science-starter-pack/year-plans/science-{g}/">Year plan</a><button type="button" data-cfr-copy>Copy student link</button>'
-    data = {k: c[k] for k in ("key", "challenges", "plain", "stories", "lessons", "text", "tabs") if k in c}
+    data = {k: c[k] for k in ("key", "challenges", "plain", "stories", "lessons", "text", "tabs", "head") if k in c}
     data.update(title=l["title"], url=f"{SITE}/{os.path.dirname(fp)}/")
     f = links(); more = f["labs"].get(key)
     if more: data["more"] = more
@@ -48,7 +48,7 @@ def dress(key, s):
              f'<script type="application/json" id="cfr-data">{js(data)}</script><script src="/assets/lab.js"></script>'
              f'<section class="cfr cfr-stage" id="cfr-stage" tabindex="-1" aria-label="Challenge">{play}</section>')
     s = re.sub(r"<body", f'<body data-cfr-theme="{c["theme"]}"', s, count=1)
-    i = s.index('<header class="top"'); s = s[:i] + b(stage) + s[i:]
+    i = s.index(c.get("before", '<header class="top"')); s = s[:i] + b(stage) + s[i:]
     i = s.index("<!--cfr-->"); return s[:i] + b('<link rel="stylesheet" href="/assets/lab.css">') + s[i:]
 
 def check(key, new, base="HEAD"):

@@ -1,0 +1,119 @@
+<style>
+#efc-v{width:100%;max-width:520px}#efc-v svg{display:block;width:100%;height:auto}
+#efc-n{font:800 32px/1.1 'Bricolage Grotesque','Segoe UI',sans-serif;display:block}
+#efc-c{display:grid;gap:10px}#efc-c output{white-space:nowrap}#efc-c .cfr-text{justify-self:start}
+.efc-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.efc-h{font-weight:700}
+.efc-o{min-height:48px;border:2px solid var(--cfr-ink);border-radius:14px;background:none;color:var(--cfr-ink);padding:6px 14px;text-align:left}
+.efc-o:disabled,#efc-c .cfr-text:disabled{opacity:.45}.efc-o[aria-pressed=true]{background:var(--cfr-btn);color:var(--cfr-btni)}
+#efc-c .efc-card>b{font-size:18px}#efc-c .efc-card button:disabled{opacity:.35}
+.efc-i{background:var(--cfr-row);border-radius:16px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.efc-i>b{flex:1 1 200px;font-size:18px;line-height:1.3}.efc-i>span{display:flex;flex-wrap:wrap;gap:6px}
+.efc-i .efc-o{min-height:44px;padding:4px 12px;text-align:center}
+@media (max-width:480px){#efc-c .cfr-row>b{font-size:17px}}
+</style>
+<div class="cfr-see"><div id="efc-v"></div><p><strong id="efc-n"></strong><span id="efc-f"></span></p></div>
+<div class="cfr-do"><p class="cfr-kick" id="efc-k"></p><h2 id="efc-q" tabindex="-1"></h2><div id="efc-c"></div>
+<div class="cfr-say" id="efc-s" role="status"></div><div class="cfr-jump" id="efc-j"></div></div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById("efc-"+i);},g=0,v={},upd=[],S;
+  function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;}
+  function btn(x,c,f,l){var b=el("button",c,x);b.type="button";if(l)b.setAttribute("aria-label",l);b.addEventListener("click",f);return b;}
+  // drawing helpers: every picture is 400 units wide
+  function sv(t,a,x){var n=document.createElementNS("http://www.w3.org/2000/svg",t);for(var k in a)n.setAttribute(k,a[k]);if(x!=null)n.textContent=x;return n;}
+  function pic(label,h){S=sv("svg",{viewBox:"0 0 400 "+(h||300),role:"img","aria-label":label});$("v").textContent="";$("v").append(S);}
+  function T(x,y,t,o){o=o||{};S.append(sv("text",{x:x,y:y,style:"font:700 "+(o.z||16)+"px/1 'Atkinson Hyperlegible','Segoe UI',sans-serif;letter-spacing:0;text-anchor:"+(o.a||"middle")+";fill:"+(o.f||"#fff")},t));}
+  function R(x,y,w,h,f,o){o=o||{};S.append(sv("rect",{x:x,y:y,width:Math.max(0,w),height:Math.max(0,h),rx:o.r||0,fill:f,stroke:o.s||"none","stroke-width":o.w||0,opacity:o.o==null?1:o.o}));}
+  function L(x1,y1,x2,y2,c,w,d){var a={x1:x1,y1:y1,x2:x2,y2:y2,stroke:c,"stroke-width":w||3,"stroke-linecap":"round"};if(d)a["stroke-dasharray"]=d;S.append(sv("line",a));}
+  function C(x,y,r,f,k,w){S.append(sv("circle",{cx:x,cy:y,r:r,fill:f,stroke:k||"none","stroke-width":w||0}));}
+  function E(x,y,a,b,f,k,w){S.append(sv("ellipse",{cx:x,cy:y,rx:a,ry:b,fill:f,stroke:k||"none","stroke-width":w||0}));}
+  function P(d,f,k,w,o){S.append(sv("path",{d:d,fill:f||"none",stroke:k||"none","stroke-width":w||0,"stroke-linecap":"round","stroke-linejoin":"round",opacity:o==null?1:o}));}
+  function A(x1,y1,x2,y2,c,w){w=w||4;var a=Math.atan2(y2-y1,x2-x1),h=w*2.6;L(x1,y1,x2-Math.cos(a)*w,y2-Math.sin(a)*w,c,w);P("M"+x2+" "+y2+"L"+(x2-h*Math.cos(a-.5))+" "+(y2-h*Math.sin(a-.5))+"L"+(x2-h*Math.cos(a+.5))+" "+(y2-h*Math.sin(a+.5))+"Z",c);}
+  // controls. Each one changes v and redraws
+  function step(name,key,a,b,inc,fmt){var r=el("div","cfr-row"),o=el("output"),d=function(s){return function(){v[key]=clamp(Math.round((v[key]+s*inc)*1e6)/1e6,a,b);draw();};};
+    r.append(el("b",null,name),btn("\u2212","cfr-step",d(-1),"Less: "+name),o,btn("+","cfr-step up",d(1),"More: "+name));upd.push(function(){o.textContent=fmt?fmt(v[key]):v[key];});$("c").append(r);}
+  function note(t){$("c").append(el("p","efc-h",t));}
+  function grid(label){var w=el("div","efc-g");w.setAttribute("role","group");w.setAttribute("aria-label",label);$("c").append(w);return w;}
+  function acts(names,label,pick,off){var w=grid(label);names.forEach(function(n,i){var b=btn(n,"efc-o",function(){pick(i);draw();});if(off)upd.push(function(){b.disabled=!!off(i);});w.append(b);});}
+  function togs(names,label,key,max){var w=grid(label);names.forEach(function(n,i){var b=btn(n,"efc-o",function(){v[key][i]=!v[key][i];if(max&&v[key].filter(Boolean).length>max)v[key][i]=false;draw();});upd.push(function(){b.setAttribute("aria-pressed",!!v[key][i]);});w.append(b);});}
+  function pick(names,label,key){var w=grid(label);names.forEach(function(n,i){var b=btn(n,"efc-o",function(){v[key]=i;draw();});upd.push(function(){b.setAttribute("aria-pressed",v[key]===i);});w.append(b);});}
+  function place(items,bins,key){items.forEach(function(t,i){var r=el("div","efc-i"),s=el("span");s.setAttribute("role","group");s.setAttribute("aria-label",t);bins.forEach(function(n,j){var b=btn(n,"efc-o",function(){v[key][i]=j;v.h=i;draw();});upd.push(function(){b.setAttribute("aria-pressed",v[key][i]===j);});s.append(b);});r.append(el("b",null,t),s);$("c").append(r);});}
+  function order(names,init){v.o=init.slice();v.h=-1;init.forEach(function(_,p){var r=el("div","cfr-row efc-card"),b=el("b");
+    function mv(d){return function(){var q=p+d,o=v.o,t;if(q<0||q>=o.length)return;t=o[p];o[p]=o[q];o[q]=t;v.h=t;draw();};}
+    var up=btn("\u2191","cfr-step",mv(-1)),dn=btn("\u2193","cfr-step up",mv(1));r.append(el("output",null,String(p+1)),b,up,dn);
+    upd.push(function(){var e=names[v.o[p]];b.textContent=e;up.disabled=p===0;dn.disabled=p===v.o.length-1;up.setAttribute("aria-label","Move earlier: "+e);dn.setAttribute("aria-label","Move later: "+e);});$("c").append(r);});}
+  function back(label,f,off){var t=btn(label,"cfr-text",function(){f();draw();});upd.push(function(){t.disabled=!!off();});$("c").append(t);}
+  function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+  function rep(n,x){var a=[];while(n-->0)a.push(x);return a;}
+  function cnt(a){return a.filter(Boolean).length;}
+  function head(n,f){$("n").textContent=n;$("f").textContent=f;}
+  function list(a){return a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];}
+  function rn(i,k){var x=Math.sin(i*127.1+(k||1)*311.7)*43758.5453;return x-Math.floor(x);} // steady scatter for dots
+  function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+  var GOLD="#FFD166",PALE="#D5DEE6",INK="#12263A",RED="#F0764F",GRN="#5CC48A",BLU="#6FB1F5",GREY="#7C8F9E",BRN="#A9774B";
+  var CH=["The Sun","Grasses","Grasshopper","Boreal chorus frog","Garter snake","Red-tailed hawk"],CCOL=[GOLD,GRN,"#B7D36B","#4FA9A0","#C79AE0","#D98A5B"];
+  var PL={air:[200,34,"air (CO\u2082)"],plant:[78,150,"aspen"],hare:[322,150,"hare"],soil:[200,262,"forest floor"]};
+  var MV=[["Photosynthesis","air","plant"],["Eating","plant","hare"],["Respiration","*","air"],["Decomposition","*","soil"]];
+  var G=[
+   {q:"Where does a hawk's energy really come from? Put the path in order, from where the energy starts to the hawk.",set:function(){order(CH,[3,0,5,1,4,2]);},
+    draw:function(){var o=v.o,i,w=-1;pic("Six steps in a column. From the start: "+list(o.map(function(x){return CH[x];}))+".",330);
+      for(i=0;i<6;i++){var y=8+i*54;R(50,y,300,38,CCOL[o[i]],{r:12});T(200,y+25,CH[o[i]],{f:INK,z:18});if(i<5)A(200,y+39,200,y+53,PALE,4);if(w<0&&o[i]!==i)w=i;}
+      head("Starts with: "+CH[o[0]],"ends with: "+CH[o[5]]);
+      if(w<0)return [true,"The hawk runs on sunlight!","Grasses store the Sun's energy as sugar. It then passes from eater to eater until it reaches the hawk."];
+      var said=v.h>-1?"You moved "+CH[v.h].toLowerCase()+".":"The energy path is mixed up.";
+      if(w===0)return [false,said,"The first step has to be where the energy comes from. "+(o[0]===1?"Grasses capture energy. From what?":CH[o[0]]+" has to get its energy from something else.")];
+      if(w===1)return [false,said,"What can use sunlight to make its own food? That comes right after the Sun."];
+      return [false,said,"Look at step "+(w+1)+". What eats the "+CH[w-1].toLowerCase()+"? A grasshopper eats grass, a frog eats grasshoppers, a snake eats frogs, and a hawk eats snakes."];}},
+   {q:"The hawk needs 20 kJ. About 10 percent passes on at each step. How much energy must the grasses hold?",set:function(){v.e=500;step("Energy in the grasses","e",500,3000,500,function(x){return x+" kJ";});},
+    draw:function(){var a=v.e,b=a/10,c=b/10;pic("An energy pyramid. Grasses hold "+a+" kilojoules, deer mice "+b+", and the hawk level "+c+".");
+      var w=60+a/3000*320;R(200-w/2,210,w,62,GRN,{r:6});R(200-w*.28,140,w*.56,62,"#C9B28A",{r:6});R(200-w*.12,70,w*.24,62,"#D98A5B",{r:6});
+      T(200,247,"grasses "+a+" kJ",{f:INK,z:w<150?13:18});T(200,177,b+" kJ",{f:INK,z:w*.56<80?13:18});T(200,107,c+" kJ",{f:INK,z:w*.24<60?w*.24<30?9:13:18});
+      T(12,177,"deer mice",{a:"start",f:PALE,z:15});T(12,107,"hawk",{a:"start",f:PALE,z:15});T(392,40,"heat and waste leave",{a:"end",f:PALE,z:14});A(330,120,375,60,RED,4);
+      head(c+" kJ reaches the hawk","goal: 20 kJ");
+      if(a===2000)return [true,"2000 kJ of grass for 20 kJ of hawk!","Most energy leaves as heat and waste at each step, so it takes a lot of producers to support one top predator."];
+      if(a>2000)return [false,"That is more than the hawk needs.","The hawk level gets "+c+" kJ. Find the amount that gives exactly 20 kJ."];
+      return [false,"Only "+c+" kJ reaches the hawk.",a+" kJ in the grasses gives "+b+" kJ in the mice, and then "+c+" kJ in the hawk. Add more grass."];}},
+   {q:"Follow one carbon atom. Send it from the air into a hare, then to the forest floor, then back to the air.",set:function(){v.at="air";v.p=["air"];
+      acts(["Photosynthesis","Eating","Respiration","Decomposition"],"Move the carbon atom by",function(i){var a=v.at,n=null;v.last=MV[i][0];
+        if(i===0&&a==="air")n="plant";if(i===1&&a==="plant")n="hare";if(i===2&&(a==="plant"||a==="hare"))n="air";if(i===3)n=a==="soil"?"air":a==="air"?null:"soil";
+        v.no=!n;if(n){v.at=n;v.p.push(n);}});},
+    draw:function(){pic("A carbon loop with the air at the top, an aspen on the left, a hare on the right and the forest floor below. The carbon atom is in: "+PL[v.at][2]+".");
+      A(150,55,95,112,"#4F6B82",4);A(150,150,248,150,"#4F6B82",4);A(318,190,250,238,"#4F6B82",4);A(200,235,200,63,"#4F6B82",4);
+      for(var k in PL){var p=PL[k],on=k===v.at;E(p[0],p[1],72,26,on?"#fff":k==="air"?"#9CC9EE":k==="plant"?GRN:k==="hare"?"#D8C3A0":"#A9774B",on?GOLD:"none",5);T(p[0],p[1]+6,p[2],{f:INK,z:17});}
+      var q=PL[v.at];C(q[0]+54,q[1]-16,15,"#22282E",GOLD,3);T(q[0]+54,q[1]-10,"C",{z:16});
+      var s=v.p,n=s.length,i=s.lastIndexOf("hare"),ok=i>-1&&s[i+1]==="soil"&&s[i+2]==="air";
+      head("The carbon is in the "+(v.at==="air"?"air":PL[v.at][2]),(n-1)+(n===2?" move":" moves")+" so far");
+      if(ok)return [true,"Around the loop!","Photosynthesis, eating and decomposition carried the same atom all the way around. Matter cycles, so that atom can be used again."];
+      if(v.no)return [false,v.last+" cannot happen here.",v.at==="air"?"The carbon is in CO\u2082 in the air. What do producers do with CO\u2082?":v.at==="hare"?"The carbon is part of the hare. Droppings and dead animals are broken down on the forest floor.":v.at==="soil"?"Fungi and bacteria are at work on the forest floor.":"The carbon is in the aspen's sugar. How could it get into a hare?"];
+      if(n===1)return [false,"The carbon is part of CO\u2082 in the air.","Which process builds it into an aspen leaf?"];
+      if(v.last==="Respiration")return [false,"Breathed out as CO\u2082.","That is a real path for carbon, but it skipped the forest floor. Go around again."];
+      if(v.at==="plant")return [false,"Now it is sugar in an aspen.","How does it get into the hare?"];
+      if(v.at==="hare")return [false,"Now it is part of the hare.","Which process moves it to the forest floor?"];
+      if(v.at==="soil")return [false,"Now it is on the forest floor.",s[n-2]==="hare"?"Fungi and bacteria can send it back to the air. Which process is that?":"It came from the aspen, so it missed the hare. Send it back to the air and try again."];
+      return [false,"Back in the air, but it missed a stop.","It has to go through the hare and then the forest floor."];}},
+   {q:"Keep this ecosystem running for five years. Which two things does it really need?",set:function(){v.t=[false,false,false,false];togs(["New sunlight every day","Decomposers at work","New atoms from space","Heat turned back into food"],"What the ecosystem gets","t",2);},
+    draw:function(){var s=v.t[0],d=v.t[1],i,e=[],m=[],a=100,b=100;for(i=0;i<5;i++){if(!s)a=a*.35;if(!d)b=b*.6;e.push(a);m.push(b);}
+      pic("Bars for five years. Stored energy ends at "+Math.round(a)+" percent and nutrients for plants end at "+Math.round(b)+" percent.");
+      T(20,28,"energy stored in food",{a:"start",f:GOLD});T(20,168,"nutrients plants can use",{a:"start",f:GRN});
+      for(i=0;i<5;i++){R(30+i*72,130-e[i]*.85,52,e[i]*.85,GOLD,{r:4});R(30+i*72,270-m[i]*.85,52,m[i]*.85,GRN,{r:4});T(56+i*72,292,"year "+(i+1),{z:13,f:PALE});}L(20,131,385,131,PALE,2);L(20,271,385,271,PALE,2);
+      head(s&&d?"Still going in year 5":!s&&!d?"Everything runs down":!s?"The energy runs out":"The nutrients get locked up","choose up to two");
+      if(s&&d)return [true,"That is all it needs!","Energy flows through and leaves as heat, so new sunlight must keep coming. Matter cycles, so decomposers can keep the same atoms in use."];
+      if(v.t[3])return [false,"Heat cannot be turned back into food.","Once energy leaves as heat, living things cannot use it again. Switch that off."];
+      if(v.t[2])return [false,"New matter does not arrive.","Earth reuses the atoms it already has. Switch that off and find what does the recycling."];
+      if(s)return [false,"Plenty of energy, but the plants run short of nutrients.","The nutrients are locked up in dead matter and waste. What breaks those down?"];
+      if(d)return [false,"The atoms are recycled, but the energy runs out.","Some energy leaves as heat at every step. What replaces it?"];
+      return [false,"Nothing is switched on.","Energy leaves as heat, and nutrients get locked up in dead matter. What fixes each one?"];}}];
+  function start(i){g=i;v={};upd=[];$("c").textContent="";G[i].set();draw();}
+  function draw(){
+    upd.forEach(function(f){f();});
+    var t=G[g],r=t.draw(),ok=r[0],done,s=$("s"),p=el("p"),J=$("j"),N=G.length;
+    if(ok)CFR.solve(g);done=CFR.done();
+    s.className="cfr-say"+(ok?" win":"");s.textContent="";p.append(el("strong",null,r[1])," "+r[2]);s.append(p);
+    if(ok){var nx=G.map(function(_,i){return i;}).filter(function(i){return done.indexOf(i)<0;})[0];s.append(btn(nx===undefined?"Keep going: open the lessons":"Next challenge","cfr-go",function(){if(nx===undefined)(document.querySelector("[role=tab]")||document.querySelector("nav.tabs a")).click();else{start(nx);$("q").focus();}}));}
+    $("k").textContent="Challenge "+(g+1)+" of "+N;$("q").textContent=t.q.replace(/(\d) (?=(J|kJ|N|g|kg|mL|cm|km|m|W|V|A|Hz|\u00b0C|percent)\b|\u00b0C)/g,"$1\u00a0");
+    if(!J.firstChild){G.forEach(function(_,i){J.append(btn("","n",function(){start(i);}));});J.append(btn("Start this one over","cfr-text",function(){start(g);}));}
+    G.forEach(function(_,i){var b=J.children[i],d=done.indexOf(i)>-1;b.textContent=d?"\u2713":i+1;b.classList.toggle("done",d);b.setAttribute("aria-pressed",i===g);b.setAttribute("aria-label","Challenge "+(i+1)+(d?", solved":""));});
+  }
+  start(0);
+})();
+</script>

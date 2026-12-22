@@ -1,0 +1,102 @@
+<style>
+#sop-v{width:100%;max-width:520px}#sop-v svg{display:block;width:100%;height:auto}
+#sop-n{font:800 32px/1.1 'Bricolage Grotesque','Segoe UI',sans-serif;display:block}
+#sop-c{display:grid;gap:10px}#sop-c output{white-space:nowrap}#sop-c .cfr-text{justify-self:start}
+.sop-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.sop-h{font-weight:700}
+.sop-o{min-height:48px;border:2px solid var(--cfr-ink);border-radius:14px;background:none;color:var(--cfr-ink);padding:6px 14px;text-align:left}
+.sop-o:disabled,#sop-c .cfr-text:disabled{opacity:.45}.sop-o[aria-pressed=true]{background:var(--cfr-btn);color:var(--cfr-btni)}
+#sop-c .sop-card>b{font-size:18px}#sop-c .sop-card button:disabled{opacity:.35}
+.sop-i{background:var(--cfr-row);border-radius:16px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.sop-i>b{flex:1 1 200px;font-size:18px;line-height:1.3}.sop-i>span{display:flex;flex-wrap:wrap;gap:6px}
+.sop-i .sop-o{min-height:44px;padding:4px 12px;text-align:center}
+@media (max-width:480px){#sop-c .cfr-row>b{font-size:17px}}
+</style>
+<div class="cfr-see"><div id="sop-v"></div><p><strong id="sop-n"></strong><span id="sop-f"></span></p></div>
+<div class="cfr-do"><p class="cfr-kick" id="sop-k"></p><h2 id="sop-q" tabindex="-1"></h2><div id="sop-c"></div>
+<div class="cfr-say" id="sop-s" role="status"></div><div class="cfr-jump" id="sop-j"></div></div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById("sop-"+i);},g=0,v={},upd=[],S;
+  function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;}
+  function btn(x,c,f,l){var b=el("button",c,x);b.type="button";if(l)b.setAttribute("aria-label",l);b.addEventListener("click",f);return b;}
+  // drawing helpers: every picture is 400 units wide
+  function sv(t,a,x){var n=document.createElementNS("http://www.w3.org/2000/svg",t);for(var k in a)n.setAttribute(k,a[k]);if(x!=null)n.textContent=x;return n;}
+  function pic(label,h){S=sv("svg",{viewBox:"0 0 400 "+(h||300),role:"img","aria-label":label});$("v").textContent="";$("v").append(S);}
+  function T(x,y,t,o){o=o||{};S.append(sv("text",{x:x,y:y,style:"font:700 "+(o.z||16)+"px/1 'Atkinson Hyperlegible','Segoe UI',sans-serif;letter-spacing:0;text-anchor:"+(o.a||"middle")+";fill:"+(o.f||"#fff")},t));}
+  function R(x,y,w,h,f,o){o=o||{};S.append(sv("rect",{x:x,y:y,width:Math.max(0,w),height:Math.max(0,h),rx:o.r||0,fill:f,stroke:o.s||"none","stroke-width":o.w||0,opacity:o.o==null?1:o.o}));}
+  function L(x1,y1,x2,y2,c,w,d){var a={x1:x1,y1:y1,x2:x2,y2:y2,stroke:c,"stroke-width":w||3,"stroke-linecap":"round"};if(d)a["stroke-dasharray"]=d;S.append(sv("line",a));}
+  function C(x,y,r,f,k,w){S.append(sv("circle",{cx:x,cy:y,r:r,fill:f,stroke:k||"none","stroke-width":w||0}));}
+  function E(x,y,a,b,f,k,w){S.append(sv("ellipse",{cx:x,cy:y,rx:a,ry:b,fill:f,stroke:k||"none","stroke-width":w||0}));}
+  function P(d,f,k,w,o){S.append(sv("path",{d:d,fill:f||"none",stroke:k||"none","stroke-width":w||0,"stroke-linecap":"round","stroke-linejoin":"round",opacity:o==null?1:o}));}
+  function A(x1,y1,x2,y2,c,w){w=w||4;var a=Math.atan2(y2-y1,x2-x1),h=w*2.6;L(x1,y1,x2-Math.cos(a)*w,y2-Math.sin(a)*w,c,w);P("M"+x2+" "+y2+"L"+(x2-h*Math.cos(a-.5))+" "+(y2-h*Math.sin(a-.5))+"L"+(x2-h*Math.cos(a+.5))+" "+(y2-h*Math.sin(a+.5))+"Z",c);}
+  // controls. Each one changes v and redraws
+  function step(name,key,a,b,inc,fmt){var r=el("div","cfr-row"),o=el("output"),d=function(s){return function(){v[key]=clamp(Math.round((v[key]+s*inc)*1e6)/1e6,a,b);draw();};};
+    r.append(el("b",null,name),btn("\u2212","cfr-step",d(-1),"Less: "+name),o,btn("+","cfr-step up",d(1),"More: "+name));upd.push(function(){o.textContent=fmt?fmt(v[key]):v[key];});$("c").append(r);}
+  function note(t){$("c").append(el("p","sop-h",t));}
+  function grid(label){var w=el("div","sop-g");w.setAttribute("role","group");w.setAttribute("aria-label",label);$("c").append(w);return w;}
+  function acts(names,label,pick,off){var w=grid(label);names.forEach(function(n,i){var b=btn(n,"sop-o",function(){pick(i);draw();});if(off)upd.push(function(){b.disabled=!!off(i);});w.append(b);});}
+  function togs(names,label,key,max){var w=grid(label);names.forEach(function(n,i){var b=btn(n,"sop-o",function(){v[key][i]=!v[key][i];if(max&&v[key].filter(Boolean).length>max)v[key][i]=false;draw();});upd.push(function(){b.setAttribute("aria-pressed",!!v[key][i]);});w.append(b);});}
+  function pick(names,label,key){var w=grid(label);names.forEach(function(n,i){var b=btn(n,"sop-o",function(){v[key]=i;draw();});upd.push(function(){b.setAttribute("aria-pressed",v[key]===i);});w.append(b);});}
+  function place(items,bins,key){items.forEach(function(t,i){var r=el("div","sop-i"),s=el("span");s.setAttribute("role","group");s.setAttribute("aria-label",t);bins.forEach(function(n,j){var b=btn(n,"sop-o",function(){v[key][i]=j;v.h=i;draw();});upd.push(function(){b.setAttribute("aria-pressed",v[key][i]===j);});s.append(b);});r.append(el("b",null,t),s);$("c").append(r);});}
+  function order(names,init){v.o=init.slice();v.h=-1;init.forEach(function(_,p){var r=el("div","cfr-row sop-card"),b=el("b");
+    function mv(d){return function(){var q=p+d,o=v.o,t;if(q<0||q>=o.length)return;t=o[p];o[p]=o[q];o[q]=t;v.h=t;draw();};}
+    var up=btn("\u2191","cfr-step",mv(-1)),dn=btn("\u2193","cfr-step up",mv(1));r.append(el("output",null,String(p+1)),b,up,dn);
+    upd.push(function(){var e=names[v.o[p]];b.textContent=e;up.disabled=p===0;dn.disabled=p===v.o.length-1;up.setAttribute("aria-label","Move earlier: "+e);dn.setAttribute("aria-label","Move later: "+e);});$("c").append(r);});}
+  function back(label,f,off){var t=btn(label,"cfr-text",function(){f();draw();});upd.push(function(){t.disabled=!!off();});$("c").append(t);}
+  function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+  function rep(n,x){var a=[];while(n-->0)a.push(x);return a;}
+  function cnt(a){return a.filter(Boolean).length;}
+  function head(n,f){$("n").textContent=n;$("f").textContent=f;}
+  function list(a){return a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];}
+  function rn(i,k){var x=Math.sin(i*127.1+(k||1)*311.7)*43758.5453;return x-Math.floor(x);} // steady scatter for dots
+  function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+  var GOLD="#FFD166",PALE="#D5DEE6",INK="#12263A",RED="#F0764F",GRN="#5CC48A",BLU="#6FB1F5",GREY="#7C8F9E",BRN="#A9774B";
+  var PN=["Mercury","Venus","Earth","Mars","Jupiter","Saturn"],YR=[.24,.62,1,1.9,11.9,29.5],PC=["#B9A998","#F0D9A0","#6FB1F5","#E07A4B","#D9B38C","#E8D08A"];
+  function ven(x,y,r,f,left){C(x,y,r,"#2A3640","#6E7F8C",1);if(f>.97){C(x,y,r,"#FFF6D8");return;}var k=Math.max(.1,Math.abs(1-2*f)*r),s=left?0:1;P("M"+x+" "+(y-r)+"A"+r+" "+r+" 0 0 "+s+" "+x+" "+(y+r)+"A"+k+" "+r+" 0 0 "+(f<.5?1-s:s)+" "+x+" "+(y-r)+"Z","#FFF6D8");}
+  var G=[
+   {q:"Who worked out that Earth moves, and how? Galileo saw Venus look nearly full. Make that happen.",set:function(){v.m=0;v.a=1;note("Model of the solar system");pick(["Earth in the middle","Sun in the middle"],"Model","m");step("Move Venus along","a",0,7,1);},
+    draw:function(){var m=v.m,a=v.a*Math.PI/4,sx,sy,ex,ey,vx,vy;if(m){sx=130;sy=150;ex=130;ey=270;vx=130+72*Math.sin(a);vy=150+72*Math.cos(a);}else{ex=130;ey=250;sx=130;sy=60;vx=130+34*Math.sin(a);vy=158+34*Math.cos(a);}
+      var A1=[sx-vx,sy-vy],B1=[ex-vx,ey-vy],c=(A1[0]*B1[0]+A1[1]*B1[1])/(Math.hypot(A1[0],A1[1])*Math.hypot(B1[0],B1[1])),f=(1+c)/2,ok=m===1&&f>=.85&&v.a!==4||m===1&&v.a===4;pic((m?"The Sun is in the middle.":"Earth is in the middle, and Venus rides a small circle between Earth and the Sun.")+" From Earth, "+Math.round(f*100)+" percent of the side of Venus we see is lit.",300);
+      if(m){C(130,150,72,"none","#4F6B82",2);C(130,150,120,"none","#4F6B82",2);}else{C(130,250,92,"none","#4F6B82",2,"5 5");C(130,158,34,"none","#4F6B82",2);L(130,60,130,250,"#4F6B82",1,"4 6");}
+      C(sx,sy,22,GOLD);C(ex,ey,13,"#6FB1F5");C(vx,vy,9,"#F0D9A0","#fff",2);T(sx+30,sy+5,"Sun",{a:"start",f:GOLD,z:15});T(ex+20,ey+6,"Earth",{a:"start",f:BLU,z:15});T(vx+(vx>=130?14:-14),vy-10,"Venus",{a:vx>=130?"start":"end",z:14});
+      R(270,80,126,140,"#0B1722",{r:10,s:PALE,w:2});var sz=m?44-30*(Math.hypot(vx-ex,vy-ey)/200):30;ven(333,140,Math.max(14,sz),f,vx<130);T(333,208,"in a telescope",{z:14,f:PALE});
+      head(f<.15?"Venus looks dark":f<.45?"Venus looks like a crescent":f<.7?"Venus looks about half lit":"Venus looks nearly full",m?"heliocentric model":"geocentric model");
+      if(m&&f>=.8)return [true,"That is what Galileo saw!","Venus can go behind the Sun only if both planets orbit the Sun. It took many people, over hundreds of years, to build the full case that Earth moves."];
+      if(!m)return [false,"Only crescents here.","In this model Venus always stays between Earth and the Sun, so its lit side faces away from us. Try every spot, or try the other model."];
+      return [false,"Not full yet.","Move Venus to the far side of the Sun."];}},
+   {q:"Newton imagined a cannon on a very tall mountain. Launch the ball so it orbits Earth.",set:function(){v.s=5;step("Launch speed","s",4,12,1,function(x){return x+" km/s";});},
+    draw:function(){var s=v.s,x=0,y=122,vx=s,vy=0,d="M200 "+(160-y),hit=false,esc=false,i,mu=8*8*122,r,dt=.12;for(i=0;i<6000;i++){r=Math.hypot(x,y);vx-=mu*x/r/r/r*dt;vy-=mu*y/r/r/r*dt;x+=vx*dt;y+=vy*dt;r=Math.hypot(x,y);if(i%6===0)d+="L"+Math.round(200+x*.62)+" "+Math.round(160-y*.62);if(r<100){hit=true;break;}if(r>560){esc=s>=12;break;}if(i>60&&s<12&&Math.abs(x)<2&&y>0&&vx>0)break;}
+      d="M200 "+(160-122*.62)+d.slice(d.indexOf("L"));pic("A ball launched at "+s+" kilometres per second "+(hit?"falls back to Earth.":s>=12?"escapes from Earth.":"goes all the way around Earth."),320);
+      C(200,160,62,"#3E83BD");P("M176 118q30 20 16 48t30 40","none","#5CC48A",12);P("M186 102L200 82L214 102Z","#8A939B");R(196,78,20,8,"#fff",{r:3});P(d,"none",hit?RED:s>=12?GOLD:GRN,4);
+      head(hit?"It falls back":s>=12?"It escapes":"It is in orbit",s+" km/s");
+      if(hit)return [false,"It curves down and lands.","Gravity bends its path, but it is too slow to miss the ground. Go faster."];
+      if(s>=12)return [false,"Gone!","It is moving too fast for Earth's gravity to bend it back around."];
+      return [true,"It keeps falling, and keeps missing!","Gravity bends the path while the ball moves sideways. That is how planets stay in orbit around the Sun."];}},
+   {q:"Pace out the solar system! The Sun is at zero and Earth is 2 steps away. Where do Jupiter and Neptune go?",set:function(){v.j=4;v.n=10;step("Jupiter (5.2 AU)","j",2,20,2,function(x){return x+" steps";});step("Neptune (30 AU)","n",10,80,10,function(x){return x+" steps";});},
+    draw:function(){var j=v.j,n=v.n,x=function(s){return 24+s*4.4;};pic("A line of steps. Earth at 2, Jupiter at "+j+", Neptune at "+n+".");R(0,110,400,70,"#2F7D5A");L(x(0),145,x(82),145,"#fff",3);for(var i=0;i<=8;i++){L(x(i*10),138,x(i*10),152,"#fff",2);T(x(i*10),172,String(i*10),{z:13});}
+      C(x(0),145,12,GOLD);C(x(2),145,5,"#6FB1F5","#fff",1);C(x(j),145,9,"#D9B38C","#fff",2);C(x(n),145,8,"#5B7BE0","#fff",2);T(x(2)+2,212,"Earth: 1 AU",{a:"start",f:BLU,z:15});L(x(2),152,x(2),198,BLU,2);L(x(j),132,x(j),86,"#D9B38C",2);T(clamp(x(j),60,340),76,"Jupiter: 5.2 AU",{f:"#E9CDAA",z:15});L(x(n),134,x(n),56,"#8FA6F0",2);T(clamp(x(n),64,336),46,"Neptune: 30 AU",{f:"#A9BAF5",z:15});T(200,262,"1 AU is the distance from the Sun to Earth",{z:14,f:PALE});
+      head("2 steps for each AU","1 AU is about 150 000 000 km");var a=j===10,b=n===60;
+      if(a&&b)return [true,"A true scale model!","5.2 \u00d7 2 is about 10 steps, and 30 \u00d7 2 is 60 steps. Look how much of the solar system is empty space."];
+      if(a)return [false,"Jupiter is right.","Neptune is 30 AU away. How many steps is that at 2 steps for each AU?"];
+      if(b)return [false,"Neptune is right.","Jupiter is about 5 times as far from the Sun as Earth."];
+      return [false,"Not to scale yet.","Each AU is 2 steps. Multiply each distance by 2 and pick the closest number."];}},
+   {q:"One planet's year is about 12 Earth years. One Earth year has passed. Which planet is it?",set:function(){v.p=1;step("Planet, counting out from the Sun","p",1,6,1);},
+    draw:function(){var i,p=v.p-1,R0=[24,42,60,80,108,138];pic("Six orbits. "+PN[p]+" takes "+YR[p]+" Earth years to go around once.",300);
+      C(200,150,10,GOLD);for(i=0;i<6;i++){C(200,150,R0[i],"none",i===p?"#fff":"#4F6B82",i===p?3:1.5);var t=1/YR[i],a=-Math.min(t,.999)*Math.PI*2,x=200+R0[i]*Math.cos(a),y=150+R0[i]*Math.sin(a);if(i===p){if(t>=1)C(200,150,R0[i],"none",PC[i],5);else P("M"+(200+R0[i])+" 150A"+R0[i]+" "+R0[i]+" 0 "+(t>.5?1:0)+" 0 "+x+" "+y,"none",PC[i],5);}var b=-(t%1)*Math.PI*2;C(200+R0[i]*Math.cos(b),150+R0[i]*Math.sin(b),i>3?9:6,PC[i],i===p?"#fff":"none",2);}
+      head(PN[p]+": "+YR[p]+(YR[p]===1?" Earth year":" Earth years"),"the thick line is one Earth year of travel");
+      if(p===4)return [true,"It is Jupiter!","In one Earth year it covers only about one twelfth of its orbit. Planets farther from the Sun move more slowly on a longer path."];
+      return [false,p<4?"Too quick.":"Too slow.",PN[p]+" takes "+YR[p]+" Earth "+(YR[p]===1?"year":"years")+" to go around. Move "+(p<4?"out from":"in toward")+" the Sun."];}}];
+  function start(i){g=i;v={};upd=[];$("c").textContent="";G[i].set();draw();}
+  function draw(){
+    upd.forEach(function(f){f();});
+    var t=G[g],r=t.draw(),ok=r[0],done,s=$("s"),p=el("p"),J=$("j"),N=G.length;
+    if(ok)CFR.solve(g);done=CFR.done();
+    s.className="cfr-say"+(ok?" win":"");s.textContent="";p.append(el("strong",null,r[1])," "+r[2]);s.append(p);
+    if(ok){var nx=G.map(function(_,i){return i;}).filter(function(i){return done.indexOf(i)<0;})[0];s.append(btn(nx===undefined?"Keep going: open the lessons":"Next challenge","cfr-go",function(){if(nx===undefined)(document.querySelector("[role=tab]")||document.querySelector("nav.tabs a")).click();else{start(nx);$("q").focus();}}));}
+    $("k").textContent="Challenge "+(g+1)+" of "+N;$("q").textContent=t.q.replace(/(\d) (?=(J|kJ|N|g|kg|mL|cm|km|m|W|V|A|Hz|\u00b0C|percent)\b|\u00b0C)/g,"$1\u00a0");
+    if(!J.firstChild){G.forEach(function(_,i){J.append(btn("","n",function(){start(i);}));});J.append(btn("Start this one over","cfr-text",function(){start(g);}));}
+    G.forEach(function(_,i){var b=J.children[i],d=done.indexOf(i)>-1;b.textContent=d?"\u2713":i+1;b.classList.toggle("done",d);b.setAttribute("aria-pressed",i===g);b.setAttribute("aria-label","Challenge "+(i+1)+(d?", solved":""));});
+  }
+  start(0);
+})();
+</script>

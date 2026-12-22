@@ -1,0 +1,104 @@
+<style>
+#ena-v{width:100%;max-width:520px}#ena-v svg{display:block;width:100%;height:auto}
+#ena-n{font:800 32px/1.1 'Bricolage Grotesque','Segoe UI',sans-serif;display:block}
+#ena-c{display:grid;gap:10px}#ena-c output{white-space:nowrap}#ena-c .cfr-text{justify-self:start}
+.ena-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.ena-h{font-weight:700}
+.ena-o{min-height:48px;border:2px solid var(--cfr-ink);border-radius:14px;background:none;color:var(--cfr-ink);padding:6px 14px;text-align:left}
+.ena-o:disabled,#ena-c .cfr-text:disabled{opacity:.45}.ena-o[aria-pressed=true]{background:var(--cfr-btn);color:var(--cfr-btni)}
+#ena-c .ena-card>b{font-size:18px}#ena-c .ena-card button:disabled{opacity:.35}
+.ena-i{background:var(--cfr-row);border-radius:16px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.ena-i>b{flex:1 1 200px;font-size:18px;line-height:1.3}.ena-i>span{display:flex;flex-wrap:wrap;gap:6px}
+.ena-i .ena-o{min-height:44px;padding:4px 12px;text-align:center}
+@media (max-width:480px){#ena-c .cfr-row>b{font-size:17px}}
+</style>
+<div class="cfr-see"><div id="ena-v"></div><p><strong id="ena-n"></strong><span id="ena-f"></span></p></div>
+<div class="cfr-do"><p class="cfr-kick" id="ena-k"></p><h2 id="ena-q" tabindex="-1"></h2><div id="ena-c"></div>
+<div class="cfr-say" id="ena-s" role="status"></div><div class="cfr-jump" id="ena-j"></div></div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById("ena-"+i);},g=0,v={},upd=[],S;
+  function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;}
+  function btn(x,c,f,l){var b=el("button",c,x);b.type="button";if(l)b.setAttribute("aria-label",l);b.addEventListener("click",f);return b;}
+  // drawing helpers: every picture is 400 units wide
+  function sv(t,a,x){var n=document.createElementNS("http://www.w3.org/2000/svg",t);for(var k in a)n.setAttribute(k,a[k]);if(x!=null)n.textContent=x;return n;}
+  function pic(label,h){S=sv("svg",{viewBox:"0 0 400 "+(h||300),role:"img","aria-label":label});$("v").textContent="";$("v").append(S);}
+  function T(x,y,t,o){o=o||{};S.append(sv("text",{x:x,y:y,style:"font:700 "+(o.z||16)+"px/1 'Atkinson Hyperlegible','Segoe UI',sans-serif;letter-spacing:0;text-anchor:"+(o.a||"middle")+";fill:"+(o.f||"#fff")},t));}
+  function R(x,y,w,h,f,o){o=o||{};S.append(sv("rect",{x:x,y:y,width:Math.max(0,w),height:Math.max(0,h),rx:o.r||0,fill:f,stroke:o.s||"none","stroke-width":o.w||0,opacity:o.o==null?1:o.o}));}
+  function L(x1,y1,x2,y2,c,w,d){var a={x1:x1,y1:y1,x2:x2,y2:y2,stroke:c,"stroke-width":w||3,"stroke-linecap":"round"};if(d)a["stroke-dasharray"]=d;S.append(sv("line",a));}
+  function C(x,y,r,f,k,w){S.append(sv("circle",{cx:x,cy:y,r:r,fill:f,stroke:k||"none","stroke-width":w||0}));}
+  function E(x,y,a,b,f,k,w){S.append(sv("ellipse",{cx:x,cy:y,rx:a,ry:b,fill:f,stroke:k||"none","stroke-width":w||0}));}
+  function P(d,f,k,w,o){S.append(sv("path",{d:d,fill:f||"none",stroke:k||"none","stroke-width":w||0,"stroke-linecap":"round","stroke-linejoin":"round",opacity:o==null?1:o}));}
+  function A(x1,y1,x2,y2,c,w){w=w||4;var a=Math.atan2(y2-y1,x2-x1),h=w*2.6;L(x1,y1,x2-Math.cos(a)*w,y2-Math.sin(a)*w,c,w);P("M"+x2+" "+y2+"L"+(x2-h*Math.cos(a-.5))+" "+(y2-h*Math.sin(a-.5))+"L"+(x2-h*Math.cos(a+.5))+" "+(y2-h*Math.sin(a+.5))+"Z",c);}
+  // controls. Each one changes v and redraws
+  function step(name,key,a,b,inc,fmt){var r=el("div","cfr-row"),o=el("output"),d=function(s){return function(){v[key]=clamp(Math.round((v[key]+s*inc)*1e6)/1e6,a,b);draw();};};
+    r.append(el("b",null,name),btn("\u2212","cfr-step",d(-1),"Less: "+name),o,btn("+","cfr-step up",d(1),"More: "+name));upd.push(function(){o.textContent=fmt?fmt(v[key]):v[key];});$("c").append(r);}
+  function note(t){$("c").append(el("p","ena-h",t));}
+  function grid(label){var w=el("div","ena-g");w.setAttribute("role","group");w.setAttribute("aria-label",label);$("c").append(w);return w;}
+  function acts(names,label,pick,off){var w=grid(label);names.forEach(function(n,i){var b=btn(n,"ena-o",function(){pick(i);draw();});if(off)upd.push(function(){b.disabled=!!off(i);});w.append(b);});}
+  function togs(names,label,key,max){var w=grid(label);names.forEach(function(n,i){var b=btn(n,"ena-o",function(){v[key][i]=!v[key][i];if(max&&v[key].filter(Boolean).length>max)v[key][i]=false;draw();});upd.push(function(){b.setAttribute("aria-pressed",!!v[key][i]);});w.append(b);});}
+  function pick(names,label,key){var w=grid(label);names.forEach(function(n,i){var b=btn(n,"ena-o",function(){v[key]=i;draw();});upd.push(function(){b.setAttribute("aria-pressed",v[key]===i);});w.append(b);});}
+  function place(items,bins,key){items.forEach(function(t,i){var r=el("div","ena-i"),s=el("span");s.setAttribute("role","group");s.setAttribute("aria-label",t);bins.forEach(function(n,j){var b=btn(n,"ena-o",function(){v[key][i]=j;v.h=i;draw();});upd.push(function(){b.setAttribute("aria-pressed",v[key][i]===j);});s.append(b);});r.append(el("b",null,t),s);$("c").append(r);});}
+  function order(names,init){v.o=init.slice();v.h=-1;init.forEach(function(_,p){var r=el("div","cfr-row ena-card"),b=el("b");
+    function mv(d){return function(){var q=p+d,o=v.o,t;if(q<0||q>=o.length)return;t=o[p];o[p]=o[q];o[q]=t;v.h=t;draw();};}
+    var up=btn("\u2191","cfr-step",mv(-1)),dn=btn("\u2193","cfr-step up",mv(1));r.append(el("output",null,String(p+1)),b,up,dn);
+    upd.push(function(){var e=names[v.o[p]];b.textContent=e;up.disabled=p===0;dn.disabled=p===v.o.length-1;up.setAttribute("aria-label","Move earlier: "+e);dn.setAttribute("aria-label","Move later: "+e);});$("c").append(r);});}
+  function back(label,f,off){var t=btn(label,"cfr-text",function(){f();draw();});upd.push(function(){t.disabled=!!off();});$("c").append(t);}
+  function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+  function rep(n,x){var a=[];while(n-->0)a.push(x);return a;}
+  function cnt(a){return a.filter(Boolean).length;}
+  function head(n,f){$("n").textContent=n;$("f").textContent=f;}
+  function list(a){return a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];}
+  function rn(i,k){var x=Math.sin(i*127.1+(k||1)*311.7)*43758.5453;return x-Math.floor(x);} // steady scatter for dots
+  function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+  var GOLD="#FFD166",PALE="#D5DEE6",INK="#12263A",RED="#F0764F",GRN="#5CC48A",BLU="#6FB1F5",GREY="#7C8F9E",BRN="#A9774B";
+  function jbar(x,y,j,s,c,l){R(x,y-j*s,54,Math.max(2,j*s),c,{r:5});T(x+27,y+20,l,{z:14,f:PALE});T(x+27,y-j*s-8,j+" J",{z:16});}
+  var G=[
+   {q:"A ball had 12 J before it bounced and 8.4 J after. Where did the energy go? Balance the account.",set:function(){v.x=0;step("Joules that spread out into the ball, floor and air","x",0,6,.6,function(x){return x.toFixed(1)+" J";});},
+    draw:function(){var x=v.x,t=Math.round((8.4+x)*10)/10,ok=Math.abs(t-12)<.01;pic("Before the bounce, 12 joules. After, 8.4 joules in the ball and "+x.toFixed(1)+" joules spread out, a total of "+t+".");
+      jbar(40,250,12,16,GOLD,"before");R(140,250-8.4*16,54,8.4*16,GRN,{r:5});T(167,190,"8.4 J",{f:INK});R(140,250-8.4*16-x*16,54,x*16,RED,{r:5});T(167,270,"after",{z:14,f:PALE});L(30,58,205,58,"#fff",2,"5 5");L(30,251,380,251,PALE,2);
+      if(x)T(205,250-8.4*16-x*8+5,x.toFixed(1)+" J",{a:"start",f:"#FFB9A3"});C(270,90,18,RED,"#fff",2);L(270,112,270,205,PALE,2,"5 7");C(330,226,18,RED,"#fff",2);P("M345 206Q356 140 364 120","none",PALE,2);C(366,112,14,RED,"#fff",2);for(var i=0;i<Math.round(x/.6);i++)P("M"+(300+i*11)+" 262q4 6 0 12","none",RED,3);T(318,292,"warmed floor, ball and air",{z:13,f:PALE});
+      head("After: "+t+" J in total","before: 12 J");
+      if(ok)return [true,"3.6 J spread out!","It warmed the ball, the floor and the air a tiny bit, and some left as sound. No energy was destroyed, so both sides match."];
+      if(t>12)return [false,"Now there is too much.","Energy is never made from nothing. The total after must match the 12 J before."];
+      return [false,(Math.round((12-t)*10)/10)+" J is still missing.","Energy is never destroyed. Something in the surroundings must have it."];}},
+   {q:"Pull the toboggan until you have done 1200 J of work. The rope snaps above 80 N!",set:function(){v.f=40;v.d=10;step("Pulling force","f",20,120,20,function(x){return x+" N";});step("Distance pulled","d",5,30,5,function(x){return x+" m";});},
+    draw:function(){var f=v.f,d=v.d,sn=f>80,w=sn?0:f*d,x=40+(sn?0:d*8.6);pic(sn?"The rope has snapped at "+f+" newtons.":"A toboggan pulled "+d+" metres with "+f+" newtons. Work done: "+w+" joules.");
+      R(0,150,400,60,"#EAF4FB");for(var i=0;i<=6;i++){L(40+i*43,152,40+i*43,160,GREY,2);T(40+i*43,178,i*5+" m",{z:12,f:INK});}
+      P("M"+x+" 146L"+(x+58)+" 146Q"+(x+72)+" 142 "+(x+66)+" 126","none","#B5651D",7);C(x+26,112,10,"#F2C7A5");R(x+14,122,24,20,RED,{r:6});if(!sn){A(x+68,132,x+76+f*.38,132,GOLD,5);T(x+72,116,f+" N",{a:"start",f:GOLD});}else{L(x+68,132,x+84,126,GOLD,4);L(x+98,138,x+116,130,GOLD,4);T(x+90,112,"snap",{f:GOLD});}
+      R(40,240,320,22,"#36536B",{r:8});R(40,240,Math.min(320,w/1200*240),22,w===1200?GRN:BLU,{r:8});L(280,232,280,270,GOLD,4);T(280,290,"1200 J",{z:15,f:GOLD});
+      head(sn?"The rope snapped":f+" N \u00d7 "+d+" m = "+w+" J","work = force \u00d7 distance");
+      if(sn)return [false,"Snap!","The rope cannot take "+f+" N. A smaller force can still do the work if you go farther."];
+      if(w===1200)return [true,"1200 J of work done!","Force and distance trade off. A gentle pull over a long way transfers the same energy as a hard pull over a short way."];
+      return [false,w<1200?"Only "+w+" J.":w+" J is too much.",w<1200?"Pull harder or pull farther to transfer more energy.":"Ease off the force or the distance."];}},
+   {q:"It is January. Keep this house steady: energy in must equal energy out.",set:function(){v.f=300;v.t=[false];step("Furnace, each second","f",300,700,100,function(x){return x+" J";});togs(["Seal and insulate the house"],"House","t");},
+    draw:function(){var f=v.f,o=v.t[0]?500:900,df=f-o;pic("A house. "+f+" joules come in from the furnace and "+o+" joules leak out each second.");
+      P("M110 130L200 60L290 130Z","#B4473A");R(125,130,150,110,df>0?"#F6B98A":df<0?"#A9CBE6":"#F7E3B0",{s:v.t[0]?GOLD:"none",w:v.t[0]?9:0});T(200,180,df>0?"warming":df<0?"cooling":"steady",{f:INK,z:20});
+      A(10,205,122,205,GOLD,Math.max(4,f/55));T(8,170,"in "+f+" J",{a:"start",f:GOLD});A(280,205,382,205,BLU,Math.max(4,o/55));T(396,170,"out "+o+" J",{a:"end",f:BLU});R(0,242,400,20,"#EAF4FB");for(var i=0;i<9;i++)C(20+i*47,30+(i*29)%70,3,"#fff");T(200,290,"cold air outside",{z:14,f:PALE});
+      head(df?(df>0?"+":"\u2212")+Math.abs(df)+" J each second":"0 J change each second","in \u2212 out");
+      if(!df)return [true,"Steady all night!","Energy still flows through the house, but what comes in matches what goes out. So its total does not change."];
+      if(f===700&&!v.t[0])return [false,"The furnace is at its limit and the house still cools.","You cannot put more in. How could you let less out?"];
+      return [false,df<0?"The house is cooling.":"The house is warming up.",df<0?"More energy leaves than comes in.":"More energy comes in than leaves. Turn the furnace down a little."];}},
+   {q:"Draw the system boundary so the stove's energy comes in from outside, and the pot heating the water happens inside.",set:function(){v.t=[false,false,false];togs(["Stove","Pot","Water"],"Parts inside the system","t");},
+    draw:function(){var s=v.t[0],p=v.t[1],w=v.t[2],n=["stove","pot","water"].filter(function(_,i){return v.t[i];});pic("Inside the system: "+(n.length?list(n):"nothing")+".");
+      R(110,215,180,45,"#59656E",{r:8,s:s?GOLD:"none",w:5});R(150,205,100,10,RED,{r:4});T(200,244,"stove");P("M130 110L130 200L270 200L270 110","#8FA1AE",p?GOLD:PALE,p?6:3);R(140,130,120,60,"#4C9BD6",{r:4,s:w?GOLD:"none",w:5});T(200,166,"water");T(345,156,"pot",{z:16,f:PALE});L(278,152,328,152,PALE,2);
+      A(200,214,200,188,"#fff",5);T(200,40,n.length?"system: "+n.join(" + "):"no system yet",{z:18,f:GOLD});
+      if(p&&w&&!s)P("M112 96L288 96L288 208L112 208Z","none",GOLD,4);if(p&&w&&s)P("M98 96L302 96L302 268L98 268Z","none",GOLD,4);
+      head(n.length?n.length+(n.length>1?" parts inside":" part inside"):"Nothing inside","everything else is the surroundings");
+      if(p&&w&&!s)return [true,"That is the boundary!","The stove is in the surroundings, so its energy crosses into the system. The pot heating the water is a transfer within the system."];
+      if(!n.length)return [false,"No system chosen.","Tap the parts you want to study."];
+      if(s)return [false,"The stove is inside your system.","Then its energy does not come in from outside. It is already in."];
+      return [false,"Only the "+n[0]+" is inside.",w?"Now the pot is in the surroundings, so pot to water crosses the boundary.":"The water is in the surroundings, so energy going to it leaves the system."];}}];
+  function start(i){g=i;v={};upd=[];$("c").textContent="";G[i].set();draw();}
+  function draw(){
+    upd.forEach(function(f){f();});
+    var t=G[g],r=t.draw(),ok=r[0],done,s=$("s"),p=el("p"),J=$("j"),N=G.length;
+    if(ok)CFR.solve(g);done=CFR.done();
+    s.className="cfr-say"+(ok?" win":"");s.textContent="";p.append(el("strong",null,r[1])," "+r[2]);s.append(p);
+    if(ok){var nx=G.map(function(_,i){return i;}).filter(function(i){return done.indexOf(i)<0;})[0];s.append(btn(nx===undefined?"Keep going: open the lessons":"Next challenge","cfr-go",function(){if(nx===undefined)(document.querySelector("[role=tab]")||document.querySelector("nav.tabs a")).click();else{start(nx);$("q").focus();}}));}
+    $("k").textContent="Challenge "+(g+1)+" of "+N;$("q").textContent=t.q.replace(/(\d) (?=(J|kJ|N|g|kg|mL|cm|km|m|W|V|A|Hz|\u00b0C|percent)\b|\u00b0C)/g,"$1\u00a0");
+    if(!J.firstChild){G.forEach(function(_,i){J.append(btn("","n",function(){start(i);}));});J.append(btn("Start this one over","cfr-text",function(){start(g);}));}
+    G.forEach(function(_,i){var b=J.children[i],d=done.indexOf(i)>-1;b.textContent=d?"\u2713":i+1;b.classList.toggle("done",d);b.setAttribute("aria-pressed",i===g);b.setAttribute("aria-label","Challenge "+(i+1)+(d?", solved":""));});
+  }
+  start(0);
+})();
+</script>

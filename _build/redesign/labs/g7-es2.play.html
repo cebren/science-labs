@@ -1,0 +1,103 @@
+<style>
+#rkc-v{width:100%;max-width:520px}#rkc-v svg{display:block;width:100%;height:auto}
+#rkc-n{font:800 32px/1.1 'Bricolage Grotesque','Segoe UI',sans-serif;display:block}
+#rkc-c{display:grid;gap:10px}#rkc-c output{white-space:nowrap}#rkc-c .cfr-text{justify-self:start}
+.rkc-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.rkc-h{font-weight:700}
+.rkc-o{min-height:48px;border:2px solid var(--cfr-ink);border-radius:14px;background:none;color:var(--cfr-ink);padding:6px 14px;text-align:left}
+.rkc-o:disabled,#rkc-c .cfr-text:disabled{opacity:.45}.rkc-o[aria-pressed=true]{background:var(--cfr-btn);color:var(--cfr-btni)}
+#rkc-c .rkc-card>b{font-size:18px}#rkc-c .rkc-card button:disabled{opacity:.35}
+.rkc-i{background:var(--cfr-row);border-radius:16px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.rkc-i>b{flex:1 1 200px;font-size:18px;line-height:1.3}.rkc-i>span{display:flex;flex-wrap:wrap;gap:6px}
+.rkc-i .rkc-o{min-height:44px;padding:4px 12px;text-align:center}
+@media (max-width:480px){#rkc-c .cfr-row>b{font-size:17px}}
+</style>
+<div class="cfr-see"><div id="rkc-v"></div><p><strong id="rkc-n"></strong><span id="rkc-f"></span></p></div>
+<div class="cfr-do"><p class="cfr-kick" id="rkc-k"></p><h2 id="rkc-q" tabindex="-1"></h2><div id="rkc-c"></div>
+<div class="cfr-say" id="rkc-s" role="status"></div><div class="cfr-jump" id="rkc-j"></div></div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById("rkc-"+i);},g=0,v={},upd=[],S;
+  function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;}
+  function btn(x,c,f,l){var b=el("button",c,x);b.type="button";if(l)b.setAttribute("aria-label",l);b.addEventListener("click",f);return b;}
+  // drawing helpers: every picture is 400 units wide
+  function sv(t,a,x){var n=document.createElementNS("http://www.w3.org/2000/svg",t);for(var k in a)n.setAttribute(k,a[k]);if(x!=null)n.textContent=x;return n;}
+  function pic(label,h){S=sv("svg",{viewBox:"0 0 400 "+(h||300),role:"img","aria-label":label});$("v").textContent="";$("v").append(S);}
+  function T(x,y,t,o){o=o||{};S.append(sv("text",{x:x,y:y,style:"font:700 "+(o.z||16)+"px/1 'Atkinson Hyperlegible','Segoe UI',sans-serif;letter-spacing:0;text-anchor:"+(o.a||"middle")+";fill:"+(o.f||"#fff")},t));}
+  function R(x,y,w,h,f,o){o=o||{};S.append(sv("rect",{x:x,y:y,width:Math.max(0,w),height:Math.max(0,h),rx:o.r||0,fill:f,stroke:o.s||"none","stroke-width":o.w||0,opacity:o.o==null?1:o.o}));}
+  function L(x1,y1,x2,y2,c,w,d){var a={x1:x1,y1:y1,x2:x2,y2:y2,stroke:c,"stroke-width":w||3,"stroke-linecap":"round"};if(d)a["stroke-dasharray"]=d;S.append(sv("line",a));}
+  function C(x,y,r,f,k,w){S.append(sv("circle",{cx:x,cy:y,r:r,fill:f,stroke:k||"none","stroke-width":w||0}));}
+  function E(x,y,a,b,f,k,w){S.append(sv("ellipse",{cx:x,cy:y,rx:a,ry:b,fill:f,stroke:k||"none","stroke-width":w||0}));}
+  function P(d,f,k,w,o){S.append(sv("path",{d:d,fill:f||"none",stroke:k||"none","stroke-width":w||0,"stroke-linecap":"round","stroke-linejoin":"round",opacity:o==null?1:o}));}
+  function A(x1,y1,x2,y2,c,w){w=w||4;var a=Math.atan2(y2-y1,x2-x1),h=w*2.6;L(x1,y1,x2-Math.cos(a)*w,y2-Math.sin(a)*w,c,w);P("M"+x2+" "+y2+"L"+(x2-h*Math.cos(a-.5))+" "+(y2-h*Math.sin(a-.5))+"L"+(x2-h*Math.cos(a+.5))+" "+(y2-h*Math.sin(a+.5))+"Z",c);}
+  // controls. Each one changes v and redraws
+  function step(name,key,a,b,inc,fmt){var r=el("div","cfr-row"),o=el("output"),d=function(s){return function(){v[key]=clamp(Math.round((v[key]+s*inc)*1e6)/1e6,a,b);draw();};};
+    r.append(el("b",null,name),btn("\u2212","cfr-step",d(-1),"Less: "+name),o,btn("+","cfr-step up",d(1),"More: "+name));upd.push(function(){o.textContent=fmt?fmt(v[key]):v[key];});$("c").append(r);}
+  function note(t){$("c").append(el("p","rkc-h",t));}
+  function grid(label){var w=el("div","rkc-g");w.setAttribute("role","group");w.setAttribute("aria-label",label);$("c").append(w);return w;}
+  function acts(names,label,pick,off){var w=grid(label);names.forEach(function(n,i){var b=btn(n,"rkc-o",function(){pick(i);draw();});if(off)upd.push(function(){b.disabled=!!off(i);});w.append(b);});}
+  function togs(names,label,key,max){var w=grid(label);names.forEach(function(n,i){var b=btn(n,"rkc-o",function(){v[key][i]=!v[key][i];if(max&&v[key].filter(Boolean).length>max)v[key][i]=false;draw();});upd.push(function(){b.setAttribute("aria-pressed",!!v[key][i]);});w.append(b);});}
+  function pick(names,label,key){var w=grid(label);names.forEach(function(n,i){var b=btn(n,"rkc-o",function(){v[key]=i;draw();});upd.push(function(){b.setAttribute("aria-pressed",v[key]===i);});w.append(b);});}
+  function place(items,bins,key){items.forEach(function(t,i){var r=el("div","rkc-i"),s=el("span");s.setAttribute("role","group");s.setAttribute("aria-label",t);bins.forEach(function(n,j){var b=btn(n,"rkc-o",function(){v[key][i]=j;v.h=i;draw();});upd.push(function(){b.setAttribute("aria-pressed",v[key][i]===j);});s.append(b);});r.append(el("b",null,t),s);$("c").append(r);});}
+  function order(names,init){v.o=init.slice();v.h=-1;init.forEach(function(_,p){var r=el("div","cfr-row rkc-card"),b=el("b");
+    function mv(d){return function(){var q=p+d,o=v.o,t;if(q<0||q>=o.length)return;t=o[p];o[p]=o[q];o[q]=t;v.h=t;draw();};}
+    var up=btn("\u2191","cfr-step",mv(-1)),dn=btn("\u2193","cfr-step up",mv(1));r.append(el("output",null,String(p+1)),b,up,dn);
+    upd.push(function(){var e=names[v.o[p]];b.textContent=e;up.disabled=p===0;dn.disabled=p===v.o.length-1;up.setAttribute("aria-label","Move earlier: "+e);dn.setAttribute("aria-label","Move later: "+e);});$("c").append(r);});}
+  function back(label,f,off){var t=btn(label,"cfr-text",function(){f();draw();});upd.push(function(){t.disabled=!!off();});$("c").append(t);}
+  function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+  function rep(n,x){var a=[];while(n-->0)a.push(x);return a;}
+  function cnt(a){return a.filter(Boolean).length;}
+  function head(n,f){$("n").textContent=n;$("f").textContent=f;}
+  function list(a){return a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];}
+  function rn(i,k){var x=Math.sin(i*127.1+(k||1)*311.7)*43758.5453;return x-Math.floor(x);} // steady scatter for dots
+  function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+  var GOLD="#FFD166",PALE="#D5DEE6",INK="#12263A",RED="#F0764F",GRN="#5CC48A",BLU="#6FB1F5",GREY="#7C8F9E",BRN="#A9774B";
+  var ST={magma:["Magma","#E0552E"],ig:["Igneous rock","#8D8F98"],sed:["Loose sand","#E3BF78"],sr:["Sandstone","#D9A566"],met:["Metamorphic rock","#6F7FA0"]},PS={magma:[180,268],ig:[70,150],sed:[200,36],sr:[330,110],met:[326,206]};
+  var RT=["Shale","Slate","Schist","Gneiss","Magma"],RCL=["#5B6470","#4C5A78","#7C8AA8","#A9AFC0","#E0552E"];
+  var G=[
+   {q:"Can you turn magma into sandstone? Choose what happens next.",set:function(){v.s="magma";v.n=0;v.m="";acts(["Cool it down","Break it up and carry it away","Bury it and cement it","Heat and squeeze it","Melt it"],"What happens next",function(i){var s=v.s,n=null;
+        if(i===0&&s==="magma")n="ig";if(i===1&&(s==="ig"||s==="sr"||s==="met"))n="sed";if(i===2&&s==="sed")n="sr";if(i===3&&(s==="ig"||s==="sr"))n="met";if(i===4&&s!=="magma"&&s!=="sed")n="magma";v.m=n?"":["cool","break","bury","heat","melt"][i];if(n){v.s=n;v.n++;}});},
+    draw:function(){var s=v.s,k;pic("The rock cycle. You now have: "+ST[s][0].toLowerCase()+".",300);[["magma","ig"],["ig","sed"],["sed","sr"],["sr","met"],["met","magma"]].forEach(function(e){var a=PS[e[0]],b=PS[e[1]],d=Math.hypot(b[0]-a[0],b[1]-a[1]);A(a[0]+(b[0]-a[0])*46/d,a[1]+(b[1]-a[1])*36/d,b[0]-(b[0]-a[0])*50/d,b[1]-(b[1]-a[1])*38/d,"#4F6B82",4);});
+      for(k in ST){var p=PS[k],on=k===s;R(p[0]-66,p[1]-24,132,48,on?ST[k][1]:"#223A4F",{r:20,s:on?"#fff":ST[k][1],w:on?5:3});T(p[0],p[1]+6,ST[k][0],{z:k==="met"?13.5:15,f:on&&(k==="sed"||k==="sr"||k==="ig")?INK:"#fff"});}T(196,156,v.n+(v.n===1?" change":" changes"),{z:18,f:GOLD});
+      head(ST[s][0],s==="sr"?"grains glued together":s==="ig"?"locked crystals":s==="met"?"changed while still solid":s==="sed"?"loose grains":"melted rock underground");
+      if(s==="sr")return [true,"Sandstone, in "+v.n+" changes!","The magma cooled into rock, broke into sand, and was buried and cemented. Rock can take many paths through the cycle."];
+      if(v.m)return [false,{cool:"It is already cool.",break:s==="magma"?"Melted rock cannot be broken into sand.":"It is already loose sand.",bury:"There is no loose sediment to cement.",heat:s==="magma"?"It is already melted.":s==="sed"?"Loose sand needs to become rock first.":"It has already been changed by heat and pressure.",melt:s==="magma"?"It is already melted.":"Bury the sand first. It has to go deep to melt."}[v.m],"Try a different process."];
+      return [false,"Now you have "+ST[s][0].toLowerCase()+".",{magma:"What makes melted rock turn solid?",ig:"Sandstone is made of grains of sand. Where could sand come from?",sed:"How do loose grains become solid rock?",met:"Weathering can break this rock too."}[s]];}},
+   {q:"Grow crystals big enough to see, like the ones in granite. How slowly should the magma cool?",set:function(){v.c=0;step("Cooling time","c",0,3,1,function(x){return ["seconds","days","years","many thousands of years"][x];});},
+    draw:function(){var c=v.c,sz=[0,6,14,52][c],i,j,co=["#E7A9A0","#F1EDE6","#8F969E","#2E3238"];pic("A slice of rock under a magnifier. "+["It is glass with no crystals.","It has tiny crystals.","It has small crystals.","It has large crystals that lock together."][c]);
+      var cp=sv("clipPath",{id:"rkc-z"});cp.append(sv("circle",{cx:200,cy:140,r:118}));S.append(cp);C(200,140,124,PALE);var g=sv("g",{"clip-path":"url(#rkc-z)"}),q=S;S.append(g);S=g;R(80,20,240,240,c?"#4A5058":"#15191E");
+      if(c){var n=Math.ceil(240/sz);if(c<3){for(i=0;i<(c===1?700:260);i++)C(82+rn(i,1)*236,22+rn(i,2)*236,sz*.45,c===1?["#6B727B","#3A4047"][i%2]:["#8F969E","#6B727B","#3A4047"][i%3]);}else for(i=0;i<n;i++)for(j=0;j<n;j++){var x=80+i*sz,y=20+j*sz,k=Math.floor(rn(i*7+j,3)*4),f=function(a){return (rn(i*13+j*5,a)-.5)*16;};P("M"+(x+f(1))+" "+(y+f(2))+"L"+(x+sz+4+f(3))+" "+(y+f(4))+"L"+(x+sz+4+f(5))+" "+(y+sz+4+f(6))+"L"+(x+f(7))+" "+(y+sz+4+f(8))+"Z",co[k],"#fff",1);}}else{P("M120 60Q200 90 260 50","none","#5A6672",8);P("M100 180Q180 210 300 170","none","#3A444E",10);}S=q;
+      T(200,290,["cools in air or water","cools on the surface","cools just below the surface","cools deep underground"][c],{z:15,f:PALE});head(["Glass, like obsidian","Tiny crystals, like basalt","Small crystals","Large crystals, like granite"][c],"cooled over "+["seconds","days","years","many thousands of years"][c]);
+      if(c===3)return [true,"You grew granite!","Deep underground, magma cools slowly, so its particles have time to build large crystals."];
+      return [false,["No crystals at all.","The crystals are too small to see well.","Getting bigger, but still small."][c],["It cooled so fast that its particles had no time to line up.","Lava on the surface still cools quickly.","What if it stayed deep and warm for much longer?"][c]];}},
+   {q:"Squeeze and heat this shale until it becomes gneiss. Do not let it melt!",set:function(){v.h=0;v.p=0;step("Heat","h",0,4,1,function(x){return ["cool","warm","hot","very hot","extreme"][x];});step("Pressure","p",0,3,1,function(x){return ["low","some","high","very high"][x];});},
+    draw:function(){var m=v.h===4,k=m?4:Math.min(v.h,v.p),i;pic("The rock is now "+RT[k].toLowerCase()+".");var w=280-v.p*14,hh=150-v.p*16,x=200-w/2,y=150-hh/2;R(x,y,w,hh,RCL[k],{r:m?40:8,s:"#fff",w:2});
+      if(!m){for(i=0;i<7;i++){var yy=y+hh*(i+.5)/7;if(k===0)L(x+12,yy,x+w-12,yy,"#4A525D",2);if(k===1)L(x+6,yy,x+w-6,yy,"#2F3A55",4);if(k===2)L(x+8,yy,x+w-8,yy+(i%2?4:-4),i%2?"#DDE3EF":"#4C5A78",5,"14 7");if(k===3)P("M"+(x+6)+" "+yy+"q"+w/8+" -10 "+w/4+" 0t"+w/4+" 0t"+w/4+" 0t"+(w/4-12)+" 0","none",i%2?"#2E3440":"#F1EDE6",7);}}
+      for(i=0;i<v.p;i++){A(140+i*60,24,140+i*60,y-8,PALE,6);A(140+i*60,276,140+i*60,y+hh+8,PALE,6);}for(i=0;i<v.h;i++){P("M"+(30+(i%2)*24)+" "+(200-Math.floor(i/2)*50)+"q-14 -16 0 -34q16 18 0 34Z",RED);P("M"+(346+(i%2)*24)+" "+(200-Math.floor(i/2)*50)+"q-14 -16 0 -34q16 18 0 34Z",RED);}
+      head(m?"It melted!":RT[k],m?"now it is magma":k?"changed, but still solid":"the parent rock");
+      if(m)return [false,"Too hot. It melted.","Melted rock cools into igneous rock. Turn the heat down one step."];
+      if(k===3)return [true,"Gneiss!","The minerals grew again in light and dark bands while the rock stayed solid. Shale became slate, then schist, then gneiss."];
+      if(v.h!==v.p)return [false,v.h>v.p?"Plenty of heat, not enough squeeze.":"Plenty of squeeze, not enough heat.","It takes both. The rock is only as changed as the weaker one lets it be."];
+      return [false,k?"It is "+RT[k].toLowerCase()+" now.":"It is still shale.","Raise the heat and the pressure together."];}},
+   {q:"Mystery mineral! It is clear and glassy. Test it, then decide what it is.",set:function(){v.t=rep(4,false);v.b=-1;acts(["Scratch it with a fingernail","Scratch it with a steel nail","Rub it on a streak tile","Hold a magnet to it"],"Tests",function(i){v.t[i]=true;v.l=i;},function(i){return v.t[i];});note("I think it is");pick(["Quartz (hardness 7)","Calcite (hardness 3)","Mica (hardness 2.5)"],"Your answer","b");},
+    draw:function(){var t=v.t,r=[["Fingernail (2.5)","no scratch"],["Steel nail (5.5)","it scratches"],["Streak","white"],["Magnet","does not stick"]],i;pic("Test results so far: "+(list(r.filter(function(_,i){return t[i];}).map(function(x){return x[0]+", "+x[1];}))||"none")+".");
+      P("M30 170L70 80L170 70L190 150L140 210L60 214Z","#DCEBF2","#fff",3,.92);P("M70 80L100 150L30 170M100 150L190 150M100 150L140 210M100 150L170 70","none","#9DB9C8",2);if(t[1]){L(96,118,150,108,"#6B8796",4);}if(t[2]){R(40,236,130,34,"#F4EFE6",{r:4});P("M56 256q40 -14 96 -4","none","#fff",9);P("M56 256q40 -14 96 -4","none","#CFC8BA",2);}
+      r.forEach(function(x,i){R(214,34+i*60,178,48,t[i]?"#2B475C":"#1B3448",{r:10});T(226,54+i*60,x[0],{a:"start",z:14,f:PALE});T(226,74+i*60,t[i]?x[1]:"not tested",{a:"start",z:16,f:t[i]?GOLD:GREY});});
+      head(cnt(t)+" of 4 tests done","hardness runs from 1 to 10");var h=t[0]&&t[1];
+      if(h&&v.b===1)return [true,"It is calcite!","It is harder than a fingernail (2.5) and softer than a steel nail (5.5). Only calcite, at 3, fits between them."];
+      if(v.b<0)return [false,cnt(t)?["A fingernail leaves no mark.","The steel nail leaves a scratch.","The powder is white.","The magnet does not stick."][v.l]:"All three of these can look clear.",cnt(t)?["So it is harder than 2.5.","So it is softer than 5.5.","All three of these minerals leave a white streak, so this does not help.","None of these three is magnetic, so this does not help."][v.l]:"Looks can fool you. Run some tests."];
+      if(!h)return [false,"You need stronger evidence.","The two scratch tests tell you the most. Run both."];
+      return [false,"That does not fit your tests.",v.b===0?"Quartz is 7, so a steel nail could not scratch it.":"Mica is about 2.5, so it is not clearly harder than your fingernail. Look for one that sits between 2.5 and 5.5."];}}];
+  function start(i){g=i;v={};upd=[];$("c").textContent="";G[i].set();draw();}
+  function draw(){
+    upd.forEach(function(f){f();});
+    var t=G[g],r=t.draw(),ok=r[0],done,s=$("s"),p=el("p"),J=$("j"),N=G.length;
+    if(ok)CFR.solve(g);done=CFR.done();
+    s.className="cfr-say"+(ok?" win":"");s.textContent="";p.append(el("strong",null,r[1])," "+r[2]);s.append(p);
+    if(ok){var nx=G.map(function(_,i){return i;}).filter(function(i){return done.indexOf(i)<0;})[0];s.append(btn(nx===undefined?"Keep going: open the lessons":"Next challenge","cfr-go",function(){if(nx===undefined)(document.querySelector("[role=tab]")||document.querySelector("nav.tabs a")).click();else{start(nx);$("q").focus();}}));}
+    $("k").textContent="Challenge "+(g+1)+" of "+N;$("q").textContent=t.q.replace(/(\d) (?=(J|kJ|N|g|kg|mL|cm|km|m|W|V|A|Hz|\u00b0C|percent)\b|\u00b0C)/g,"$1\u00a0");
+    if(!J.firstChild){G.forEach(function(_,i){J.append(btn("","n",function(){start(i);}));});J.append(btn("Start this one over","cfr-text",function(){start(g);}));}
+    G.forEach(function(_,i){var b=J.children[i],d=done.indexOf(i)>-1;b.textContent=d?"\u2713":i+1;b.classList.toggle("done",d);b.setAttribute("aria-pressed",i===g);b.setAttribute("aria-label","Challenge "+(i+1)+(d?", solved":""));});
+  }
+  start(0);
+})();
+</script>

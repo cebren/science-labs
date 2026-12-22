@@ -1,0 +1,101 @@
+<style>
+#mwk-v{width:100%;max-width:520px}#mwk-v svg{display:block;width:100%;height:auto}
+#mwk-n{font:800 32px/1.1 'Bricolage Grotesque','Segoe UI',sans-serif;display:block}
+#mwk-c{display:grid;gap:10px}#mwk-c output{white-space:nowrap}#mwk-c .cfr-text{justify-self:start}
+.mwk-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.mwk-h{font-weight:700}
+.mwk-o{min-height:48px;border:2px solid var(--cfr-ink);border-radius:14px;background:none;color:var(--cfr-ink);padding:6px 14px;text-align:left}
+.mwk-o:disabled,#mwk-c .cfr-text:disabled{opacity:.45}.mwk-o[aria-pressed=true]{background:var(--cfr-btn);color:var(--cfr-btni)}
+#mwk-c .mwk-card>b{font-size:18px}#mwk-c .mwk-card button:disabled{opacity:.35}
+.mwk-i{background:var(--cfr-row);border-radius:16px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.mwk-i>b{flex:1 1 200px;font-size:18px;line-height:1.3}.mwk-i>span{display:flex;flex-wrap:wrap;gap:6px}
+.mwk-i .mwk-o{min-height:44px;padding:4px 12px;text-align:center}
+@media (max-width:480px){#mwk-c .cfr-row>b{font-size:17px}}
+</style>
+<div class="cfr-see"><div id="mwk-v"></div><p><strong id="mwk-n"></strong><span id="mwk-f"></span></p></div>
+<div class="cfr-do"><p class="cfr-kick" id="mwk-k"></p><h2 id="mwk-q" tabindex="-1"></h2><div id="mwk-c"></div>
+<div class="cfr-say" id="mwk-s" role="status"></div><div class="cfr-jump" id="mwk-j"></div></div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById("mwk-"+i);},g=0,v={},upd=[],S;
+  function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;}
+  function btn(x,c,f,l){var b=el("button",c,x);b.type="button";if(l)b.setAttribute("aria-label",l);b.addEventListener("click",f);return b;}
+  // drawing helpers: every picture is 400 units wide
+  function sv(t,a,x){var n=document.createElementNS("http://www.w3.org/2000/svg",t);for(var k in a)n.setAttribute(k,a[k]);if(x!=null)n.textContent=x;return n;}
+  function pic(label,h){S=sv("svg",{viewBox:"0 0 400 "+(h||300),role:"img","aria-label":label});$("v").textContent="";$("v").append(S);}
+  function T(x,y,t,o){o=o||{};S.append(sv("text",{x:x,y:y,style:"font:700 "+(o.z||16)+"px/1 'Atkinson Hyperlegible','Segoe UI',sans-serif;letter-spacing:0;text-anchor:"+(o.a||"middle")+";fill:"+(o.f||"#fff")},t));}
+  function R(x,y,w,h,f,o){o=o||{};S.append(sv("rect",{x:x,y:y,width:Math.max(0,w),height:Math.max(0,h),rx:o.r||0,fill:f,stroke:o.s||"none","stroke-width":o.w||0,opacity:o.o==null?1:o.o}));}
+  function L(x1,y1,x2,y2,c,w,d){var a={x1:x1,y1:y1,x2:x2,y2:y2,stroke:c,"stroke-width":w||3,"stroke-linecap":"round"};if(d)a["stroke-dasharray"]=d;S.append(sv("line",a));}
+  function C(x,y,r,f,k,w){S.append(sv("circle",{cx:x,cy:y,r:r,fill:f,stroke:k||"none","stroke-width":w||0}));}
+  function E(x,y,a,b,f,k,w){S.append(sv("ellipse",{cx:x,cy:y,rx:a,ry:b,fill:f,stroke:k||"none","stroke-width":w||0}));}
+  function P(d,f,k,w,o){S.append(sv("path",{d:d,fill:f||"none",stroke:k||"none","stroke-width":w||0,"stroke-linecap":"round","stroke-linejoin":"round",opacity:o==null?1:o}));}
+  function A(x1,y1,x2,y2,c,w){w=w||4;var a=Math.atan2(y2-y1,x2-x1),h=w*2.6;L(x1,y1,x2-Math.cos(a)*w,y2-Math.sin(a)*w,c,w);P("M"+x2+" "+y2+"L"+(x2-h*Math.cos(a-.5))+" "+(y2-h*Math.sin(a-.5))+"L"+(x2-h*Math.cos(a+.5))+" "+(y2-h*Math.sin(a+.5))+"Z",c);}
+  // controls. Each one changes v and redraws
+  function step(name,key,a,b,inc,fmt){var r=el("div","cfr-row"),o=el("output"),d=function(s){return function(){v[key]=clamp(Math.round((v[key]+s*inc)*1e6)/1e6,a,b);draw();};};
+    r.append(el("b",null,name),btn("\u2212","cfr-step",d(-1),"Less: "+name),o,btn("+","cfr-step up",d(1),"More: "+name));upd.push(function(){o.textContent=fmt?fmt(v[key]):v[key];});$("c").append(r);}
+  function note(t){$("c").append(el("p","mwk-h",t));}
+  function grid(label){var w=el("div","mwk-g");w.setAttribute("role","group");w.setAttribute("aria-label",label);$("c").append(w);return w;}
+  function acts(names,label,pick,off){var w=grid(label);names.forEach(function(n,i){var b=btn(n,"mwk-o",function(){pick(i);draw();});if(off)upd.push(function(){b.disabled=!!off(i);});w.append(b);});}
+  function togs(names,label,key,max){var w=grid(label);names.forEach(function(n,i){var b=btn(n,"mwk-o",function(){v[key][i]=!v[key][i];if(max&&v[key].filter(Boolean).length>max)v[key][i]=false;draw();});upd.push(function(){b.setAttribute("aria-pressed",!!v[key][i]);});w.append(b);});}
+  function pick(names,label,key){var w=grid(label);names.forEach(function(n,i){var b=btn(n,"mwk-o",function(){v[key]=i;draw();});upd.push(function(){b.setAttribute("aria-pressed",v[key]===i);});w.append(b);});}
+  function place(items,bins,key){items.forEach(function(t,i){var r=el("div","mwk-i"),s=el("span");s.setAttribute("role","group");s.setAttribute("aria-label",t);bins.forEach(function(n,j){var b=btn(n,"mwk-o",function(){v[key][i]=j;v.h=i;draw();});upd.push(function(){b.setAttribute("aria-pressed",v[key][i]===j);});s.append(b);});r.append(el("b",null,t),s);$("c").append(r);});}
+  function order(names,init){v.o=init.slice();v.h=-1;init.forEach(function(_,p){var r=el("div","cfr-row mwk-card"),b=el("b");
+    function mv(d){return function(){var q=p+d,o=v.o,t;if(q<0||q>=o.length)return;t=o[p];o[p]=o[q];o[q]=t;v.h=t;draw();};}
+    var up=btn("\u2191","cfr-step",mv(-1)),dn=btn("\u2193","cfr-step up",mv(1));r.append(el("output",null,String(p+1)),b,up,dn);
+    upd.push(function(){var e=names[v.o[p]];b.textContent=e;up.disabled=p===0;dn.disabled=p===v.o.length-1;up.setAttribute("aria-label","Move earlier: "+e);dn.setAttribute("aria-label","Move later: "+e);});$("c").append(r);});}
+  function back(label,f,off){var t=btn(label,"cfr-text",function(){f();draw();});upd.push(function(){t.disabled=!!off();});$("c").append(t);}
+  function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+  function rep(n,x){var a=[];while(n-->0)a.push(x);return a;}
+  function cnt(a){return a.filter(Boolean).length;}
+  function head(n,f){$("n").textContent=n;$("f").textContent=f;}
+  function list(a){return a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];}
+  function rn(i,k){var x=Math.sin(i*127.1+(k||1)*311.7)*43758.5453;return x-Math.floor(x);} // steady scatter for dots
+  function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+  var GOLD="#FFD166",PALE="#D5DEE6",INK="#12263A",RED="#F0764F",GRN="#5CC48A",BLU="#6FB1F5",GREY="#7C8F9E",BRN="#A9774B";
+  function crate(x,y,s,r,t){S.append(sv("g",{transform:"translate("+x+" "+y+") rotate("+(r||0)+")"}));var q=S;S=S.lastChild;R(-s/2,-s,s,s,"#C98A4B",{s:"#5B3A1E",w:3,r:3});L(-s/2,-s,s/2,0,"#5B3A1E",2);S=q;if(t)T(x,y-s-10,t,{z:15});}
+  var G=[
+   {q:"Can you lift a heavy box with a small push? Raise this 600 N crate 1 m. You can push with only 100 N.",set:function(){v.l=1;step("Length of the ramp","l",1,8,1,function(x){return x+" m";});},
+    draw:function(){var l=v.l,f=Math.round(600/l),b=Math.sqrt(Math.max(0,l*l-1)),sc=l===1?60:Math.min(60,330/b),h=l===1?100:Math.max(sc,46),w=l===1?0:330*Math.min(1,b/4+.12);pic(l===1?"The crate must be lifted straight up with 600 newtons.":"A ramp "+l+" metres long. The push needed is "+f+" newtons.");
+      var x0=360-w,y0=240,yt=y0-90;R(360,yt,40,90,"#36536B");if(l>1)P("M"+x0+" "+y0+"L360 "+yt+"L360 "+y0+"Z","#5F7F97");L(0,y0,400,y0,PALE,3);var a=l===1?0:Math.atan2(90,w),mx=l===1?320:x0+w*.45,my=l===1?y0:y0-90*.45;crate(mx,my,44,-a*180/Math.PI);
+      if(l===1)A(320,y0-54,320,y0-140,f<=100?GRN:RED,9);else A(mx-26*Math.cos(a)-60,my+26*Math.sin(a)+6+60*Math.tan(a)*0-22,mx-30*Math.cos(a),my-20+22*Math.sin(a),f<=100?GRN:RED,Math.max(5,f/40));
+      T(200,32,"push needed: "+f+" N",{z:22,f:f<=100?GRN:"#FFB9A3"});T(200,274,"work: "+f+" N \u00d7 "+l+" m = "+f*l+" J",{z:15,f:PALE});T(392,140,"1 m up",{a:"end",z:14,f:PALE});
+      head(f+" N for "+l+" m","you can push with 100 N");
+      if(f<=100)return [true,"Up it goes with "+f+" N!","The ramp trades force for distance. You pushed gently for "+l+" m instead of lifting hard for 1 m. The work is about the same."];
+      return [false,l===1?"Straight up takes all 600 N.":"Still too steep.",l===1?"Make a ramp. What happens to the push?":"A longer ramp needs a smaller push. You need 100 N or less."];}},
+   {q:"Use this 5 m bar to lift a 400 N rock with a 100 N push. Where should the fulcrum go?",set:function(){v.x=2.5;step("Fulcrum, distance from the rock","x",.5,4.5,.5,function(x){return x+" m";});},
+    draw:function(){var x=v.x,f=Math.round(400*x/(5-x)),up=f<=100,fx=40+x*64,an=up?.12:-.0,y=180;pic("A bar with a rock on the left end. The fulcrum is "+x+" metres from the rock. Push needed: "+f+" newtons.");
+      var yl=y-(up?(fx-40)*.14:-(fx-40)*.14),yr=y+(up?(360-fx)*.14:-(360-fx)*.14);if(!up){yl=Math.min(yl,226);}
+      P("M"+fx+" "+(y+4)+"l-24 62l48 0Z",GOLD);L(0,y+68,400,y+68,PALE,3);L(40,yl,360,yr,"#C98A4B",10);P("M14 "+(yl-6)+"q0 -44 30 -46q34 2 36 46Z","#8A939B",INK,2);T(46,yl-62,"400 N",{z:15});A(352,yr-74,352,yr-10,up?GRN:RED,8);T(352,yr-84,"push",{z:15});
+      T(200,30,"push needed: "+f+" N",{z:20,f:up?GRN:"#FFB9A3"});T(200,282,"load arm "+x+" m \u00b7 effort arm "+(5-x)+" m",{z:15,f:PALE});
+      head(up?"The rock lifts!":"The rock does not move","you can push with 100 N");
+      if(up)return [true,"Lifted with "+f+" N!","Your side of the bar is "+(5-x)/x+" times longer, so your force is multiplied by "+(5-x)/x+". Your end moves farther than the rock does."];
+      return [false,"You would need "+f+" N.",x>=2.5?"Your side of the bar is no longer than the rock's side. Which way should the fulcrum move?":"That is better. Make your side of the bar even longer."];}},
+   {q:"Lift this 600 N load 1 m. You can pull with 150 N, and you have only 4 m of rope to pull.",set:function(){v.n=1;step("Rope segments holding the load","n",1,6,1);},
+    draw:function(){var n=v.n,f=Math.round(600/n),i,ok=f<=150&&n<=4;pic(n+" rope segments hold the load. Pull: "+f+" newtons. Rope pulled: "+n+" metres.");
+      R(60,20,280,12,"#5F7F97",{r:4});var w=Math.max(1,n-1)*26,x0=200-w/2;for(i=0;i<n;i++)L(n===1?200:x0+i*26,60,n===1?200:x0+i*26,170,PALE,4);
+      R((n===1?186:x0-14),38,n===1?28:w+28,26,"#36536B",{r:12,s:PALE,w:2});if(n>1)R(x0-14,160,w+28,26,"#36536B",{r:12,s:PALE,w:2});L(200,n>1?186:170,200,200,PALE,4);crate(200,248,46);T(200,268,"600 N",{z:15});
+      var rx=(n===1?200:x0+w)+30;L(rx-16,48,rx+24,130,GOLD,4);A(rx+24,130,rx+38,160,GOLD,5);T(Math.min(392,rx+120),184,"pull "+f+" N",{a:"end",f:f<=150?GRN:"#FFB9A3"});T(200,292,"rope to pull: "+n+" m",{z:15,f:n<=4?PALE:"#FFB9A3"});
+      head(f+" N, "+n+" m of rope","limits: 150 N and 4 m");
+      if(ok)return [true,"Four ropes share the load!","Each segment holds 150 N. You pull with one quarter of the force, but for 4 times the distance."];
+      if(n>4)return [false,"An easy pull, but you ran out of rope.","With "+n+" segments you must pull "+n+" m of rope to lift the load 1 m."];
+      return [false,"You would have to pull with "+f+" N.",n===1?"One fixed pulley only changes the direction of your pull.":"More segments would share the load. Add another."];}},
+   {q:"Join two machines! The lever drives the pulleys. Lift 1200 N with a push of exactly 100 N.",set:function(){v.a=2;v.b=1;step("Lever advantage","a",1,4,1);step("Pulley advantage","b",1,4,1);},
+    draw:function(){var a=v.a,b=v.b,f=Math.round(1200/a/b);pic("A lever with a mechanical advantage of "+a+" drives pulleys with an advantage of "+b+". Overall "+a*b+". Push needed: "+f+" newtons.");
+      R(14,90,106,96,"#36536B",{r:14});T(67,120,"lever",{z:18});T(67,160,"\u00d7 "+a,{z:28,f:GOLD});R(158,90,106,96,"#36536B",{r:14});T(211,120,"pulleys",{z:18});T(211,160,"\u00d7 "+b,{z:28,f:GOLD});A(122,138,156,138,PALE,5);A(266,138,300,138,PALE,5);crate(345,164,60);T(345,194,"1200 N",{z:16});
+      A(67,30,67,86,f===100?GRN:RED,8);T(82,46,"push "+f+" N",{a:"start",z:18,f:f===100?GRN:"#FFB9A3"});T(200,240,a+" \u00d7 "+b+" = "+a*b,{z:30});T(200,272,"overall mechanical advantage",{z:15,f:PALE});
+      head("Push with "+f+" N","1200 N \u00f7 "+a*b);
+      if(f===100)return [true,"12 times your force!","The lever's output becomes the input for the pulleys, so you multiply: "+a+" \u00d7 "+b+" = 12."];
+      return [false,f>100?"That takes "+f+" N.":"Only "+f+" N. That is less than the goal.",f>100?"Each machine multiplies the force again. What overall advantage turns 100 N into 1200 N?":"You need exactly 100 N, so aim for an overall advantage of 12."];}}];
+  function start(i){g=i;v={};upd=[];$("c").textContent="";G[i].set();draw();}
+  function draw(){
+    upd.forEach(function(f){f();});
+    var t=G[g],r=t.draw(),ok=r[0],done,s=$("s"),p=el("p"),J=$("j"),N=G.length;
+    if(ok)CFR.solve(g);done=CFR.done();
+    s.className="cfr-say"+(ok?" win":"");s.textContent="";p.append(el("strong",null,r[1])," "+r[2]);s.append(p);
+    if(ok){var nx=G.map(function(_,i){return i;}).filter(function(i){return done.indexOf(i)<0;})[0];s.append(btn(nx===undefined?"Keep going: open the lessons":"Next challenge","cfr-go",function(){if(nx===undefined)(document.querySelector("[role=tab]")||document.querySelector("nav.tabs a")).click();else{start(nx);$("q").focus();}}));}
+    $("k").textContent="Challenge "+(g+1)+" of "+N;$("q").textContent=t.q.replace(/(\d) (?=(J|kJ|N|g|kg|mL|cm|km|m|W|V|A|Hz|\u00b0C|percent)\b|\u00b0C)/g,"$1\u00a0");
+    if(!J.firstChild){G.forEach(function(_,i){J.append(btn("","n",function(){start(i);}));});J.append(btn("Start this one over","cfr-text",function(){start(g);}));}
+    G.forEach(function(_,i){var b=J.children[i],d=done.indexOf(i)>-1;b.textContent=d?"\u2713":i+1;b.classList.toggle("done",d);b.setAttribute("aria-pressed",i===g);b.setAttribute("aria-label","Challenge "+(i+1)+(d?", solved":""));});
+  }
+  start(0);
+})();
+</script>

@@ -1,0 +1,115 @@
+<style>
+#dsl-v{width:100%;max-width:520px}#dsl-v svg{display:block;width:100%;height:auto}
+#dsl-n{font:800 32px/1.1 'Bricolage Grotesque','Segoe UI',sans-serif;display:block}
+#dsl-c{display:grid;gap:10px}#dsl-c output{white-space:nowrap}#dsl-c .cfr-text{justify-self:start}
+.dsl-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.dsl-h{font-weight:700}
+.dsl-o{min-height:48px;border:2px solid var(--cfr-ink);border-radius:14px;background:none;color:var(--cfr-ink);padding:6px 14px;text-align:left}
+.dsl-o:disabled,#dsl-c .cfr-text:disabled{opacity:.45}.dsl-o[aria-pressed=true]{background:var(--cfr-btn);color:var(--cfr-btni)}
+#dsl-c .dsl-card>b{font-size:18px}#dsl-c .dsl-card button:disabled{opacity:.35}
+.dsl-i{background:var(--cfr-row);border-radius:16px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.dsl-i>b{flex:1 1 200px;font-size:18px;line-height:1.3}.dsl-i>span{display:flex;flex-wrap:wrap;gap:6px}
+.dsl-i .dsl-o{min-height:44px;padding:4px 12px;text-align:center}
+@media (max-width:480px){#dsl-c .cfr-row>b{font-size:17px}}
+</style>
+<div class="cfr-see"><div id="dsl-v"></div><p><strong id="dsl-n"></strong><span id="dsl-f"></span></p></div>
+<div class="cfr-do"><p class="cfr-kick" id="dsl-k"></p><h2 id="dsl-q" tabindex="-1"></h2><div id="dsl-c"></div>
+<div class="cfr-say" id="dsl-s" role="status"></div><div class="cfr-jump" id="dsl-j"></div></div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById("dsl-"+i);},g=0,v={},upd=[],S;
+  function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;}
+  function btn(x,c,f,l){var b=el("button",c,x);b.type="button";if(l)b.setAttribute("aria-label",l);b.addEventListener("click",f);return b;}
+  // drawing helpers: every picture is 400 units wide
+  function sv(t,a,x){var n=document.createElementNS("http://www.w3.org/2000/svg",t);for(var k in a)n.setAttribute(k,a[k]);if(x!=null)n.textContent=x;return n;}
+  function pic(label,h){S=sv("svg",{viewBox:"0 0 400 "+(h||300),role:"img","aria-label":label});$("v").textContent="";$("v").append(S);}
+  function T(x,y,t,o){o=o||{};S.append(sv("text",{x:x,y:y,style:"font:700 "+(o.z||16)+"px/1 'Atkinson Hyperlegible','Segoe UI',sans-serif;letter-spacing:0;text-anchor:"+(o.a||"middle")+";fill:"+(o.f||"#fff")},t));}
+  function R(x,y,w,h,f,o){o=o||{};S.append(sv("rect",{x:x,y:y,width:Math.max(0,w),height:Math.max(0,h),rx:o.r||0,fill:f,stroke:o.s||"none","stroke-width":o.w||0,opacity:o.o==null?1:o.o}));}
+  function L(x1,y1,x2,y2,c,w,d){var a={x1:x1,y1:y1,x2:x2,y2:y2,stroke:c,"stroke-width":w||3,"stroke-linecap":"round"};if(d)a["stroke-dasharray"]=d;S.append(sv("line",a));}
+  function C(x,y,r,f,k,w){S.append(sv("circle",{cx:x,cy:y,r:r,fill:f,stroke:k||"none","stroke-width":w||0}));}
+  function E(x,y,a,b,f,k,w){S.append(sv("ellipse",{cx:x,cy:y,rx:a,ry:b,fill:f,stroke:k||"none","stroke-width":w||0}));}
+  function P(d,f,k,w,o){S.append(sv("path",{d:d,fill:f||"none",stroke:k||"none","stroke-width":w||0,"stroke-linecap":"round","stroke-linejoin":"round",opacity:o==null?1:o}));}
+  function A(x1,y1,x2,y2,c,w){w=w||4;var a=Math.atan2(y2-y1,x2-x1),h=w*2.6;L(x1,y1,x2-Math.cos(a)*w,y2-Math.sin(a)*w,c,w);P("M"+x2+" "+y2+"L"+(x2-h*Math.cos(a-.5))+" "+(y2-h*Math.sin(a-.5))+"L"+(x2-h*Math.cos(a+.5))+" "+(y2-h*Math.sin(a+.5))+"Z",c);}
+  // controls. Each one changes v and redraws
+  function step(name,key,a,b,inc,fmt){var r=el("div","cfr-row"),o=el("output"),d=function(s){return function(){v[key]=clamp(Math.round((v[key]+s*inc)*1e6)/1e6,a,b);draw();};};
+    r.append(el("b",null,name),btn("\u2212","cfr-step",d(-1),"Less: "+name),o,btn("+","cfr-step up",d(1),"More: "+name));upd.push(function(){o.textContent=fmt?fmt(v[key]):v[key];});$("c").append(r);}
+  function note(t){$("c").append(el("p","dsl-h",t));}
+  function grid(label){var w=el("div","dsl-g");w.setAttribute("role","group");w.setAttribute("aria-label",label);$("c").append(w);return w;}
+  function acts(names,label,pick,off){var w=grid(label);names.forEach(function(n,i){var b=btn(n,"dsl-o",function(){pick(i);draw();});if(off)upd.push(function(){b.disabled=!!off(i);});w.append(b);});}
+  function togs(names,label,key,max){var w=grid(label);names.forEach(function(n,i){var b=btn(n,"dsl-o",function(){v[key][i]=!v[key][i];if(max&&v[key].filter(Boolean).length>max)v[key][i]=false;draw();});upd.push(function(){b.setAttribute("aria-pressed",!!v[key][i]);});w.append(b);});}
+  function pick(names,label,key){var w=grid(label);names.forEach(function(n,i){var b=btn(n,"dsl-o",function(){v[key]=i;draw();});upd.push(function(){b.setAttribute("aria-pressed",v[key]===i);});w.append(b);});}
+  function place(items,bins,key){items.forEach(function(t,i){var r=el("div","dsl-i"),s=el("span");s.setAttribute("role","group");s.setAttribute("aria-label",t);bins.forEach(function(n,j){var b=btn(n,"dsl-o",function(){v[key][i]=j;v.h=i;draw();});upd.push(function(){b.setAttribute("aria-pressed",v[key][i]===j);});s.append(b);});r.append(el("b",null,t),s);$("c").append(r);});}
+  function order(names,init){v.o=init.slice();v.h=-1;init.forEach(function(_,p){var r=el("div","cfr-row dsl-card"),b=el("b");
+    function mv(d){return function(){var q=p+d,o=v.o,t;if(q<0||q>=o.length)return;t=o[p];o[p]=o[q];o[q]=t;v.h=t;draw();};}
+    var up=btn("\u2191","cfr-step",mv(-1)),dn=btn("\u2193","cfr-step up",mv(1));r.append(el("output",null,String(p+1)),b,up,dn);
+    upd.push(function(){var e=names[v.o[p]];b.textContent=e;up.disabled=p===0;dn.disabled=p===v.o.length-1;up.setAttribute("aria-label","Move earlier: "+e);dn.setAttribute("aria-label","Move later: "+e);});$("c").append(r);});}
+  function back(label,f,off){var t=btn(label,"cfr-text",function(){f();draw();});upd.push(function(){t.disabled=!!off();});$("c").append(t);}
+  function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+  function rep(n,x){var a=[];while(n-->0)a.push(x);return a;}
+  function cnt(a){return a.filter(Boolean).length;}
+  function head(n,f){$("n").textContent=n;$("f").textContent=f;}
+  function list(a){return a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];}
+  function rn(i,k){var x=Math.sin(i*127.1+(k||1)*311.7)*43758.5453;return x-Math.floor(x);} // steady scatter for dots
+  function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+  var GOLD="#FFD166",PALE="#D5DEE6",INK="#12263A",RED="#F0764F",GRN="#5CC48A",BLU="#6FB1F5",GREY="#7C8F9E",BRN="#A9774B";
+  var ST=["Burned soil with roots and seeds","Fireweed and grasses","Aspen shoots and shrubs","Young aspen and pine","Mixedwood of aspen and spruce","Older spruce forest"];
+  function tree(x,y,h,k){if(k==="con"){P("M"+x+" "+(y-h)+"L"+(x+h*.24)+" "+y+"L"+(x-h*.24)+" "+y+"Z","#1F6B4A");}else{L(x,y,x,y-h*.6,"#E8E4D8",Math.max(2,h*.07));E(x,y-h*.68,h*.24,h*.32,"#8CCB5E");}}
+  function herb(x,y,c){L(x,y,x,y-15,GRN,2);C(x,y-17,4,c||"#E77BC0");}
+  function shrub(x,y){E(x,y-10,16,11,"#5E9E4A");}
+  // stage 0 to 5 of a burned forest, drawn between x and x+w with the ground at y
+  function burn(st,x,y,w){R(x,y,w,16,"#5B4232");var i,n=Math.round(w/34);for(i=0;i<n;i++){var X=x+16+i*34;
+      if(st<3&&i%2===0)L(X,y,X,y-60,"#2B2522",5);if(st===1){herb(X-6,y);herb(X+6,y);}if(st===2){shrub(X,y);if(i%2)tree(X+12,y,34);}
+      if(st===3)tree(X,y,i%3?64:52,i%3?"":"con");if(st===4)tree(X,y,i%2?90:80,i%2?"":"con");if(st===5)tree(X,y,i%5===2?80:104,i%5===2?"":"con");}}
+  function rock(st,x,y,w){R(x,y,w,16,"#8A939B");for(var i=0;i<Math.round(w/34);i++){var X=x+16+i*34;E(X,y-3,15,8,"#A9B2B9");if(st>0){C(X-4,y-9,4,"#C9CF6A");E(X+7,y-7,6,3,"#5E9E4A");}if(st>1)herb(X,y-6,"#fff");if(st>2)shrub(X,y-4);if(st>3&&i%2)tree(X,y,st>4?90:50,"con");}}
+  var P4=[["Habitat destruction",[.6,.6,.6,.65,.6]],["Pollution",[.6,.9,.8,.7,.5]],["Invasive species",[.9,.95,.8,.9,.5]],["Climate change",[.7,.85,.9,.85,.9]]],GR=[["amphibians",6],["waterbirds",22],["wetland plants",16],["insects",14],["fish",9]];
+  var G=[
+   {q:"What grows back first after a fire? Put the forest's comeback in order.",set:function(){order(ST,[3,1,0,5,2,4]);},
+    draw:function(){var o=v.o,i,w=-1;for(i=0;i<6;i++)if(o[i]!==i){w=i;break;}
+      pic("Six small pictures of the forest in your order: "+list(o.map(function(x){return ST[x].toLowerCase();}))+".",330);
+      for(i=0;i<6;i++){var x=6+(i%3)*132,y=6+Math.floor(i/3)*162;R(x,y,124,152,"#BFE0F2",{r:8,s:v.h===o[i]?GOLD:"none",w:4});burn(o[i],x+7,y+133,110);C(x+16,y+16,12,INK);T(x+16,y+21,String(i+1),{z:15});}
+      head("First: "+ST[o[0]].toLowerCase(),"last: "+ST[o[5]].toLowerCase());
+      if(w<0)return [true,"That is secondary succession!","The soil survived with its roots and seeds, so small, fast plants came back first, then shrubs, then trees."];
+      var said=v.h>-1?"You moved a stage.":"The forest's story is mixed up.";
+      if(w===0)return [false,said,"What does the ground look like right after the fire, before anything grows?"];
+      if(w===1)return [false,said,"Picture 2 should show the first green and pink on the burn. Small, fast-growing plants come before shrubs and trees."];
+      if(w===2)return [false,said,"Picture 3 comes next after the small plants. Look for shrubs and short new shoots."];
+      return [false,said,"Check picture "+(w+1)+". Young trees come before tall ones, and spruce becomes most common last."];}},
+   {q:"A burned forest and bare glacier rock start on the same day. Find a year when one is a forest and the other is only lichen and moss.",set:function(){v.y=0;step("Years later","y",0,120,5);},
+    draw:function(){var y=v.y,b=y<1?0:y<3?1:y<10?2:y<70?3:y<120?4:5,r=y<5?0:y<20?1:y<50?2:y<100?3:4,bn=["burned soil","fireweed","aspen shoots and shrubs","young forest","mixedwood forest","older spruce forest"],rn=["bare rock","lichens and mosses","small flowering plants","willows and shrubs","young spruce and fir"];
+      pic("After "+y+" years, the burned forest has "+bn[b]+" and the glacier rock has "+rn[r]+".",300);
+      R(10,10,380,132,"#BFE0F2",{r:8});burn(b,10,126,380);R(10,156,380,132,"#D9E8F1",{r:8});rock(r,10,272,380);
+      T(20,32,"after a fire: "+bn[b],{a:"start",f:INK});T(20,178,"after a glacier: "+rn[r],{a:"start",f:INK});
+      head("Year "+y,"same amount of time for both");
+      if(b>=3&&r===1)return [true,"A young forest beside bare rock!","The burned land kept its soil, roots and seeds. The glacier rock had none, so pioneer species must help make soil first."];
+      if(y===0)return [false,"Day one.","The burn still has soil. The glacier rock has nothing but stone. Let some years pass."];
+      if(b<3)return [false,"Getting started.","The burn has "+bn[b]+", and the rock has "+rn[r]+". Give the trees more time."];
+      return [false,"Too late.","The rock now has "+rn[r]+", because a thin soil has formed. Go back a little."];}},
+   {q:"A storm hits this wetland. Help its health climb back to 90 percent within 10 years.",set:function(){v.b=1;step("Biodiversity (1 is low, 10 is high)","b",1,10,1);},
+    draw:function(){var b=v.b,h0=100-60*(1.1-b*.04),k=.035+.022*b,rec=null,t,h,d="";for(t=0;t<=60;t++){h=t<5?100:100-(100-h0)*Math.exp(-k*(t-5));d+=(t?"L":"M")+(45+t*5.6)+" "+(260-h*2.1);if(t>=5&&rec===null&&h>=90)rec=t-5;}
+      pic("A graph of ecosystem health. It drops to "+Math.round(h0)+" percent after the storm and is back to 90 percent "+(rec===null?"after more than 55 years.":"after "+rec+" years."));
+      R(45+28,50,56,210,"#25506B");T(101,284,"10 years",{z:14,f:PALE});L(45,40,45,260,PALE,2);L(45,260,385,260,PALE,2);L(45,71,385,71,GOLD,2,"6 6");T(380,90,"90 percent",{a:"end",z:14,f:GOLD});P(d,"none",GRN,5);T(50,32,"health",{a:"start",z:14,f:PALE});T(385,284,"time",{a:"end",z:14,f:PALE});L(73,40,73,260,RED,2,"4 5");T(78,250,"storm",{a:"start",z:14,f:"#FFB9A3"});
+      head(rec===null?"More than 55 years to recover":rec+" years to recover","lowest health: "+Math.round(h0)+" percent");
+      if(rec!==null&&rec<=10)return [true,"It bounced back in "+rec+" years!","More species means more backups. Some survive, some seeds wait in the soil, and others can fill the empty jobs."];
+      return [false,"Still too slow.",b===1?"With so few species there are not many backups. What happens with more?":"The climb got steeper and the drop got smaller. Keep adding species."];}},
+   {q:"Four pressures are pushing on this wetland. You can take away two. Keep at least 45 of its 67 species.",set:function(){v.t=[false,false,false,false];togs(P4.map(function(p){return "Stop "+p[0].toLowerCase();}),"Pressures to take away","t",2);},
+    draw:function(){var tot=0,i,n=GR.map(function(q,j){var x=q[1];P4.forEach(function(p,a){if(!v.t[a])x*=p[1][j];});x=Math.round(x);tot+=x;return x;});
+      pic("Bars for five groups of wetland species. "+list(GR.map(function(q,j){return n[j]+" of "+q[1]+" "+q[0];}))+". Total "+tot+" of 67.");
+      for(i=0;i<5;i++){var y=20+i*54;T(20,y+14,GR[i][0],{a:"start"});R(150,y-4,GR[i][1]*8.4,28,"#36536B",{r:5});R(150,y-4,n[i]*8.4,28,GRN,{r:5});T(150+GR[i][1]*8.4+8,y+16,n[i]+" of "+GR[i][1],{a:"start",z:14,f:PALE});}
+      head(tot+" species left","goal: 45 or more");var c=cnt(v.t);
+      if(tot>=45)return [true,tot+" species keep their home!","Pressures add up, so taking away the two strongest ones helps every group at once."];
+      if(!c)return [false,"All four pressures are on.","Losses multiply when pressures pile up. Which two do the most harm here?"];
+      if(c===1)return [false,"That saved some. "+tot+" species are left.","You can take away one more."];
+      return [false,"Close, but only "+tot+" species are left.","Switch one off and try another. Watch which bars grow the most."];}}];
+  function start(i){g=i;v={};upd=[];$("c").textContent="";G[i].set();draw();}
+  function draw(){
+    upd.forEach(function(f){f();});
+    var t=G[g],r=t.draw(),ok=r[0],done,s=$("s"),p=el("p"),J=$("j"),N=G.length;
+    if(ok)CFR.solve(g);done=CFR.done();
+    s.className="cfr-say"+(ok?" win":"");s.textContent="";p.append(el("strong",null,r[1])," "+r[2]);s.append(p);
+    if(ok){var nx=G.map(function(_,i){return i;}).filter(function(i){return done.indexOf(i)<0;})[0];s.append(btn(nx===undefined?"Keep going: open the lessons":"Next challenge","cfr-go",function(){if(nx===undefined)(document.querySelector("[role=tab]")||document.querySelector("nav.tabs a")).click();else{start(nx);$("q").focus();}}));}
+    $("k").textContent="Challenge "+(g+1)+" of "+N;$("q").textContent=t.q.replace(/(\d) (?=(J|kJ|N|g|kg|mL|cm|km|m|W|V|A|Hz|\u00b0C|percent)\b|\u00b0C)/g,"$1\u00a0");
+    if(!J.firstChild){G.forEach(function(_,i){J.append(btn("","n",function(){start(i);}));});J.append(btn("Start this one over","cfr-text",function(){start(g);}));}
+    G.forEach(function(_,i){var b=J.children[i],d=done.indexOf(i)>-1;b.textContent=d?"\u2713":i+1;b.classList.toggle("done",d);b.setAttribute("aria-pressed",i===g);b.setAttribute("aria-label","Challenge "+(i+1)+(d?", solved":""));});
+  }
+  start(0);
+})();
+</script>
