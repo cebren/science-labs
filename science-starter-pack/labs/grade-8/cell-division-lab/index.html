@@ -312,6 +312,8 @@ svg .cellbtn.picked rect.wallr{stroke:var(--acc);stroke-width:4}
       if(n===48)return [true,"Exactly 48!","Each round of mitosis doubles the number of cells, so 3 cells become 6, 12, 24 and then 48, all with the same DNA."];
       while(a*2<48)a*=2;
       if(!v.r)return [false,"No cells have divided yet.","Add a round of mitosis and watch what happens to the number."];
+      var k=Math.log2(48/v.s);
+      if(n>48&&k===Math.round(k))return [false,n+" cells is too many.","Starting with "+v.s+", you reach exactly 48 after "+k+" rounds, so take away "+(v.r-k)+(v.r-k===1?" round.":" rounds.")];
       if(n>48||n*2>48)return [false,n+" cells is "+(n>48?"too many":"not enough")+".","Starting with "+v.s+", the count jumps from "+a+" to "+a*2+" and skips 48. Try a different number of starting cells."];
       return [false,n+" cells so far.","Every cell divides in each round, so the next round gives "+n*2+"."];}},
    {q:"Now make four sex cells that are all different from each other.",set:function(){v.t=0;v.w=0;v.m="";
