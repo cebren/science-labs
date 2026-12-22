@@ -1,0 +1,111 @@
+<style>
+#bsp-v{width:100%;max-width:520px}#bsp-v svg{display:block;width:100%;height:auto;font:700 18px/1 'Atkinson Hyperlegible','Segoe UI',sans-serif}
+#bsp-n{font:800 32px/1.1 'Bricolage Grotesque','Segoe UI',sans-serif;display:block}
+#bsp-c{display:grid;gap:10px}#bsp-c output{white-space:nowrap}
+.bsp-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.bsp-o{min-height:48px;border:2px solid var(--cfr-ink);border-radius:14px;background:none;color:var(--cfr-ink);padding:6px 14px;text-align:left}
+.bsp-o[aria-pressed=true]{background:var(--cfr-btn);color:var(--cfr-btni)}
+</style>
+<div class="cfr-see"><div id="bsp-v"></div><p><strong id="bsp-n"></strong><span id="bsp-f"></span></p></div>
+<div class="cfr-do"><p class="cfr-kick" id="bsp-k"></p><h2 id="bsp-q" tabindex="-1"></h2><div id="bsp-c"></div>
+<div class="cfr-say" id="bsp-s" role="status"></div><div class="cfr-jump" id="bsp-j"></div></div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById("bsp-"+i);},g=0,v={},upd=[];
+  function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;}
+  function btn(x,c,f,l){var b=el("button",c,x);b.type="button";if(l)b.setAttribute("aria-label",l);b.addEventListener("click",f);return b;}
+  function sv(t,a,x){var n=document.createElementNS("http://www.w3.org/2000/svg",t);for(var k in a)n.setAttribute(k,a[k]);if(x!=null)n.textContent=x;return n;}
+  function pic(w,h,label){var s=sv("svg",{viewBox:"0 0 "+w+" "+h,role:"img","aria-label":label});$("v").textContent="";$("v").append(s);return s;}
+  function txt(s,x,y,t,o){o=o||{};s.append(sv("text",{x:x,y:y,style:"font:700 "+(o.z||18)+"px/1 'Atkinson Hyperlegible','Segoe UI',sans-serif;letter-spacing:0;text-anchor:"+(o.a||"middle")+";fill:"+(o.f||"#fff")},t));}
+  function box(s,x,y,w,h,f,o){o=o||{};s.append(sv("rect",{x:x,y:y,width:Math.max(0,w),height:Math.max(0,h),rx:o.r==null?6:o.r,fill:f,stroke:o.s||"none","stroke-width":o.w||0}));}
+  function line(s,x1,y1,x2,y2,c,w,d){var a={x1:x1,y1:y1,x2:x2,y2:y2,stroke:c,"stroke-width":w||3,"stroke-linecap":"round"};if(d)a["stroke-dasharray"]=d;s.append(sv("line",a));}
+  function circ(s,x,y,r,f,k,w){s.append(sv("circle",{cx:x,cy:y,r:r,fill:f,stroke:k||"none","stroke-width":w||0}));}
+  // a row with - and + buttons. name() and val() are read again after every change
+  function row(name,val,less,more,step){var r=el("div","cfr-row"),b=el("b"),o=val?el("output"):null;r.append(b,btn("\u2212","cfr-step",function(){step(-1);draw();},less));if(o)r.append(o);r.append(btn("+","cfr-step up",function(){step(1);draw();},more));
+    upd.push(function(){b.textContent=name();if(o)o.textContent=val();});$("c").append(r);return r;}
+  // a set of buttons. pick(i) runs on a press. on(i), if given, says whether button i is switched on
+  function set(names,label,pick,on){var w=el("div","bsp-g");w.setAttribute("role","group");w.setAttribute("aria-label",label);names.forEach(function(n,i){var b=btn(n,"bsp-o",function(){pick(i);draw();});if(on)upd.push(function(){b.setAttribute("aria-pressed",!!on(i));});w.append(b);});$("c").append(w);return w;}
+  function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+  function head(n,f){$("n").textContent=n;$("f").textContent=f;}
+  var GOLD="#FFD166",PALE="#D5DEE6",RED="#FF7F7F",BLUE="#7FD0FF",TRK="#24405A",GR="#7FD6A0";
+  // Lesson 5 activity levels: rest, walk, jog, sprint
+  var HR=[70,100,140,180],SV=[70,80,95,100],BR=[14,20,30,45],TV=[0.5,1,1.5,2],AC=["rest","walk","jog","sprint"];
+  function r1(x){return String(Math.round(x*10)/10);}
+  // Lesson 5 links between systems
+  var ND={resp:["Respiratory",200,30],dig:["Digestive",72,92],circ:["Circulatory",200,130],musc:["Muscular",330,92],excr:["Excretory",72,212],nerv:["Nervous",200,232],skel:["Skeletal",330,212]};
+  var LK=[["resp","circ","Lungs to blood","oxygen"],["nerv","musc","Nerves to muscle","signals"],["dig","circ","Gut to blood","nutrients"],["circ","excr","Blood to kidneys","wastes"],["circ","musc","Blood to muscle",""],["musc","skel","Muscle to bone","pull"]];
+  var XR=["low","medium","high"],BREAK=3;
+  var G=[
+   {q:"What changes in your body when you sprint? Match what a jog needs first, then a sprint.",set:function(){v.h=0;v.b=0;v.jog=0;
+      row(function(){return "Heart rate";},function(){return HR[v.h]+"/min";},"Slower heart rate","Faster heart rate",function(d){v.h=clamp(v.h+d,0,3);});
+      row(function(){return "Breathing rate";},function(){return BR[v.b]+"/min";},"Slower breathing","Faster breathing",function(d){v.b=clamp(v.b+d,0,3);});},
+    draw:function(){var just=!v.jog&&v.h===2&&v.b===2;if(just)v.jog=1;var t=v.jog?3:2,bl=HR[v.h]*SV[v.h]/1000,ai=BR[v.b]*TV[v.b],gb=HR[t]*SV[t]/1000,ga=BR[t]*TV[t],ok=t===3&&v.h===3&&v.b===3,
+      S=pic(400,250,"Heart pumping "+r1(bl)+" litres of blood per minute. Lungs moving "+r1(ai)+" litres of air per minute. A "+AC[t]+" needs "+r1(gb)+" and "+r1(ga)+".");
+      var k=.8+v.h*.12,q=.8+v.b*.12;
+      S.append(sv("path",{transform:"translate(110 66) scale("+k+")",d:"M0 38 C-52 4 -38 -36 -14 -34 C-4 -33 0 -24 0 -20 C0 -24 4 -33 14 -34 C38 -36 52 4 0 38 Z",fill:RED,stroke:"#fff","stroke-width":2}));
+      S.append(sv("path",{transform:"translate(290 66) scale("+q+")",d:"M-6 -30 C-30 -34 -46 6 -42 34 C-30 42 -12 36 -6 26 Z M6 -30 C30 -34 46 6 42 34 C30 42 12 36 6 26 Z M0 -46 L0 -18 M0 -22 L-8 -12 M0 -22 L8 -12",fill:BLUE,stroke:"#fff","stroke-width":2}));
+      [["Blood pumped",bl,gb,18,RED,134],["Air breathed",ai,ga,90,BLUE,192]].forEach(function(a){var y=a[5];txt(S,20,y,a[0],{a:"start",z:16});txt(S,380,y,r1(a[1])+" L/min",{a:"end",z:16});box(S,20,y+8,360,22,TRK,{r:4});box(S,20,y+8,a[1]/a[3]*340,22,a[4],{r:4});var x=20+a[2]/a[3]*340;line(S,x,y+3,x,y+35,GOLD,4);});
+      txt(S,200,246,"yellow line: what a "+AC[t]+" needs",{z:15,f:GOLD});
+      head(ok?"Sprinting":v.h===v.b?["At rest","Walking","Jogging","Sprinting"][v.h]:"Out of step","typical values for a healthy teen");
+      if(ok)return [true,"Ready to sprint!","Your nervous system speeds up your heart and your breathing together, so more oxygen reaches your muscles and more carbon dioxide is removed."];
+      if(just)return [false,"That is right for a jog!","Now the yellow lines have moved. Get ready for a sprint."];
+      if(!v.jog&&(v.h>2||v.b>2))return [false,"That is more than a jog needs.",(v.h>2?"The heart":"Breathing")+" is at sprint speed already. Slow it down to the yellow line."];
+      if(v.h>v.b)return [false,"The heart is ahead of the lungs.","Blood is moving fast, but the lungs are not bringing in enough oxygen for it to carry."];
+      if(v.b>v.h)return [false,"The lungs are ahead of the heart.","There is plenty of air, but the blood is not moving fast enough to deliver the oxygen."];
+      return [false,v.h===0?"This is your body at rest.":"Both systems are working at a "+AC[v.h]+".","Your leg muscles need more oxygen than this. Which two systems can help?"];}},
+   {q:"Get oxygen and nutrients to a hard-working leg muscle. Switch on the fewest links you can.",set:function(){v.on={};set(LK.map(function(l){return l[2];}),"Links between systems",function(i){v.on[i]=!v.on[i];},function(i){return v.on[i];});},
+    draw:function(){var o=v.on,ox=o[0]&&o[4],nu=o[2]&&o[4],ex=[1,3,5].filter(function(i){return o[i];}),names=LK.filter(function(_,i){return o[i];}).map(function(l){return l[2].toLowerCase();}),
+      S=pic(400,250,"Seven organ systems. Links switched on: "+(names.join(", ")||"none")+". The muscle gets "+(ox&&nu?"oxygen and nutrients.":ox?"oxygen only.":nu?"nutrients only.":"nothing yet."));
+      LK.forEach(function(l,i){var a=ND[l[0]],b=ND[l[1]];line(S,a[1],a[2],b[1],b[2],o[i]?GOLD:"#4A667C",o[i]?6:3,o[i]?"":"3 8");});
+      Object.keys(ND).forEach(function(k){var n=ND[k],lit=k==="musc"&&ox&&nu;box(S,n[1]-62,n[2]-17,124,34,lit?GOLD:"#1C3850",{r:17,s:lit?GOLD:"#8FA6B5",w:2});txt(S,n[1],n[2]+6,n[0],{z:17,f:lit?"#12263A":"#fff"});});
+      if(o[0]){box(S,170,69,60,22,"#12263A",{r:4});txt(S,200,85,"oxygen",{z:15,f:BLUE});}if(o[2])txt(S,72,130,"nutrients",{z:15,f:GR});
+      head("Muscle gets: "+(ox&&nu?"both":ox?"oxygen":nu?"nutrients":"nothing yet"),names.length+(names.length===1?" link on":" links on"));
+      if(ox&&nu&&!ex.length)return [true,"The muscle has both, with 3 links!","The lungs and the gut supply the blood, and the circulatory system delivers to the muscle, so no system works alone."];
+      if(ex.length)return [false,LK[ex[0]][2]+" does another job.",ex[0]===1?"Nerves tell the muscle when to contract. They do not bring oxygen or nutrients.":ex[0]===3?"The blood carries wastes to the kidneys. That is not a delivery to the muscle.":"The muscle pulls on the bone to move you. That does not bring supplies to the muscle."];
+      if(!names.length)return [false,"The muscle cell is waiting.","Where does oxygen enter the blood? Where do nutrients enter it?"];
+      if(o[4]&&!o[0]&&!o[2])return [false,"Blood reaches the muscle.","But nothing has loaded oxygen or nutrients into the blood yet."];
+      if(!o[4])return [false,"The blood is carrying "+(o[0]&&o[2]?"oxygen and nutrients":o[0]?"oxygen":"nutrients")+".","It has not reached the leg muscle yet."];
+      return [false,"The muscle gets "+(ox?"oxygen":"nutrients")+".","It still needs "+(ox?"nutrients. Which system breaks food down?":"oxygen. Which system takes it in?")];}},
+   {q:"Start with one blood stem cell. Make 2 red blood cells, 1 white blood cell and 1 platelet, and keep a stem cell for later.",set:function(){v.s=1;v.r=0;v.w=0;v.p=0;v.last="";
+      set(["Divide a stem cell","Turn one into a red blood cell","Turn one into a white blood cell","Turn one into a platelet"],"Actions",function(i){if(!v.s)return;v.last=i;if(!i)v.s=Math.min(6,v.s+1);else{v.s--;v["srwp"[i]]++;}});},
+    draw:function(){var S=pic(400,250,"Stem cells: "+v.s+". Red blood cells: "+v.r+" of 2. White blood cells: "+v.w+" of 1. Platelets: "+v.p+" of 1."),i,over=v.r>2||v.w>1||v.p>1,ok=v.r===2&&v.w===1&&v.p===1&&v.s>0;
+      box(S,10,8,380,96,"#4A3A2E",{r:18,s:"#E8D9B8",w:3});txt(S,24,30,"bone marrow: stem cells",{a:"start",z:15,f:"#F3E6C8"});
+      for(i=0;i<v.s;i++){circ(S,48+i*60,68,22,"#9BE0B4","#fff",2);circ(S,48+i*60,68,9,"#2F7A4C");}
+      if(!v.s)txt(S,200,74,"empty",{f:"#F3E6C8"});
+      [["red",v.r,2,70],["white",v.w,1,200],["platelets",v.p,1,330]].forEach(function(c,k){box(S,c[3]-60,116,120,126,"#1C3850",{r:14,s:c[1]===c[2]?GOLD:"#4A667C",w:3});txt(S,c[3],138,c[0],{z:16});txt(S,c[3],232,c[1]+" of "+c[2],{z:17,f:c[1]===c[2]?GOLD:PALE});
+        for(i=0;i<Math.min(4,c[1]);i++){var x=c[3]-22+(i%2)*44,y=164+(i>>1)*32;if(c[1]===1)x=c[3];if(k===0){circ(S,x,y,15,"#E2574C");circ(S,x,y,6,"#F08A80");}else if(k===1){circ(S,x,y,15,"#EDE6F7");circ(S,x-4,y-2,6,"#7A4B8F");circ(S,x+5,y+3,5,"#7A4B8F");}else S.append(sv("ellipse",{cx:x,cy:y,rx:9,ry:6,fill:"#F0C36A"}));}});
+      head(v.s+(v.s===1?" stem cell":" stem cells"),"a simple model of blood stem cells");
+      if(ok)return [true,"Blood made, and the supply is safe!","Stem cells have no special job yet, so they can divide to make more stem cells or become the blood cells the body needs."];
+      if(!v.s)return [false,"No stem cells are left.","A specialized cell does only its own job, so nothing here can make more blood cells. Start over, and divide before you use the last one."];
+      if(over)return [false,"That is more than you need.","The cell has specialized, so it stays that way. Start this one over to try a new plan."];
+      if(v.last===0)return [false,"The stem cell divided.","Now there are "+v.s+" stem cells. You can keep dividing, or let one specialize."];
+      if(v.last)return [false,"One stem cell became a "+["","red blood cell","white blood cell","platelet"][v.last]+".",v.s===1?"Careful: only 1 stem cell is left. What should it do next?":"It has one job now. "+v.s+" stem cells are left."];
+      return [false,"One stem cell, with no special job yet.","If you turn it into a blood cell now, what will be left?"];}},
+   {q:"Find the broken bone. Move along the forearm and set the X-ray energy so the break is clear.",set:function(){v.x=0;v.e=2;
+      row(function(){return "Position";},function(){return (v.x+1)+" of 5";},"Move toward the wrist","Move toward the elbow",function(d){v.x=clamp(v.x+d,0,4);});
+      row(function(){return "X-ray energy";},function(){return XR[v.e];},"Less X-ray energy","More X-ray energy",function(d){v.e=clamp(v.e+d,0,2);});},
+    draw:function(){var e=v.e,soft=[.75,.28,.06][e],bone=[.95,.95,.3][e],at=v.x===BREAK,ok=at&&e===1,S=pic(400,250,"X-ray view of part of a forearm at "+XR[e]+" energy. "+["Everything looks pale and the bones are hard to pick out.","The bones look white and clear.","The bones look faint."][e]+(ok?" A dark line crosses the upper bone.":""));
+      box(S,10,10,380,176,"#05090D",{r:10,s:"#8FA6B5",w:3});var sh=(v.x-2)*4;
+      S.append(sv("path",{d:"M13 "+(34+sh/2)+" Q200 "+(24+sh)+" 387 "+(32-sh/2)+" L387 "+(166+sh/2)+" Q200 "+(174-sh)+" 13 "+(164-sh/2)+" Z",fill:"#EEF3F6","fill-opacity":soft}));
+      [70,122].forEach(function(y,i){S.append(sv("path",{d:"M13 "+(y-12-sh/2)+" Q200 "+(y-8+(i?4:-4))+" 387 "+(y-12+sh/2)+" L387 "+(y+12+sh/2)+" Q200 "+(y+8+(i?4:-4))+" 13 "+(y+12-sh/2)+" Z",fill:"#fff","fill-opacity":bone}));});
+      if(at)S.append(sv("path",{d:"M206 52 l-10 12 l13 7 l-9 15",fill:"none",stroke:"#05090D","stroke-width":5,"stroke-opacity":[.25,1,.35][e]}));
+      box(S,60,206,280,12,"#36536B",{r:6});box(S,60+v.x*56,202,56,20,GOLD,{r:6});txt(S,56,244,"wrist",{a:"start",z:15,f:PALE});txt(S,344,244,"elbow",{a:"end",z:15,f:PALE});
+      head(XR[e].charAt(0).toUpperCase()+XR[e].slice(1)+" energy",ok?"a break in the bone":"drawing, not a real X-ray");
+      if(ok)return [true,"There is the break!","Dense bone absorbs X-rays and looks white, but X-rays pass through the gap in a broken bone, so the break shows up as a dark line."];
+      if(e===2)return [false,"Too much energy.","X-rays pass through even the bones, so they look faint. The person also gets more radiation than needed."];
+      if(e===0)return [false,"Too little energy.","The soft tissue absorbs most of the X-rays too, so everything looks pale."];
+      return [false,"Clear white bones.","Both bones are smooth and unbroken here. Keep looking along the arm."];}}];
+  function start(i){g=i;v={};upd=[];$("c").textContent="";G[i].set();draw();}
+  function draw(){
+    upd.forEach(function(f){f();});
+    var T=G[g],r=T.draw(),ok=r[0],done,s=$("s"),p=el("p"),J=$("j"),N=G.length;
+    if(ok)CFR.solve(g);done=CFR.done();
+    s.className="cfr-say"+(ok?" win":"");s.textContent="";p.append(el("strong",null,r[1])," "+r[2]);s.append(p);
+    if(ok){var nx=G.map(function(_,i){return i;}).filter(function(i){return done.indexOf(i)<0;})[0];s.append(btn(nx===undefined?"Keep going: open the lessons":"Next challenge","cfr-go",function(){if(nx===undefined)document.querySelector("[role=tab]").click();else{start(nx);$("q").focus();}}));}
+    $("k").textContent="Challenge "+(g+1)+" of "+N;$("q").textContent=T.q;
+    if(!J.firstChild){G.forEach(function(_,i){J.append(btn("","n",function(){start(i);}));});J.append(btn("Start this one over","cfr-text",function(){start(g);}));}
+    G.forEach(function(_,i){var b=J.children[i],d=done.indexOf(i)>-1;b.textContent=d?"\u2713":i+1;b.classList.toggle("done",d);b.setAttribute("aria-pressed",i===g);b.setAttribute("aria-label","Challenge "+(i+1)+(d?", solved":""));});
+  }
+  start(0);
+})();
+</script>
