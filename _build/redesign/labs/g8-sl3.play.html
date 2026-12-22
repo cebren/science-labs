@@ -1,0 +1,126 @@
+<style>
+#sfl-v{width:100%;max-width:520px}#sfl-v svg{display:block;width:100%;height:auto;font:700 18px/1 'Atkinson Hyperlegible','Segoe UI',sans-serif}
+#sfl-n{font:800 32px/1.1 'Bricolage Grotesque','Segoe UI',sans-serif;display:block}
+#sfl-c{display:grid;gap:10px}#sfl-c output{white-space:nowrap;font-size:20px}
+@media (max-width:480px){#sfl-c .cfr-row{flex-wrap:wrap}#sfl-c .cfr-row>b{flex:1 0 100%}#sfl-c .cfr-row output{flex:1}}
+.sfl-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.sfl-o{min-height:48px;border:2px solid var(--cfr-ink);border-radius:14px;background:none;color:var(--cfr-ink);padding:6px 14px;text-align:left}
+.sfl-o[aria-pressed=true]{background:var(--cfr-btn);color:var(--cfr-btni)}
+.cfr-step[aria-disabled=true]{opacity:.4}
+</style>
+<div class="cfr-see"><div id="sfl-v"></div><p><strong id="sfl-n"></strong><span id="sfl-f"></span></p></div>
+<div class="cfr-do"><p class="cfr-kick" id="sfl-k"></p><h2 id="sfl-q" tabindex="-1"></h2><div id="sfl-c"></div>
+<div class="cfr-say" id="sfl-s" role="status"></div><div class="cfr-jump" id="sfl-j"></div></div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById("sfl-"+i);},g=0,v={},upd=[];
+  function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;}
+  function btn(x,c,f,l){var b=el("button",c,x);b.type="button";if(l)b.setAttribute("aria-label",l);b.addEventListener("click",f);return b;}
+  function sv(t,a,x){var n=document.createElementNS("http://www.w3.org/2000/svg",t);for(var k in a)n.setAttribute(k,a[k]);if(x!=null)n.textContent=x;return n;}
+  function pic(w,h,label){var s=sv("svg",{viewBox:"0 0 "+w+" "+h,role:"img","aria-label":label});$("v").textContent="";$("v").append(s);return s;}
+  function txt(s,x,y,t,o){o=o||{};s.append(sv("text",{x:x,y:y,style:"font:700 "+(o.z||18)+"px/1 'Atkinson Hyperlegible','Segoe UI',sans-serif;letter-spacing:0;text-anchor:"+(o.a||"middle")+";fill:"+(o.f||"#fff")},t));}
+  function box(s,x,y,w,h,f,o){o=o||{};s.append(sv("rect",{x:x,y:y,width:Math.max(0,w),height:Math.max(0,h),rx:o.r==null?6:o.r,fill:f,stroke:o.s||"none","stroke-width":o.w||0}));}
+  function line(s,x1,y1,x2,y2,c,w,d){var a={x1:x1,y1:y1,x2:x2,y2:y2,stroke:c,"stroke-width":w||3,"stroke-linecap":"round"};if(d)a["stroke-dasharray"]=d;s.append(sv("line",a));}
+  function circ(s,x,y,r,f,k,w){s.append(sv("circle",{cx:x,cy:y,r:r,fill:f,stroke:k||"none","stroke-width":w||0}));}
+  // a row with - and + buttons. name() and val() are read again after every change
+  function row(name,val,less,more,step){var r=el("div","cfr-row"),b=el("b"),o=val?el("output"):null;r.append(b,btn("\u2212","cfr-step",function(){step(-1);draw();},less));if(o)r.append(o);r.append(btn("+","cfr-step up",function(){step(1);draw();},more));
+    upd.push(function(){b.textContent=name();if(o)o.textContent=val();});$("c").append(r);return r;}
+  // a set of buttons. pick(i) runs on a press. on(i), if given, says whether button i is switched on
+  function set(names,label,pick,on){var w=el("div","sfl-g");w.setAttribute("role","group");w.setAttribute("aria-label",label);names.forEach(function(n,i){var b=btn(n,"sfl-o",function(){pick(i);draw();});if(on)upd.push(function(){b.setAttribute("aria-pressed",!!on(i));});w.append(b);});$("c").append(w);return w;}
+  function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+  function head(n,f){$("n").textContent=n;$("f").textContent=f;}
+  var GOLD="#FFD166",PALE="#D5DEE6",TRK="#24405A";
+  // the lab's lifecycle emissions (g per kWh) and its on-demand rule
+  var MX=[["Natural gas",490,1,"#E08A5B"],["Gas with CCS",170,1,"#B79CF0"],["Wind",11,0,"#8FE0B0"],["Solar",48,0,"#FFD166"],["Hydro",24,1,"#6FB7F0"],["Nuclear",12,1,"#5FD3C6"]];
+  // the lab's fishing lake model
+  function lake(H){var S=100,pts=[[0,S]],tot=0,crash=null,t,gr,tk;for(t=1;t<=50;t++){gr=0.3*S*(1-S/100);tk=Math.min(H,S+gr);S=Math.max(0,S+gr-tk);tot+=tk;if(S<1&&crash==null){crash=t;S=0;}pts.push([t,S]);}return {S:S,tot:tot,crash:crash,pts:pts};}
+  // the lab's farm plan: soil, biodiversity, long-term yield, planning effort
+  var FM=[["Crop rotation",15,10,12,1],["Zero tillage",20,5,10,1],["Cover crops",15,10,8,2],["Keep shelterbelts and wetlands",10,25,5,1],["Rotational grazing",10,10,8,2],["Precision fertilizer",5,5,7,2]];
+  // a made-up canola field: kg of fertilizer each square needs
+  var FD=["00011000","00122100","01222100","00111000","00000110","00001221","10000121","21000010"].map(function(r){return r.split("").map(Number);});
+  function strip(k){return FD[2*k].concat(FD[2*k+1]).reduce(function(a,b){return a+b;},0);}
+  function kg(n){return n+" kg";}
+  var G=[
+   {q:"Can you power a town and protect the land? First, power it: under 100 g per kWh, with half on demand.",set:function(){v.p=[6,0,2,1,0,1];v.m="";
+      MX.forEach(function(m,i){row(function(){return m[0]+" ("+m[1]+" g)";},function(){return v.p[i]*10+"%";},"Less "+m[0].toLowerCase(),"More "+m[0].toLowerCase(),function(d){var t=v.p.reduce(function(a,b){return a+b;},0);
+        if(d>0&&t>=10){v.m="full";return;}if(d<0&&!v.p[i]){v.m="none:"+m[0];return;}v.p[i]+=d;v.m=(d>0?"up:":"down:")+m[0];});});},
+    draw:function(){var p=v.p,t=p.reduce(function(a,b){return a+b;},0),em=0,od=0,x=20,S,i;p.forEach(function(n,i){em+=n/10*MX[i][1];if(MX[i][2])od+=n*10;});em=Math.round(em*10)/10;
+      S=pic(400,260,"A power mix bar. "+MX.map(function(m,i){return m[0]+" "+p[i]*10+"%";}).join(", ")+". Mix emissions "+em+" g per kWh. On demand "+od+"%. The goal is under 100 g and at least 50% on demand.");
+      txt(S,20,26,"the town's power mix, 10 blocks of 10%",{a:"start",z:15,f:PALE});
+      box(S,20,36,360,40,TRK,{r:8});for(i=0;i<6;i++){if(p[i]){box(S,x+1,37,p[i]*36-2,38,MX[i][3],{r:6});var lb=p[i]*36>=MX[i][0].length*8+12?MX[i][0]:p[i]>1?MX[i][0].split(" ")[0]:"";if(lb)txt(S,x+p[i]*18,62,lb,{z:14,f:"#12263A"});x+=p[i]*36;}}
+      if(t<10)txt(S,x+(380-x)/2,62,(10-t)+" left",{z:15,f:PALE});
+      txt(S,20,112,"Mix emissions",{a:"start",z:16});txt(S,380,112,em+" g per kWh",{a:"end",z:16,f:em<100?GOLD:"#fff"});
+      box(S,20,120,360,22,TRK,{r:4});box(S,20,120,Math.min(1,em/490)*360,22,"#E08A5B",{r:4});line(S,20+100/490*360,114,20+100/490*360,148,GOLD,4);
+      txt(S,20,180,"On demand, day or night",{a:"start",z:16});txt(S,380,180,od+"%",{a:"end",z:16,f:od>=50?GOLD:"#fff"});
+      box(S,20,188,360,22,TRK,{r:4});box(S,20,188,od/100*360,22,"#6FB7F0",{r:4});line(S,200,182,200,216,GOLD,4);
+      txt(S,200,246,"yellow lines: under 100 g, at least 50% on demand",{z:14,f:GOLD});
+      head(em+" g per kWh",od+"% of the power can run on demand");
+      var ok=t===10&&em<100&&od>=50,m=v.m;v.m="";
+      if(ok)return [true,"The lights stay on, with low emissions!","Low-emission sources that run on demand cover the calm, dark nights, while wind and solar push emissions down even more."+(p[5]?" Alberta has no nuclear plant today, so nuclear is a what if.":"")];
+      if(m==="full")return [false,"All 10 blocks are in use.","Take a block away from one source before you add to another."];
+      if(m.indexOf("none:")===0)return [false,"There is no "+m.slice(5).toLowerCase()+" in the mix to take away.","Pick a source that has some blocks."];
+      if(t<10)return [false,(10-t)+(10-t===1?" block is":" blocks are")+" still empty.","The town needs all of its power. Add a source to fill the bar."];
+      if(od<50)return [false,"Only "+od+"% can run on demand.","Wind and solar change with the weather. On a calm, dark January night this town could run short."];
+      if(em>=250)return [false,"Still gas heavy: "+em+" g per kWh.","Natural gas is cleaner than coal, but it is not emission free. Which on-demand sources are lower?"];
+      return [false,em+" g per kWh is close.","The lights stay on, but the goal is under 100 g. Look at the emissions beside each source."];}},
+   {q:"A made-up lake starts with 100 thousand fish. What is the biggest yearly catch that can last forever?",set:function(){v.h=6;v.d=0;
+      row(function(){return "Fish caught each year";},function(){return v.h+" thousand";},"Catch fewer fish","Catch more fish",function(d){v.d=d;v.h=clamp(v.h+0.5*d,0,15);});},
+    draw:function(){var H=v.h,r=lake(H),X=function(t){return 56+t*6.6;},Y=function(a){return 212-a*1.8;},S;
+      S=pic(400,256,"Line graph of the fish in the lake over 50 years with a catch of "+H+" thousand a year. "+(r.crash?"The fish run out in year "+r.crash+".":"After 50 years there are "+Math.round(r.S)+" thousand fish."));
+      [0,50,100].forEach(function(a){line(S,52,Y(a),390,Y(a),"#36536B",1.5);txt(S,46,Y(a)+5,a,{a:"end",z:14,f:PALE});});
+      [0,10,20,30,40,50].forEach(function(t){txt(S,X(t),232,t,{z:14,f:PALE});});txt(S,390,252,"years",{a:"end",z:14,f:PALE});txt(S,52,16,"fish in the lake (thousands)",{a:"start",z:14,f:PALE});
+      S.append(sv("polyline",{points:r.pts.map(function(q){return X(q[0])+","+Y(q[1]);}).join(" "),fill:"none",stroke:"#8FC8FF","stroke-width":4,"stroke-linejoin":"round"}));
+      if(r.crash)circ(S,X(r.crash),Y(0),8,"#FF8A5C","#fff",2);
+      head("Fish after 50 years: "+Math.round(r.S)+" thousand","total catch in 50 years: "+Math.round(r.tot)+" thousand");
+      if(H===7.5)return [true,"7.5 thousand fish a year, forever!","The lake settles where new fish replace the ones caught, so it keeps feeding people year after year, and this is the most this model lake can give."];
+      if(H===0)return [false,"No fishing.","The lake stays full, but it meets no present need for food."];
+      if(r.crash)return [false,"The fish ran out in year "+r.crash+".","The catch was big at first, but future generations get nothing."];
+      if(H>7.5)return [false,"The fish are still falling after 50 years.","New fish cannot keep up with a catch of "+H+" thousand. This catch cannot last."];
+      return [false,v.d>0?"Still sustainable.":"Sustainable.","The lake keeps up with "+H+" thousand a year. Could it feed more people?"];}},
+   {q:"Plan a farm that protects the land. Get soil health, biodiversity and long-term yield to 60 or more, with a planning effort of 3 or less.",set:function(){v.on={};v.l=-1;
+      set(FM.map(function(f){return f[0];}),"Practices on this farm",function(i){v.on[i]=!v.on[i];v.l=i;},function(i){return v.on[i];});},
+    draw:function(){var s=25,b=25,y=40,e=0,o=v.on,S,ok,l=v.l;FM.forEach(function(f,i){if(o[i]){s+=f[1];b+=f[2];y+=f[3];e+=f[4];}});
+      S=pic(400,250,"Farm plan scores. Soil health "+s+", biodiversity "+b+", long-term yield "+y+", planning effort "+e+" of 9. The goal is 60 or more for the first three, and effort 3 or less.");
+      [["Soil health",s,100,"#C89B6A",60],["Biodiversity",b,100,"#5FD3C6",60],["Long-term yield",y,100,"#FFD166",60],["Planning effort",e,9,"#E08A5B",3]].forEach(function(q,k){var yy=28+k*54,ok2=k<3?q[1]>=q[4]:q[1]<=q[4];
+        txt(S,20,yy,q[0],{a:"start",z:16});txt(S,380,yy,k<3?q[1]:q[1]+" of 9",{a:"end",z:16,f:ok2?GOLD:"#fff"});box(S,20,yy+8,360,22,TRK,{r:4});box(S,20,yy+8,Math.min(1,q[1]/q[2])*360,22,q[3],{r:4});var x=20+q[4]/q[2]*360;line(S,x,yy+3,x,yy+35,GOLD,4);});
+      var cnt=Object.keys(o).filter(function(i){return o[i];}).length;head(cnt+(cnt===1?" practice":" practices")+" on this farm","a simplified model that shows direction, not real measurements");
+      ok=s>=60&&b>=60&&y>=60&&e<=3;
+      if(ok)return [true,"Healthy soil, wildlife and harvests!","Crop rotation, zero tillage and shelterbelts with wetlands protect soil and wildlife, so the land keeps producing year after year."];
+      var nm=l<0?"":FM[l][0]+(o[l]?" is on.":" is off."),need=[];if(s<60)need.push("soil health");if(b<60)need.push("biodiversity");if(y<60)need.push("long-term yield");
+      if(l<0)return [false,"No sustainable practices yet.","Soil can slowly lose organic matter and blow away, so yields fall over the years. Switch on a practice."];
+      if(e>3)return [false,nm+" Planning effort is "+e+".","More practices take more planning, which is a real cost for farmers. Which practices need the least planning?"];
+      return [false,nm,need.length?"Still below 60: "+need.join(", ")+".":"All three scores are high enough."];}},
+   {q:"Feed a canola field without waste. Give every square only the fertilizer it needs.",set:function(){v.d=0;v.sc=[0,0,0,0];v.pr=0;v.m="";
+      row(function(){return "Drone over strip";},function(){return (v.d+1)+" of 4";},"Fly the drone up a strip","Fly the drone down a strip",function(d){v.d=clamp(v.d+d,0,3);v.m="move";});
+      set(["Scan this strip"],"Drone",function(){v.m=v.sc[v.d]?"again":"scan";v.sc[v.d]=1;});
+      set(["Precision spraying"],"Sprayer",function(){v.pr=v.pr?0:1;v.m="spray";},function(){return v.pr;});},
+    draw:function(){var S,r,c,k,n,sh=["#CFE8B0","#F2C14E","#C8643C"],z=26,x0=96,y0=14,tot=0,all=v.sc.every(Boolean),each=[];
+      for(k=0;k<4;k++){n=v.pr&&v.sc[k]?strip(k):32;each.push(n);tot+=n;}
+      S=pic(400,280,"A field of 64 squares in 4 strips. Strips scanned: "+v.sc.filter(Boolean).length+" of 4. "+(v.pr?"Precision spraying":"Blanket spraying")+" uses "+tot+" kg of fertilizer. Blanket spraying uses 128 kg.");
+      for(r=0;r<8;r++)for(c=0;c<8;c++){k=r>>1;var x=x0+c*z,y=y0+r*z+k*6;box(S,x,y,z-3,z-3,v.sc[k]?sh[FD[r][c]]:"#36536B",{r:3});if(v.sc[k])txt(S,x+(z-3)/2,y+18,FD[r][c],{z:14,f:"#12263A"});}
+      for(k=0;k<4;k++){var yy=y0+k*(2*z+6)+z;txt(S,388,yy+6,kg(each[k]),{a:"end",z:16,f:v.pr&&v.sc[k]?GOLD:"#fff"});}
+      var dy=y0+v.d*(2*z+6)+z-3;line(S,28,dy,72,dy,"#fff",3);line(S,50,dy-14,50,dy+14,"#fff",3);circ(S,50,dy,9,GOLD,"#fff",2);[[28,dy],[72,dy],[50,dy-14],[50,dy+14]].forEach(function(q){circ(S,q[0],q[1],6,"none","#fff",2);});
+      txt(S,96,258,"key after scan: 0, 1 or 2 kg needed",{a:"start",z:14,f:PALE});txt(S,388,276,"made-up field",{a:"end",z:14,f:PALE});
+      head(tot+" kg of fertilizer",v.pr?"precision spraying":"blanket spraying gives every square 2 kg");
+      var m=v.m;v.m="";
+      if(all&&v.pr)return [true,"Only "+tot+" kg instead of 128 kg!","The drone scan shows what each square really needs, so precision spraying keeps "+(128-tot)+" kg of extra fertilizer from washing toward creeks and wetlands."];
+      if(m==="scan")return [false,"Strip "+(v.d+1)+" needs "+strip(v.d)+" kg, not 32.",v.pr?"The sprayer now gives that strip only what it needs.":"From the road it looked the same as every other strip."];
+      if(m==="again")return [false,"Strip "+(v.d+1)+" is already scanned.","Fly the drone to a strip that is still grey."];
+      if(m==="spray"&&!v.pr)return [false,"Back to blanket spraying.","Every square gets the most it could need: 2 kg."];
+      if(v.pr&&!v.sc.some(Boolean))return [false,"Precision spraying needs a scan.","Without one, the sprayer cannot tell which squares need less, so each still gets 2 kg."];
+      if(!all)return [false,v.sc.filter(Boolean).length+" of 4 strips scanned.",v.pr?"Grey strips still get 2 kg in every square. Scan the rest.":"Scanning shows the need, but the sprayer is still on blanket spraying."];
+      return [false,"Every strip is scanned.","The sprayer is still on blanket spraying, so each square gets 2 kg."];}}];
+  function start(i){g=i;v={};upd=[];$("c").textContent="";G[i].set();draw();}
+  function draw(){
+    upd.forEach(function(f){f();});
+    var T=G[g],r=T.draw(),ok=r[0],done,s=$("s"),p=el("p"),J=$("j"),N=G.length;
+    if(ok)CFR.solve(g);done=CFR.done();
+    s.className="cfr-say"+(ok?" win":"");s.textContent="";p.append(el("strong",null,r[1])," "+r[2]);s.append(p);
+    if(ok){var nx=G.map(function(_,i){return i;}).filter(function(i){return done.indexOf(i)<0;})[0];s.append(btn(nx===undefined?"Keep going: open the lessons":"Next challenge","cfr-go",function(){if(nx===undefined)document.querySelector("[role=tab]").click();else{start(nx);$("q").focus();}}));}
+    $("k").textContent="Challenge "+(g+1)+" of "+N;$("q").textContent=T.q;
+    if(!J.firstChild){G.forEach(function(_,i){J.append(btn("","n",function(){start(i);}));});J.append(btn("Start this one over","cfr-text",function(){start(g);}));}
+    G.forEach(function(_,i){var b=J.children[i],d=done.indexOf(i)>-1;b.textContent=d?"\u2713":i+1;b.classList.toggle("done",d);b.setAttribute("aria-pressed",i===g);b.setAttribute("aria-label","Challenge "+(i+1)+(d?", solved":""));});
+  }
+  start(0);
+})();
+</script>

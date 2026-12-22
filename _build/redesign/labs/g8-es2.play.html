@@ -1,0 +1,115 @@
+<style>
+#rxl-v{width:100%;max-width:520px}#rxl-v svg{display:block;width:100%;height:auto}
+#rxl-n{font:800 32px/1.1 'Bricolage Grotesque','Segoe UI',sans-serif;display:block}
+#rxl-c{display:grid;gap:10px}#rxl-c output{white-space:nowrap;font-size:22px}
+@media (max-width:480px){#rxl-c .cfr-row{flex-wrap:wrap}#rxl-c .cfr-row>b{flex:1 0 100%}#rxl-c .cfr-row output{flex:1}}
+.rxl-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.rxl-o{min-height:48px;border:2px solid var(--cfr-ink);border-radius:14px;background:none;color:var(--cfr-ink);padding:6px 14px;text-align:left}
+.rxl-o[aria-pressed=true]{background:var(--cfr-btn);color:var(--cfr-btni)}
+.rxl-o:disabled{opacity:.45}
+</style>
+<div class="cfr-see"><div id="rxl-v"></div><p><strong id="rxl-n"></strong><span id="rxl-f"></span></p></div>
+<div class="cfr-do"><p class="cfr-kick" id="rxl-k"></p><h2 id="rxl-q" tabindex="-1"></h2><div id="rxl-c"></div>
+<div class="cfr-say" id="rxl-s" role="status"></div><div class="cfr-jump" id="rxl-j"></div></div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById("rxl-"+i);},g=0,v={},upd=[];
+  function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;}
+  function btn(x,c,f,l){var b=el("button",c,x);b.type="button";if(l)b.setAttribute("aria-label",l);b.addEventListener("click",f);return b;}
+  function sv(t,a,x){var n=document.createElementNS("http://www.w3.org/2000/svg",t);for(var k in a)n.setAttribute(k,a[k]);if(x!=null)n.textContent=x;return n;}
+  function pic(w,h,label){var s=sv("svg",{viewBox:"0 0 "+w+" "+h,role:"img","aria-label":label});$("v").textContent="";$("v").append(s);return s;}
+  function txt(s,x,y,t,o){o=o||{};s.append(sv("text",{x:x,y:y,style:"font:700 "+(o.z||16)+"px/1 'Atkinson Hyperlegible','Segoe UI',sans-serif;letter-spacing:0;text-anchor:"+(o.a||"middle")+";fill:"+(o.f||"#fff")},t));}
+  function box(s,x,y,w,h,f,o){o=o||{};s.append(sv("rect",{x:x,y:y,width:Math.max(0,w),height:Math.max(0,h),rx:o.r==null?4:o.r,fill:f,stroke:o.s||"none","stroke-width":o.w||0,"stroke-dasharray":o.d||"none"}));}
+  function line(s,x1,y1,x2,y2,c,w,d){var a={x1:x1,y1:y1,x2:x2,y2:y2,stroke:c,"stroke-width":w||3,"stroke-linecap":"round"};if(d)a["stroke-dasharray"]=d;s.append(sv("line",a));}
+  function poly(s,pts,f,k){s.append(sv("polygon",{points:pts.map(function(p){return p.join(",");}).join(" "),fill:f,stroke:k||"none","stroke-width":k?2:0}));}
+  // a row with - and + buttons. name() and val() are read again after every change
+  function row(name,val,less,more,step){var r=el("div","cfr-row"),b=el("b"),o=el("output");r.append(b,btn("\u2212","cfr-step",function(){step(-1);draw();},less),o,btn("+","cfr-step up",function(){step(1);draw();},more));
+    upd.push(function(){b.textContent=name();o.textContent=val();});$("c").append(r);return r;}
+  // a set of buttons. pick(i) runs on a press. on(i) says whether button i is switched on
+  function set(names,label,pick,on){var w=el("div","rxl-g");w.setAttribute("role","group");w.setAttribute("aria-label",label);names.forEach(function(n,i){var b=btn(n,"rxl-o",function(){pick(i);draw();});if(on)upd.push(function(){b.setAttribute("aria-pressed",!!on(i));});w.append(b);});$("c").append(w);return w;}
+  function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+  function head(n,f){$("n").textContent=n;$("f").textContent=f;}
+  function num(x){return String(Math.round(x*10)/10).replace(/\B(?=(\d{3})+(?!\d))/g,"\u00a0");}
+  function cash(x){return (x<0?"\u2212$":"$")+num(Math.abs(x));}
+  var GOLD="#FFD166",PALE="#D5DEE6",TRK="#24405A",CU="#E0874A",SKY="#1C3850",TILL="#9C8A6A",SAND="#D9B77A",SHALE="#6E7E8C",GRASS="#5DBB63",BLUE="#8FC8FF";
+  // challenge 3: ten spots on the surface. The ore body sits under spots 7 and 8, from 50 m to 75 m deep (made-up site)
+  var SP=10,ORE=[6,7],OT=50,OB=75,SX=function(i){return 40+i*36;};
+  var G=[
+   {q:"This rock is 0.5% copper. How much ore must you dig up to get 10 t of copper?",set:function(){v.o=500;
+      row(function(){return "Ore dug up";},function(){return num(v.o)+" t";},"Dig less ore","Dig more ore",function(d){v.o=clamp(v.o+500*d,500,4000);});},
+    draw:function(){var o=v.o,cu=o*0.5/100,n=o/500,S=pic(400,250,num(o)+" tonnes of ore holding "+num(cu)+" tonnes of copper. The goal is 10 tonnes of copper."),i;
+      txt(S,20,24,"ore dug up: 1 block = 500 t",{a:"start",z:15,f:PALE});
+      for(i=0;i<8;i++){var x=20+(i%4)*92,y=36+Math.floor(i/4)*62;box(S,x,y,84,54,i<n?"#7A6A58":"none",{r:8,s:i<n?"#C9B79C":"#36536B",w:2,d:i<n?"none":"6 6"});if(i<n){circ(S,x+62,y+38,5,CU);}}
+      txt(S,20,186,"copper from it",{a:"start",z:15,f:PALE});txt(S,380,186,num(cu)+" t of 10 t",{a:"end",z:15,f:cu===10?GOLD:PALE});
+      box(S,20,196,360,24,TRK,{r:6});box(S,20,196,Math.min(cu,20)/20*360,24,CU,{r:6});line(S,200,190,200,226,GOLD,4);txt(S,200,244,"10 t",{z:14,f:GOLD});
+      head(num(cu)+" t of copper","from "+num(o)+" t of ore");
+      if(cu===10)return [true,"Exactly 10 t of copper!","The grade is only 0.5%, so 2\u00a0000 t of ore holds just 10 t of copper, and the rest of the rock is left over."];
+      if(cu<10)return [false,num(o)+" t of ore gives "+num(cu)+" t of copper.","Each block of 500 t holds only "+num(2.5)+" t. You still need "+num(10-cu)+" t more."];
+      return [false,"That gives "+num(cu)+" t, more than the 10 t you need.","Every extra tonne of ore has to be dug up and processed. Dig less."];}},
+   {q:"This ore body is 30 m thick. How deep can its top be and still be mined from the surface?",set:function(){v.d=40;v.m=-1;
+      row(function(){return "Depth to the top of the ore";},function(){return v.d+" m";},"Raise the ore, 10 m","Lower the ore, 10 m",function(d){v.d=clamp(v.d+10*d,10,200);});
+      set(["Surface mine (open pit)","Underground mine"],"Mining method",function(i){v.m=i;},function(i){return v.m===i;});},
+    draw:function(){var d=v.d,r=d/30,ok=d===120&&v.m===0,K=0.85,T=36,oy=T+d*K,ow=70,cx=230,bot=(d+30)*K,S=pic(400,260,"Cross-section. The ore is "+d+" metres down and 30 metres thick. Overburden divided by ore is "+num(r)+". "+(v.m===0?"An open pit is drawn.":v.m===1?"A shaft and tunnel are drawn.":"No mine is chosen yet."));
+      box(S,0,0,400,T,SKY,{r:0});box(S,0,T,400,260-T,TILL,{r:0});box(S,0,T-4,400,5,GRASS,{r:0});
+      if(v.m===0){var h=ow/2+bot;poly(S,[[cx-h,T],[cx-ow/2,T+bot],[cx+ow/2,T+bot],[cx+h,T]],SKY,r>4?"#FF8A7A":"#fff");}
+      box(S,cx-ow/2,oy,ow,30*K,CU,{r:2,s:"#fff",w:1.5});txt(S,cx,oy+30*K/2+5,"ore",{z:15,f:"#12263A"});
+      if(v.m===1){box(S,90,T-20,24,20,SHALE,{r:2});line(S,102,T,102,oy+12,"#fff",5);line(S,102,oy+12,cx-ow/2,oy+12,"#fff",5);poly(S,[[330,T],[350,T-18],[376,T]],SHALE,"#fff");txt(S,353,T-24,"waste rock",{z:13,f:PALE});}
+      for(var m=0;m<=200;m+=50){var y=T+m*K;line(S,0,y,10,y,"#fff",2);txt(S,14,y+5,m+" m",{a:"start",z:13,f:"#12263A"});}
+      txt(S,392,24,"overburden \u00f7 ore = "+d+" \u00f7 30 = "+num(r),{a:"end",z:15,f:r>4?"#FF8A7A":GOLD});
+      head(d+" m down","rule: 4 or less means a surface mine");
+      if(ok)return [true,"120 m is the deepest!","Overburden \u00f7 ore is 120 \u00f7 30 = 4, the most this model allows for a surface mine, so any deeper and an underground mine is likely."];
+      if(v.m<0)return [false,"The ore is "+d+" m down.","Overburden \u00f7 ore is "+num(r)+". Choose the mine that fits this depth."];
+      if(v.m===0&&r>4)return [false,"Too deep for an open pit.","Overburden \u00f7 ore is "+num(r)+", more than 4. Look how wide the pit has to be."];
+      if(v.m===1&&r<=4)return [false,"An underground mine costs more per tonne.","At "+d+" m, overburden \u00f7 ore is "+num(r)+", 4 or less, so a surface mine is likely here."];
+      if(v.m===0)return [false,"A surface mine fits at "+d+" m.","Overburden \u00f7 ore is "+num(r)+". Could the ore be deeper and still fit the rule?"];
+      return [false,"Underground fits at "+d+" m.","Overburden \u00f7 ore is "+num(r)+", more than 4. Now find the deepest depth for a surface mine."];}},
+   {q:"Copper is hidden under this land. Find it with a core, and keep at least 30 units of your budget for more cores.",set:function(){v.b=100;v.sv=0;v.x=0;v.h=[];v.last="";
+      var w=el("div","rxl-g");$("c").append(w);
+      var sb=btn("Run magnetic survey (20 units)","rxl-o",function(){if(v.sv||v.b<20)return;v.b-=20;v.sv=1;v.last="sv";draw();});w.append(sb);
+      row(function(){return "Drill spot";},function(){return (v.x+1)+" of "+SP;},"Move the drill left","Move the drill right",function(d){v.x=clamp(v.x+d,0,SP-1);v.last="";});
+      var w2=el("div","rxl-g");$("c").append(w2);
+      var db=btn("Drill a core here (15 units)","rxl-o",function(){if(v.b<15||found())return;if(v.h.indexOf(v.x)>-1){v.last="again";draw();return;}v.b-=15;v.h.push(v.x);v.last="core";draw();});w2.append(db);
+      upd.push(function(){sb.disabled=!!v.sv||v.b<20||found();db.disabled=v.b<15||found();});},
+    draw:function(){var K=1.9,T=70,hit=found(),S=pic(400,260,"Cross-section of the site with "+SP+" drill spots. "+(v.sv?"The survey line has a bump over spots 7 and 8. ":"")+v.h.length+(v.h.length===1?" core drilled. ":" cores drilled. ")+(hit?"A core found copper ore.":"No ore found yet.")+" Budget left: "+v.b+" units."),i;
+      box(S,0,0,400,T,SKY,{r:0});box(S,0,T,400,15*K,TILL,{r:0});box(S,0,T+15*K,400,25*K,SAND,{r:0});box(S,0,T+40*K,400,260,SHALE,{r:0});box(S,0,T-4,400,5,GRASS,{r:0});
+      if(hit)box(S,SX(6)-22,T+OT*K,94,(OB-OT)*K,CU,{r:3,s:"#fff",w:1.5});
+      if(v.sv){var P=[];for(var x=10;x<=390;x+=10){var c=(SX(6)+SX(7))/2;P.push(x+","+(44-30*Math.exp(-Math.pow((x-c)/48,2))));}S.append(sv("polyline",{points:P.join(" "),fill:"none",stroke:"#FF8A5C","stroke-width":4,"stroke-linejoin":"round"}));txt(S,8,16,"magnetic reading",{a:"start",z:13,f:"#FF8A5C"});}
+      for(i=0;i<SP;i++){var on=i===v.x,dr=v.h.indexOf(i)>-1;txt(S,SX(i),T-8,i+1,{z:13,f:on?GOLD:PALE});
+        if(dr){var ore=ORE.indexOf(i)>-1;box(S,SX(i)-7,T,14,(ore?OB+10:100)*K,"#fff",{r:2});box(S,SX(i)-5,T,10,15*K,TILL,{r:0});box(S,SX(i)-5,T+15*K,10,25*K,SAND,{r:0});box(S,SX(i)-5,T+40*K,10,((ore?OB+10:100)-40)*K,SHALE,{r:0});if(ore)box(S,SX(i)-5,T+OT*K,10,(OB-OT)*K,CU,{r:0});}
+        if(on)poly(S,[[SX(i)-9,T-40],[SX(i)+9,T-40],[SX(i),T-26]],GOLD);}
+      txt(S,392,252,"made-up site, not to scale",{a:"end",z:13,f:PALE});
+      head("Budget left: "+v.b+" units",v.h.length+(v.h.length===1?" core":" cores")+", survey "+(v.sv?"done":"not run"));
+      var sp="Spot "+(v.x+1);
+      if(hit&&v.b>=30)return [true,"Copper found, with "+v.b+" units left!",v.sv?"The cheap survey covered the whole site, so the costly cores went where the ore is, with money left to drill more and measure it.":"Exploration usually starts wide and cheap with a survey, so the costly cores go where the ore is and money is left to measure it."];
+      if(hit)return [false,"Copper ore at "+sp.toLowerCase()+", but only "+v.b+" units are left.","That is not enough for 2 more cores to see how big it is. Start this one over and try a different plan."];
+      if(v.b<15)return [false,"The budget is spent and no ore was found.","Start this one over. Which method looks over the whole site for less money?"];
+      if(v.last==="sv")return [false,"Survey done.","The highest part of the orange line is above the ore. Move the drill there."];
+      if(v.last==="again")return [false,"You already drilled "+sp.toLowerCase()+".","It showed till, sandstone and shale, with no ore. Try another spot."];
+      if(v.last==="core")return [false,sp+": till, sandstone and shale, but no ore.",v.sv?"Look at the orange line. Where is it highest?":"A survey costs 20 units and shows roughly where the ore is."];
+      return [false,"Your budget is 100 units.","A survey costs 20 units and covers the whole site. Each core costs 15 units and shows one spot."];}},
+   {q:"This pit's ore is only 0.3% copper, and it loses money. Change the copper price or the mining cost so it makes a profit.",set:function(){v.p=10000;v.c=40;v.p0=v.p;v.c0=v.c;
+      row(function(){return "Copper price per tonne";},function(){return cash(v.p);},"Lower the copper price","Raise the copper price",function(d){v.p=clamp(v.p+1000*d,6000,16000);});
+      row(function(){return "Cost per tonne of ore";},function(){return cash(v.c);},"Lower the cost","Raise the cost",function(d){v.c=clamp(v.c+5*d,20,60);});},
+    draw:function(){var cu=2000*0.3/100,R=cu*v.p,C=2000*v.c,P=R-C,max=160000,S=pic(400,250,"Revenue "+cash(R)+". Costs "+cash(C)+". Profit "+cash(P)+".");
+      txt(S,20,24,"2\u00a0000 t of ore \u00d7 0.3 \u00f7 100 = "+num(cu)+" t of copper",{a:"start",z:15,f:PALE});
+      [["revenue: "+num(cu)+" t \u00d7 "+cash(v.p),R,BLUE,56],["costs: 2\u00a0000 t \u00d7 "+cash(v.c),C,"#FF8A5C",130]].forEach(function(a){txt(S,20,a[3],a[0],{a:"start",z:15});txt(S,380,a[3],cash(a[1]),{a:"end",z:15});box(S,20,a[3]+10,360,30,TRK,{r:6});box(S,20,a[3]+10,Math.min(a[1],max)/max*360,30,a[2],{r:6});});
+      head(P>0?"Profit "+cash(P):P<0?"Loss "+cash(-P):"No profit, no loss","made-up numbers, like the Lab Bench");
+      if(P>0)return [true,"Now it makes "+cash(P)+"!","When the price rises or new technology lowers costs, a deposit that was not worth mining can become one that is."];
+      if(P===0)return [false,"It breaks even.","Revenue and costs are both "+cash(R)+". Push it a little further."];
+      return [false,v.p===v.p0&&v.c===v.c0?"It loses "+cash(-P)+".":"Still a loss of "+cash(-P)+".","The revenue is "+cash(R)+" and the costs are "+cash(C)+"."];}}];
+  function circ(s,x,y,r,f){s.append(sv("circle",{cx:x,cy:y,r:r,fill:f}));}
+  function found(){return (v.h||[]).some(function(i){return ORE.indexOf(i)>-1;});}
+  function start(i){g=i;v={};upd=[];$("c").textContent="";G[i].set();draw();}
+  function draw(){
+    upd.forEach(function(f){f();});
+    var T=G[g],r=T.draw(),ok=r[0],done,s=$("s"),p=el("p"),J=$("j"),N=G.length;
+    if(ok)CFR.solve(g);done=CFR.done();
+    s.className="cfr-say"+(ok?" win":"");s.textContent="";p.append(el("strong",null,r[1])," "+r[2]);s.append(p);
+    if(ok){var nx=G.map(function(_,i){return i;}).filter(function(i){return done.indexOf(i)<0;})[0];s.append(btn(nx===undefined?"Keep going: open the lessons":"Next challenge","cfr-go",function(){if(nx===undefined)document.querySelector("[role=tab]").click();else{start(nx);$("q").focus();}}));}
+    $("k").textContent="Challenge "+(g+1)+" of "+N;$("q").textContent=T.q;
+    if(!J.firstChild){G.forEach(function(_,i){J.append(btn("","n",function(){start(i);}));});J.append(btn("Start this one over","cfr-text",function(){start(g);}));}
+    G.forEach(function(_,i){var b=J.children[i],d=done.indexOf(i)>-1;b.textContent=d?"\u2713":i+1;b.classList.toggle("done",d);b.setAttribute("aria-pressed",i===g);b.setAttribute("aria-label","Challenge "+(i+1)+(d?", solved":""));});
+  }
+  start(0);
+})();
+</script>
