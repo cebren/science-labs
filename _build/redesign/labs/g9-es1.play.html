@@ -1,0 +1,106 @@
+<style>
+#spl-v{width:100%;max-width:520px}#spl-v svg{display:block;width:100%;height:auto}
+#spl-n{font:800 32px/1.1 'Bricolage Grotesque','Segoe UI',sans-serif;display:block}
+#spl-c{display:grid;gap:10px}#spl-c output{white-space:nowrap}#spl-c .cfr-text{justify-self:start}
+.spl-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.spl-h{font-weight:700}
+.spl-o{min-height:48px;border:2px solid var(--cfr-ink);border-radius:14px;background:none;color:var(--cfr-ink);padding:6px 14px;text-align:left}
+.spl-o:disabled,#spl-c .cfr-text:disabled{opacity:.45}.spl-o[aria-pressed=true]{background:var(--cfr-btn);color:var(--cfr-btni)}
+#spl-c .spl-card>b{font-size:18px}#spl-c .spl-card button:disabled{opacity:.35}
+.spl-i{background:var(--cfr-row);border-radius:16px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.spl-i>b{flex:1 1 200px;font-size:18px;line-height:1.3}.spl-i>span{display:flex;flex-wrap:wrap;gap:6px}
+.spl-i .spl-o{min-height:44px;padding:4px 12px;text-align:center}
+@media (max-width:480px){#spl-c .cfr-row>b{font-size:17px}}
+</style>
+<div class="cfr-see"><div id="spl-v"></div><p><strong id="spl-n"></strong><span id="spl-f"></span></p></div>
+<div class="cfr-do"><p class="cfr-kick" id="spl-k"></p><h2 id="spl-q" tabindex="-1"></h2><div id="spl-c"></div>
+<div class="cfr-say" id="spl-s" role="status"></div><div class="cfr-jump" id="spl-j"></div></div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById("spl-"+i);},g=0,v={},upd=[],S;
+  function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;}
+  function btn(x,c,f,l){var b=el("button",c,x);b.type="button";if(l)b.setAttribute("aria-label",l);b.addEventListener("click",f);return b;}
+  // drawing helpers: every picture is 400 units wide
+  function sv(t,a,x){var n=document.createElementNS("http://www.w3.org/2000/svg",t);for(var k in a)n.setAttribute(k,a[k]);if(x!=null)n.textContent=x;return n;}
+  function pic(label,h){S=sv("svg",{viewBox:"0 0 400 "+(h||300),role:"img","aria-label":label});$("v").textContent="";$("v").append(S);}
+  function T(x,y,t,o){o=o||{};S.append(sv("text",{x:x,y:y,style:"font:700 "+(o.z||16)+"px/1 'Atkinson Hyperlegible','Segoe UI',sans-serif;letter-spacing:0;text-anchor:"+(o.a||"middle")+";fill:"+(o.f||"#fff")},t));}
+  function R(x,y,w,h,f,o){o=o||{};S.append(sv("rect",{x:x,y:y,width:Math.max(0,w),height:Math.max(0,h),rx:o.r||0,fill:f,stroke:o.s||"none","stroke-width":o.w||0,opacity:o.o==null?1:o.o}));}
+  function L(x1,y1,x2,y2,c,w,d){var a={x1:x1,y1:y1,x2:x2,y2:y2,stroke:c,"stroke-width":w||3,"stroke-linecap":"round"};if(d)a["stroke-dasharray"]=d;S.append(sv("line",a));}
+  function C(x,y,r,f,k,w){S.append(sv("circle",{cx:x,cy:y,r:r,fill:f,stroke:k||"none","stroke-width":w||0}));}
+  function E(x,y,a,b,f,k,w){S.append(sv("ellipse",{cx:x,cy:y,rx:a,ry:b,fill:f,stroke:k||"none","stroke-width":w||0}));}
+  function P(d,f,k,w,o){S.append(sv("path",{d:d,fill:f||"none",stroke:k||"none","stroke-width":w||0,"stroke-linecap":"round","stroke-linejoin":"round",opacity:o==null?1:o}));}
+  function A(x1,y1,x2,y2,c,w){w=w||4;var a=Math.atan2(y2-y1,x2-x1),h=w*2.6;L(x1,y1,x2-Math.cos(a)*w,y2-Math.sin(a)*w,c,w);P("M"+x2+" "+y2+"L"+(x2-h*Math.cos(a-.5))+" "+(y2-h*Math.sin(a-.5))+"L"+(x2-h*Math.cos(a+.5))+" "+(y2-h*Math.sin(a+.5))+"Z",c);}
+  // controls. Each one changes v and redraws
+  function step(name,key,a,b,inc,fmt){var r=el("div","cfr-row"),o=el("output"),d=function(s){return function(){v[key]=clamp(Math.round((v[key]+s*inc)*1e6)/1e6,a,b);draw();};};
+    r.append(el("b",null,name),btn("\u2212","cfr-step",d(-1),"Less: "+name),o,btn("+","cfr-step up",d(1),"More: "+name));upd.push(function(){o.textContent=fmt?fmt(v[key]):v[key];});$("c").append(r);}
+  function note(t){$("c").append(el("p","spl-h",t));}
+  function grid(label){var w=el("div","spl-g");w.setAttribute("role","group");w.setAttribute("aria-label",label);$("c").append(w);return w;}
+  function acts(names,label,pick,off){var w=grid(label);names.forEach(function(n,i){var b=btn(n,"spl-o",function(){pick(i);draw();});if(off)upd.push(function(){b.disabled=!!off(i);});w.append(b);});}
+  function togs(names,label,key,max){var w=grid(label);names.forEach(function(n,i){var b=btn(n,"spl-o",function(){v[key][i]=!v[key][i];if(max&&v[key].filter(Boolean).length>max)v[key][i]=false;draw();});upd.push(function(){b.setAttribute("aria-pressed",!!v[key][i]);});w.append(b);});}
+  function pick(names,label,key){var w=grid(label);names.forEach(function(n,i){var b=btn(n,"spl-o",function(){v[key]=i;draw();});upd.push(function(){b.setAttribute("aria-pressed",v[key]===i);});w.append(b);});}
+  function place(items,bins,key){items.forEach(function(t,i){var r=el("div","spl-i"),s=el("span");s.setAttribute("role","group");s.setAttribute("aria-label",t);bins.forEach(function(n,j){var b=btn(n,"spl-o",function(){v[key][i]=j;v.h=i;draw();});upd.push(function(){b.setAttribute("aria-pressed",v[key][i]===j);});s.append(b);});r.append(el("b",null,t),s);$("c").append(r);});}
+  function order(names,init){v.o=init.slice();v.h=-1;init.forEach(function(_,p){var r=el("div","cfr-row spl-card"),b=el("b");
+    function mv(d){return function(){var q=p+d,o=v.o,t;if(q<0||q>=o.length)return;t=o[p];o[p]=o[q];o[q]=t;v.h=t;draw();};}
+    var up=btn("\u2191","cfr-step",mv(-1)),dn=btn("\u2193","cfr-step up",mv(1));r.append(el("output",null,String(p+1)),b,up,dn);
+    upd.push(function(){var e=names[v.o[p]];b.textContent=e;up.disabled=p===0;dn.disabled=p===v.o.length-1;up.setAttribute("aria-label","Move earlier: "+e);dn.setAttribute("aria-label","Move later: "+e);});$("c").append(r);});}
+  function back(label,f,off){var t=btn(label,"cfr-text",function(){f();draw();});upd.push(function(){t.disabled=!!off();});$("c").append(t);}
+  function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+  function rep(n,x){var a=[];while(n-->0)a.push(x);return a;}
+  function cnt(a){return a.filter(Boolean).length;}
+  function head(n,f){$("n").textContent=n;$("f").textContent=f;}
+  function list(a){return a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];}
+  function rn(i,k){var x=Math.sin(i*127.1+(k||1)*311.7)*43758.5453;return x-Math.floor(x);} // steady scatter for dots
+  function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+  var GOLD="#FFD166",PALE="#D5DEE6",INK="#12263A",RED="#F0764F",GRN="#5CC48A",BLU="#6FB1F5",GREY="#7C8F9E",BRN="#A9774B";
+  function wave(x,y,w){P("M"+x+" "+y+"q"+w/8+" -5 "+w/4+" 0t"+w/4+" 0t"+w/4+" 0t"+w/4+" 0","none","#BFE3FF",2);}
+  var RK=["Shallow sea: layers of sand, mud and shells build up","The plates collide and squeeze the land","Old layers crack and stack up like rugs","Rivers and glaciers carve the peaks"];
+  var G=[
+   {q:"What happens when two plates collide? Raise the highest mountains on Earth, like the Himalaya.",set:function(){v.a=0;v.b=0;v.m=0;note("Left plate");pick(["Oceanic","Continental"],"Left plate","a");note("Right plate");pick(["Oceanic","Continental"],"Right plate","b");note("Movement");pick(["Pull apart","Push together"],"Movement","m");},
+    draw:function(){var a=v.a,b=v.b,m=v.m,o="#4A5560",c="#C09A6B",key=""+a+b;pic("A "+(a?"continental":"oceanic")+" plate and a "+(b?"continental":"oceanic")+" plate "+(m?"push together":"pull apart")+".");R(0,190,400,110,"#C85A2E");R(0,120,400,72,"#2C6E9E");
+      var top=function(k){return k?104:150;},h=function(k){return k?80:36;};
+      if(!m){R(0,top(a),176,h(a),a?c:o);R(224,top(b),176,h(b),b?c:o);P("M176 200Q200 150 200 "+(key==="11"?160:146)+"Q200 150 224 200Z",RED);C(200,key==="11"?166:148,9,"#FFB35C");A(120,60,60,60,PALE,6);A(280,60,340,60,PALE,6);T(200,284,key==="11"?"a rift valley opens":"new ocean floor forms at a ridge",{z:16});}
+      else{A(40,60,110,60,PALE,6);A(360,60,290,60,PALE,6);
+        if(key==="11"){R(0,104,150,80,c);R(250,104,150,80,c);P("M150 184L150 104L166 66L178 88L194 22L208 60L220 30L234 84L242 70L250 104L250 184Z",c,"#8A6A45",3);P("M150 120Q180 70 200 120T250 120M150 150Q180 100 200 150T250 150","none","#8A6A45",3);P("M188 44L194 22L202 46Z","#fff");P("M215 46L220 30L226 50Z","#fff");T(200,284,"both are too light to sink, so they crumple up",{z:16});}
+        else{var s=key==="01"||key==="00"?1:-1,q=function(x){return s>0?x:400-x;};var over=s>0?b:a;if(s>0)R(200,top(over),200,h(over),over?c:o);else R(0,top(over),200,h(over),over?c:o);P("M"+q(0)+" 150L"+q(180)+" 150L"+q(290)+" 276L"+q(262)+" 294L"+q(160)+" 186L"+q(0)+" 186Z",o,INK,1);C(q(262),226,8,"#FFB35C");L(q(262),218,q(262),top(over)-4,"#FFB35C",4);P("M"+q(232)+" "+top(over)+"L"+q(262)+" "+(top(over)-44)+"L"+q(292)+" "+top(over)+"Z",over?"#8A6A45":"#5F6B76",INK,1);C(q(262),top(over)-50,8,GREY);T(s>0?20:380,284,over?"the oceanic plate sinks, and volcanoes rise":"the denser plate sinks, and volcanic islands rise",{a:s>0?"start":"end",z:15});}}
+      head(!m?(key==="11"?"A continent splits":"An ocean ridge"):key==="11"?"Giant folded mountains":key==="00"?"A volcanic island arc":"A trench and a line of volcanoes",(a?"continental":"oceanic")+" and "+(b?"continental":"oceanic"));
+      if(m&&key==="11")return [true,"You raised the Himalaya!","Continental rock is not dense enough to sink, so both edges crumple and stack upward. Sea fossils ride up to the peaks."];
+      if(!m)return [false,"These plates are moving apart.","Hot rock rises to fill the gap. Mountains like the Himalaya need a squeeze."];
+      return [false,"One plate sinks.","Oceanic plate is denser, so it goes under. That makes volcanoes. What if neither plate could sink?"];}},
+   {q:"The Atlantic Ocean widens by about 2.5 cm every year. Run the clock until it is 5000 km wide.",set:function(){v.t=0;step("Millions of years","t",0,250,25);},
+    draw:function(){var t=v.t,w=t*25,x=t*.62;pic("After "+t+" million years the ocean is "+w+" kilometres wide.");R(0,60,400,150,"#2C6E9E");P("M0 60L"+(200-x)+" 60q14 30 -4 60t10 50l-6 40L0 210Z","#8FA35A");P("M400 60L"+(200+x)+" 60q14 30 -4 60t10 50l-6 40L400 210Z","#C9B65A");if(t){L(202,62,202,208,RED,5);for(var i=1;i<=Math.floor(t/50);i++){L(202-i*30,66,202-i*30,206,"#1B4A6B",3);L(202+i*30,66,202+i*30,206,"#1B4A6B",3);}}
+      T(clamp(100-x/2,56,100),44,"the Americas",{z:14});T(clamp(300+x/2,300,336),44,"Africa",{z:14});L(200-x,236,200+x,236,GOLD,3);T(200,262,w+" km",{z:20,f:GOLD});if(t)T(200,288,"red: the ridge where new floor forms",{z:14,f:PALE});
+      head(t+" million years","2.5 cm a year is 25 km every million years");
+      if(w===5000)return [true,"200 million years!","That is about when Pangaea began to break apart. Slow and steady is enough to open an ocean."];
+      if(w>5000)return [false,"Too wide.","You ran past 5000 km. Go back a little."];
+      return [false,t?"It is "+w+" km wide so far.":"The continents are still joined.","At this speed it grows 25 km every million years. Keep going."];}},
+   {q:"Wegener saw a puzzle. Slide South America until its coast and the Mesosaurus fossils line up with Africa.",set:function(){v.x=0;v.y=3;step("Slide east","x",0,6,1);step("Slide north","y",0,6,1);},
+    draw:function(){var x=v.x*22,y=(1-v.y)*18+0,ok=v.x===5&&v.y===1;pic("South America is "+(5-v.x)+" steps too far west and "+(v.y-1)+" steps off to the north."+(ok?" The coasts and fossils line up.":""));R(0,0,400,300,"#2C6E9E",{r:8});
+      P("M250 30Q300 10 370 34L392 90L380 200L330 280L290 270Q276 220 268 180Q282 150 262 130Q226 128 224 96Q228 50 250 30Z","#C9B65A",INK,2);E(293,232,18,34,"#8A5A2B");T(330,96,"Africa",{f:INK});
+      var g=sv("g",{transform:"translate("+(x-110)+" "+y+")"}),q=S;S.append(g);S=g;P("M150 60Q190 58 224 96Q226 128 262 130Q282 150 268 180Q262 226 232 262L216 290Q190 292 186 240Q180 180 150 150Q128 100 150 60Z","#8FA35A",INK,2);E(250,212,16,30,"#8A5A2B");T(196,140,"South",{f:INK,z:15});T(196,158,"America",{f:INK,z:15});S=q;
+      T(12,24,"brown: Mesosaurus fossils",{a:"start",z:14});head(ok?"A perfect fit":"Not a fit yet","match the coasts and the fossils");
+      if(ok)return [true,"The puzzle fits!","Mesosaurus lived in fresh water and could not have crossed an ocean. The matching coasts and fossils show these lands were once joined."];
+      return [false,v.x<5?"There is still an ocean between them.":v.x>5?"Now they overlap.":"The coasts touch, but the bump is in the wrong spot.",v.x<5?"Slide it east.":v.x>5?"Slide it back a step.":"Move it "+(v.y>1?"south.":"north.")];}},
+   {q:"Why are there sea shells high in the Rocky Mountains? Put the story in order.",set:function(){order(RK,[3,0,2,1]);},
+    draw:function(){var o=v.o,i,w=-1,sh=function(x,y){P("M"+(x-6)+" "+(y+3)+"Q"+x+" "+(y-8)+" "+(x+6)+" "+(y+3)+"Z","#fff",INK,1);};pic("Four scenes in your order: "+list(o.map(function(x){return RK[x].toLowerCase();}))+".");
+      for(i=0;i<4;i++){if(w<0&&o[i]!==i)w=i;var x=6+(i%2)*198,y=6+Math.floor(i/2)*146,k=o[i];R(x,y,190,138,"#BFE0F2",{r:8,s:v.h===k?GOLD:"none",w:4});
+        if(k===0){R(x+4,y+50,182,30,"#3E83BD");["#D9C39A","#A88A62","#C9B28A"].forEach(function(c,j){R(x+4,y+80+j*18,182,18,c);});sh(x+50,y+88);sh(x+120,y+106);}
+        if(k===1){["#D9C39A","#A88A62","#C9B28A"].forEach(function(c,j){P("M"+(x+40)+" "+(y+80+j*16)+"q36 -30 72 0t70 0l0 16q-36 30 -70 0t-72 0Z",c);});A(x+8,y+100,x+42,y+100,RED,7);}
+        if(k===2){for(var j=0;j<3;j++)P("M"+(x+20+j*46)+" "+(y+126)+"L"+(x+82+j*30)+" "+(y+50)+"L"+(x+100+j*30)+" "+(y+60)+"L"+(x+58+j*46)+" "+(y+126)+"Z",["#D9C39A","#A88A62","#C9B28A"][j],INK,1.5);sh(x+92,y+70);}
+        if(k===3){P("M"+(x+4)+" "+(y+130)+"L"+(x+50)+" "+(y+40)+"L"+(x+80)+" "+(y+86)+"L"+(x+122)+" "+(y+26)+"L"+(x+186)+" "+(y+130)+"Z","#A88A62",INK,1.5);P("M"+(x+40)+" "+(y+60)+"L"+(x+50)+" "+(y+40)+"L"+(x+62)+" "+(y+58)+"Z","#fff");P("M"+(x+110)+" "+(y+44)+"L"+(x+122)+" "+(y+26)+"L"+(x+134)+" "+(y+46)+"Z","#fff");sh(x+122,y+62);}
+        C(x+18,y+18,12,INK);T(x+18,y+23,String(i+1),{z:15});}
+      head(w<0?"From sea floor to summit":"The story is mixed up","4 scenes");
+      if(w<0)return [true,"From sea floor to summit!","The shells were buried in sea floor layers. A collision squeezed and stacked those layers into mountains, and rivers and ice carved the peaks."];
+      return [false,v.h>-1?"You moved a scene.":"How did shells get up there?",["Look at scene 1. Shells come from the sea, so the sea came first.","Look at scene 2. What force could move those layers?","Look at scene 3. Rivers and glaciers need mountains to carve."][w]];}}];
+  function start(i){g=i;v={};upd=[];$("c").textContent="";G[i].set();draw();}
+  function draw(){
+    upd.forEach(function(f){f();});
+    var t=G[g],r=t.draw(),ok=r[0],done,s=$("s"),p=el("p"),J=$("j"),N=G.length;
+    if(ok)CFR.solve(g);done=CFR.done();
+    s.className="cfr-say"+(ok?" win":"");s.textContent="";p.append(el("strong",null,r[1])," "+r[2]);s.append(p);
+    if(ok){var nx=G.map(function(_,i){return i;}).filter(function(i){return done.indexOf(i)<0;})[0];s.append(btn(nx===undefined?"Keep going: open the lessons":"Next challenge","cfr-go",function(){if(nx===undefined)(document.querySelector("[role=tab]")||document.querySelector("nav.tabs a")).click();else{start(nx);$("q").focus();}}));}
+    $("k").textContent="Challenge "+(g+1)+" of "+N;$("q").textContent=t.q.replace(/(\d) (?=(J|kJ|N|g|kg|mL|cm|km|m|W|V|A|Hz|\u00b0C|percent)\b|\u00b0C)/g,"$1\u00a0");
+    if(!J.firstChild){G.forEach(function(_,i){J.append(btn("","n",function(){start(i);}));});J.append(btn("Start this one over","cfr-text",function(){start(g);}));}
+    G.forEach(function(_,i){var b=J.children[i],d=done.indexOf(i)>-1;b.textContent=d?"\u2713":i+1;b.classList.toggle("done",d);b.setAttribute("aria-pressed",i===g);b.setAttribute("aria-label","Challenge "+(i+1)+(d?", solved":""));});
+  }
+  start(0);
+})();
+</script>

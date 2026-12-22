@@ -1,0 +1,103 @@
+<style>
+#ccg-v{width:100%;max-width:520px}#ccg-v svg{display:block;width:100%;height:auto}
+#ccg-n{font:800 32px/1.1 'Bricolage Grotesque','Segoe UI',sans-serif;display:block}
+#ccg-c{display:grid;gap:10px}#ccg-c output{white-space:nowrap}#ccg-c .cfr-text{justify-self:start}
+.ccg-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.ccg-h{font-weight:700}
+.ccg-o{min-height:48px;border:2px solid var(--cfr-ink);border-radius:14px;background:none;color:var(--cfr-ink);padding:6px 14px;text-align:left}
+.ccg-o:disabled,#ccg-c .cfr-text:disabled{opacity:.45}.ccg-o[aria-pressed=true]{background:var(--cfr-btn);color:var(--cfr-btni)}
+#ccg-c .ccg-card>b{font-size:18px}#ccg-c .ccg-card button:disabled{opacity:.35}
+.ccg-i{background:var(--cfr-row);border-radius:16px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.ccg-i>b{flex:1 1 200px;font-size:18px;line-height:1.3}.ccg-i>span{display:flex;flex-wrap:wrap;gap:6px}
+.ccg-i .ccg-o{min-height:44px;padding:4px 12px;text-align:center}
+@media (max-width:480px){#ccg-c .cfr-row>b{font-size:17px}}
+</style>
+<div class="cfr-see"><div id="ccg-v"></div><p><strong id="ccg-n"></strong><span id="ccg-f"></span></p></div>
+<div class="cfr-do"><p class="cfr-kick" id="ccg-k"></p><h2 id="ccg-q" tabindex="-1"></h2><div id="ccg-c"></div>
+<div class="cfr-say" id="ccg-s" role="status"></div><div class="cfr-jump" id="ccg-j"></div></div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById("ccg-"+i);},g=0,v={},upd=[],S;
+  function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;}
+  function btn(x,c,f,l){var b=el("button",c,x);b.type="button";if(l)b.setAttribute("aria-label",l);b.addEventListener("click",f);return b;}
+  // drawing helpers: every picture is 400 units wide
+  function sv(t,a,x){var n=document.createElementNS("http://www.w3.org/2000/svg",t);for(var k in a)n.setAttribute(k,a[k]);if(x!=null)n.textContent=x;return n;}
+  function pic(label,h){S=sv("svg",{viewBox:"0 0 400 "+(h||300),role:"img","aria-label":label});$("v").textContent="";$("v").append(S);}
+  function T(x,y,t,o){o=o||{};S.append(sv("text",{x:x,y:y,style:"font:700 "+(o.z||16)+"px/1 'Atkinson Hyperlegible','Segoe UI',sans-serif;letter-spacing:0;text-anchor:"+(o.a||"middle")+";fill:"+(o.f||"#fff")},t));}
+  function R(x,y,w,h,f,o){o=o||{};S.append(sv("rect",{x:x,y:y,width:Math.max(0,w),height:Math.max(0,h),rx:o.r||0,fill:f,stroke:o.s||"none","stroke-width":o.w||0,opacity:o.o==null?1:o.o}));}
+  function L(x1,y1,x2,y2,c,w,d){var a={x1:x1,y1:y1,x2:x2,y2:y2,stroke:c,"stroke-width":w||3,"stroke-linecap":"round"};if(d)a["stroke-dasharray"]=d;S.append(sv("line",a));}
+  function C(x,y,r,f,k,w){S.append(sv("circle",{cx:x,cy:y,r:r,fill:f,stroke:k||"none","stroke-width":w||0}));}
+  function E(x,y,a,b,f,k,w){S.append(sv("ellipse",{cx:x,cy:y,rx:a,ry:b,fill:f,stroke:k||"none","stroke-width":w||0}));}
+  function P(d,f,k,w,o){S.append(sv("path",{d:d,fill:f||"none",stroke:k||"none","stroke-width":w||0,"stroke-linecap":"round","stroke-linejoin":"round",opacity:o==null?1:o}));}
+  function A(x1,y1,x2,y2,c,w){w=w||4;var a=Math.atan2(y2-y1,x2-x1),h=w*2.6;L(x1,y1,x2-Math.cos(a)*w,y2-Math.sin(a)*w,c,w);P("M"+x2+" "+y2+"L"+(x2-h*Math.cos(a-.5))+" "+(y2-h*Math.sin(a-.5))+"L"+(x2-h*Math.cos(a+.5))+" "+(y2-h*Math.sin(a+.5))+"Z",c);}
+  // controls. Each one changes v and redraws
+  function step(name,key,a,b,inc,fmt){var r=el("div","cfr-row"),o=el("output"),d=function(s){return function(){v[key]=clamp(Math.round((v[key]+s*inc)*1e6)/1e6,a,b);draw();};};
+    r.append(el("b",null,name),btn("\u2212","cfr-step",d(-1),"Less: "+name),o,btn("+","cfr-step up",d(1),"More: "+name));upd.push(function(){o.textContent=fmt?fmt(v[key]):v[key];});$("c").append(r);}
+  function note(t){$("c").append(el("p","ccg-h",t));}
+  function grid(label){var w=el("div","ccg-g");w.setAttribute("role","group");w.setAttribute("aria-label",label);$("c").append(w);return w;}
+  function acts(names,label,pick,off){var w=grid(label);names.forEach(function(n,i){var b=btn(n,"ccg-o",function(){pick(i);draw();});if(off)upd.push(function(){b.disabled=!!off(i);});w.append(b);});}
+  function togs(names,label,key,max){var w=grid(label);names.forEach(function(n,i){var b=btn(n,"ccg-o",function(){v[key][i]=!v[key][i];if(max&&v[key].filter(Boolean).length>max)v[key][i]=false;draw();});upd.push(function(){b.setAttribute("aria-pressed",!!v[key][i]);});w.append(b);});}
+  function pick(names,label,key){var w=grid(label);names.forEach(function(n,i){var b=btn(n,"ccg-o",function(){v[key]=i;draw();});upd.push(function(){b.setAttribute("aria-pressed",v[key]===i);});w.append(b);});}
+  function place(items,bins,key){items.forEach(function(t,i){var r=el("div","ccg-i"),s=el("span");s.setAttribute("role","group");s.setAttribute("aria-label",t);bins.forEach(function(n,j){var b=btn(n,"ccg-o",function(){v[key][i]=j;v.h=i;draw();});upd.push(function(){b.setAttribute("aria-pressed",v[key][i]===j);});s.append(b);});r.append(el("b",null,t),s);$("c").append(r);});}
+  function order(names,init){v.o=init.slice();v.h=-1;init.forEach(function(_,p){var r=el("div","cfr-row ccg-card"),b=el("b");
+    function mv(d){return function(){var q=p+d,o=v.o,t;if(q<0||q>=o.length)return;t=o[p];o[p]=o[q];o[q]=t;v.h=t;draw();};}
+    var up=btn("\u2191","cfr-step",mv(-1)),dn=btn("\u2193","cfr-step up",mv(1));r.append(el("output",null,String(p+1)),b,up,dn);
+    upd.push(function(){var e=names[v.o[p]];b.textContent=e;up.disabled=p===0;dn.disabled=p===v.o.length-1;up.setAttribute("aria-label","Move earlier: "+e);dn.setAttribute("aria-label","Move later: "+e);});$("c").append(r);});}
+  function back(label,f,off){var t=btn(label,"cfr-text",function(){f();draw();});upd.push(function(){t.disabled=!!off();});$("c").append(t);}
+  function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+  function rep(n,x){var a=[];while(n-->0)a.push(x);return a;}
+  function cnt(a){return a.filter(Boolean).length;}
+  function head(n,f){$("n").textContent=n;$("f").textContent=f;}
+  function list(a){return a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];}
+  function rn(i,k){var x=Math.sin(i*127.1+(k||1)*311.7)*43758.5453;return x-Math.floor(x);} // steady scatter for dots
+  function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+  var GOLD="#FFD166",PALE="#D5DEE6",INK="#12263A",RED="#F0764F",GRN="#5CC48A",BLU="#6FB1F5",GREY="#7C8F9E",BRN="#A9774B";
+  var TS=["Read the thermometers","Hold a cold plate above","Turn off the burner","Boil off the water and see what is left"];
+  var RS=[["100 \u00b0C","drops to 17 \u00b0C by itself"],["water drops","no drops"],["bubbles stop","still bubbles, no burner"],["nothing left","a new white solid"]];
+  function beaker(x,lev,c){P("M"+x+" 70L"+x+" 210L"+(x+110)+" 210L"+(x+110)+" 70","none",PALE,4);R(x+3,210-lev,104,lev-2,c);}
+  var G=[
+   {q:"Is it a chemical change? Prove it. Both beakers bubble, but only one is making something new.",set:function(){v.t=rep(4,false);v.c=-1;v.l=-1;acts(TS,"Tests",function(i){v.t[i]=true;v.l=i;},function(i){return v.t[i];});note("The chemical change is in");pick(["Beaker A","Beaker B"],"Your answer","c");},
+    draw:function(){var t=v.t,l=v.l,i;pic("Beaker A sits on a burner. Beaker B holds a fizzing tablet. "+(l>-1?"Last test: "+TS[l]+". A: "+RS[l][0]+". B: "+RS[l][1]+".":"No tests yet."));beaker(50,100,"#4C9BD6");beaker(240,100,"#4C9BD6");for(i=0;i<16;i++){if(!t[2])C(62+rn(i,1)*86,118+rn(i,2)*84,5,"none","#fff",2);C(252+rn(i,3)*86,118+rn(i,4)*84,3.5,"none","#fff",2);}E(295,204,18,6,"#fff");if(!t[2])P("M105 250q-18 -14 0 -34q18 20 0 34Z",RED);R(80,248,50,8,GREY);
+      T(105,40,"A",{z:24});T(295,40,"B",{z:24});if(l>-1){T(105,62,RS[l][0],{z:14,f:GOLD});T(295,62,RS[l][1],{z:14,f:GOLD});}T(105,284,"water on a burner",{z:14,f:PALE});T(295,284,"water and a tablet",{z:14,f:PALE});
+      head(cnt(t)+" of 4 tests done",v.c<0?"no answer yet":"you say beaker "+"AB"[v.c]);
+      if(v.c===1&&cnt(t)>=2)return [true,"You proved it!","B makes gas without heating, cools by itself and leaves a new solid. A only turns water into water vapour. More clues make a stronger case."];
+      if(v.c===1)return [false,"Maybe. Can you prove it?","One clue is not proof. Collect at least two."];
+      if(v.c===0)return [false,"Check what is in those bubbles.","When the gas from A touches a cold plate, it turns back into water. Was anything new made?"];
+      if(l<0)return [false,"Both have bubbles.","Bubbles alone cannot tell you. Run some tests."];
+      return [false,["A is hot from the burner. B got colder with no help.","The gas from A is water vapour. The gas from B is something else.","A needs heat to keep bubbling. B does not.","The water in A is all gone. B left something behind."][l],cnt(t)<2?"That is one clue. Get another.":"You have enough clues to decide."];}},
+   {q:"Vinegar and baking soda weigh 120 g before they mix. Show that the mass is still 120 g after.",set:function(){v.t=[false];v.m=0;togs(["Seal the bag"],"Seal","t");acts(["Mix them","Clean up and start again"],"Reaction",function(i){v.m=i?0:v.t[0]?2:1;},function(i){return i?!v.m:!!v.m;});},
+    draw:function(){var m=v.m,s=v.t[0],w=m===1?114:120,p=m===2,i;if(m===2&&!s){w=114;}pic("A bag on a scale. It reads "+w+" grams.");P(p&&s?"M130 90Q90 150 120 196L280 196Q310 150 270 90Z":"M140 90L128 196L272 196L260 90Z","#CFE6F5",PALE,3,.9);R(s?128:140,s?80:88,s?144:120,s?12:4,s?GRN:PALE,{r:4});P("M126 170L274 170L276 194L124 194Z","#E9D9A8");
+      if(m)for(i=0;i<14;i++)C(142+rn(i,1)*116,104+rn(i,2)*78,5,"none","#fff",2);if(m&&!s)for(i=0;i<9;i++)C(140+rn(i,3)*120,14+rn(i,4)*66,6,"none",GOLD,2);
+      R(100,200,200,14,GREY,{r:4});R(120,214,160,50,"#36536B",{r:8});R(150,222,100,34,"#0B1722",{r:4});T(200,247,w+" g",{z:22,f:w===120?GRN:RED});T(200,288,m?s?"gas trapped in the bag":"gas floats away":"not mixed yet",{z:14,f:PALE});
+      head(w+" g on the scale","120 g before mixing");
+      if(m&&s&&w===120)return [true,"Mass in equals mass out!","The gas stayed in the bag, so every atom was still on the scale. Atoms are rearranged, never lost."];
+      if(m)return [false,"6 g seems to be missing!","It did not vanish. A gas formed and floated off. Start again and trap it."];
+      return [false,"120 g before the reaction.",s?"The bag is sealed. Now mix them.":"What might happen to a gas if the bag is open?"];}},
+   {q:"Hydrogen and oxygen make water. Balance the equation so no atoms are lost.",set:function(){v.a=1;v.b=1;v.c=1;step("H\u2082 molecules","a",1,4,1);step("O\u2082 molecules","b",1,3,1);step("H\u2082O molecules","c",1,4,1);},
+    draw:function(){var a=v.a,b=v.b,c=v.c,hl=a*2,ol=b*2,hr=c*2,or=c,i;pic("Left: "+hl+" hydrogen and "+ol+" oxygen atoms. Right: "+hr+" hydrogen and "+or+" oxygen atoms.");var h=function(x,y){C(x,y,10,"#fff",INK,1);},o=function(x,y){C(x,y,15,RED,INK,1);};
+      for(i=0;i<a;i++){h(32,36+i*46);h(50,36+i*46);}for(i=0;i<b;i++){o(96,40+i*56);o(122,40+i*56);}A(162,110,218,110,PALE,6);for(i=0;i<c;i++){var x=262+(i%2)*76,y=60+Math.floor(i/2)*80;h(x-15,y+14);h(x+15,y+14);o(x,y);}
+      [["H",hl,hr],["O",ol,or]].forEach(function(q,i){var y=234+i*36,e=q[1]===q[2];T(120,y,q[1]+" "+q[0],{z:20,f:e?GRN:"#FFB9A3"});T(200,y,e?"=":"\u2260",{z:20,f:e?GRN:"#FFB9A3"});T(280,y,q[2]+" "+q[0],{z:20,f:e?GRN:"#FFB9A3"});});
+      var n=function(x){return x>1?x:"";};head(n(a)+"H\u2082 + "+n(b)+"O\u2082 \u2192 "+n(c)+"H\u2082O","count the atoms on each side");
+      if(hl===hr&&ol===or&&b===1)return [true,"Balanced!","4 hydrogen and 2 oxygen atoms on each side. You changed how many molecules there are, never what they are made of."];
+      if(hl===hr&&ol===or)return [false,"Balanced, but it can be simpler.","Divide every number by 2."];
+      return [false,ol!==or?"The oxygen does not match.":"The hydrogen does not match.",ol!==or?ol>or?"Some oxygen atoms are left over. Make more water.":"There is oxygen on the right that came from nowhere.":hl<hr?"You need more hydrogen on the left.":"Some hydrogen is left over."];}},
+   {q:"Get this tablet to finish fizzing in under 30 seconds.",set:function(){v.t=10;v.c=[false];step("Water temperature","t",10,60,10,function(x){return x+" \u00b0C";});togs(["Crush the tablet"],"Tablet","c");},
+    draw:function(){var t=v.t,c=v.c[0],s=Math.round(150*Math.pow(2,-(t-10)/20)*(c?.55:1)),i;pic("A tablet in "+t+" degree water"+(c?", crushed":"")+". It takes "+s+" seconds.");beaker(60,130,t>40?"#B5688A":t>20?"#7F7FB8":"#4C9BD6");for(i=0;i<Math.min(46,1400/s);i++)C(72+rn(i,1)*86,86+rn(i,2)*110,4,"none","#fff",2);if(c)for(i=0;i<22;i++)C(76+rn(i,5)*78,196+rn(i,6)*10,3.5,"#fff");else R(94,192,42,14,"#fff",{r:5});
+      for(i=0;i<7;i++){var x=70+i*13,y=110+rn(i,7)*70,q=6+t*.35;L(x,y,x+q,y-q*.4,GOLD,2);}C(292,130,60,"#1B3448",PALE,5);var a=Math.min(s,150)/150*Math.PI*2-Math.PI/2;L(292,130,292+44*Math.cos(a),130+44*Math.sin(a),GOLD,5);T(292,226,s+" s",{z:26});T(115,250,t+" \u00b0C",{z:18,f:PALE});
+      head(s+" seconds","model times, made up for practice");
+      if(s<30)return [true,"Finished in "+s+" seconds!","Particles must collide to react. Heat makes them hit more often and harder, and crushing gives them more surface to hit."];
+      if(!c&&t>=40)return [false,"Hot water helps a lot.","Only the outside of the tablet can react. How could you make more outside?"];
+      return [false,c?"More surface, more collisions.":"Slow fizz.",c?"Now make the particles move faster.":"What would make particles collide more often?"];}}];
+  function start(i){g=i;v={};upd=[];$("c").textContent="";G[i].set();draw();}
+  function draw(){
+    upd.forEach(function(f){f();});
+    var t=G[g],r=t.draw(),ok=r[0],done,s=$("s"),p=el("p"),J=$("j"),N=G.length;
+    if(ok)CFR.solve(g);done=CFR.done();
+    s.className="cfr-say"+(ok?" win":"");s.textContent="";p.append(el("strong",null,r[1])," "+r[2]);s.append(p);
+    if(ok){var nx=G.map(function(_,i){return i;}).filter(function(i){return done.indexOf(i)<0;})[0];s.append(btn(nx===undefined?"Keep going: open the lessons":"Next challenge","cfr-go",function(){if(nx===undefined)(document.querySelector("[role=tab]")||document.querySelector("nav.tabs a")).click();else{start(nx);$("q").focus();}}));}
+    $("k").textContent="Challenge "+(g+1)+" of "+N;$("q").textContent=t.q.replace(/(\d) (?=(J|kJ|N|g|kg|mL|cm|km|m|W|V|A|Hz|\u00b0C|percent)\b|\u00b0C)/g,"$1\u00a0");
+    if(!J.firstChild){G.forEach(function(_,i){J.append(btn("","n",function(){start(i);}));});J.append(btn("Start this one over","cfr-text",function(){start(g);}));}
+    G.forEach(function(_,i){var b=J.children[i],d=done.indexOf(i)>-1;b.textContent=d?"\u2713":i+1;b.classList.toggle("done",d);b.setAttribute("aria-pressed",i===g);b.setAttribute("aria-label","Challenge "+(i+1)+(d?", solved":""));});
+  }
+  start(0);
+})();
+</script>

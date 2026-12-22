@@ -1,0 +1,97 @@
+<style>
+#efy-v{width:100%;max-width:520px}#efy-v svg{display:block;width:100%;height:auto}
+#efy-n{font:800 32px/1.1 'Bricolage Grotesque','Segoe UI',sans-serif;display:block}
+#efy-c{display:grid;gap:10px}#efy-c output{white-space:nowrap}#efy-c .cfr-text{justify-self:start}
+.efy-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.efy-h{font-weight:700}
+.efy-o{min-height:48px;border:2px solid var(--cfr-ink);border-radius:14px;background:none;color:var(--cfr-ink);padding:6px 14px;text-align:left}
+.efy-o:disabled,#efy-c .cfr-text:disabled{opacity:.45}.efy-o[aria-pressed=true]{background:var(--cfr-btn);color:var(--cfr-btni)}
+#efy-c .efy-card>b{font-size:18px}#efy-c .efy-card button:disabled{opacity:.35}
+.efy-i{background:var(--cfr-row);border-radius:16px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.efy-i>b{flex:1 1 200px;font-size:18px;line-height:1.3}.efy-i>span{display:flex;flex-wrap:wrap;gap:6px}
+.efy-i .efy-o{min-height:44px;padding:4px 12px;text-align:center}
+@media (max-width:480px){#efy-c .cfr-row>b{font-size:17px}}
+</style>
+<div class="cfr-see"><div id="efy-v"></div><p><strong id="efy-n"></strong><span id="efy-f"></span></p></div>
+<div class="cfr-do"><p class="cfr-kick" id="efy-k"></p><h2 id="efy-q" tabindex="-1"></h2><div id="efy-c"></div>
+<div class="cfr-say" id="efy-s" role="status"></div><div class="cfr-jump" id="efy-j"></div></div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById("efy-"+i);},g=0,v={},upd=[],S;
+  function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;}
+  function btn(x,c,f,l){var b=el("button",c,x);b.type="button";if(l)b.setAttribute("aria-label",l);b.addEventListener("click",f);return b;}
+  // drawing helpers: every picture is 400 units wide
+  function sv(t,a,x){var n=document.createElementNS("http://www.w3.org/2000/svg",t);for(var k in a)n.setAttribute(k,a[k]);if(x!=null)n.textContent=x;return n;}
+  function pic(label,h){S=sv("svg",{viewBox:"0 0 400 "+(h||300),role:"img","aria-label":label});$("v").textContent="";$("v").append(S);}
+  function T(x,y,t,o){o=o||{};S.append(sv("text",{x:x,y:y,style:"font:700 "+(o.z||16)+"px/1 'Atkinson Hyperlegible','Segoe UI',sans-serif;letter-spacing:0;text-anchor:"+(o.a||"middle")+";fill:"+(o.f||"#fff")},t));}
+  function R(x,y,w,h,f,o){o=o||{};S.append(sv("rect",{x:x,y:y,width:Math.max(0,w),height:Math.max(0,h),rx:o.r||0,fill:f,stroke:o.s||"none","stroke-width":o.w||0,opacity:o.o==null?1:o.o}));}
+  function L(x1,y1,x2,y2,c,w,d){var a={x1:x1,y1:y1,x2:x2,y2:y2,stroke:c,"stroke-width":w||3,"stroke-linecap":"round"};if(d)a["stroke-dasharray"]=d;S.append(sv("line",a));}
+  function C(x,y,r,f,k,w){S.append(sv("circle",{cx:x,cy:y,r:r,fill:f,stroke:k||"none","stroke-width":w||0}));}
+  function E(x,y,a,b,f,k,w){S.append(sv("ellipse",{cx:x,cy:y,rx:a,ry:b,fill:f,stroke:k||"none","stroke-width":w||0}));}
+  function P(d,f,k,w,o){S.append(sv("path",{d:d,fill:f||"none",stroke:k||"none","stroke-width":w||0,"stroke-linecap":"round","stroke-linejoin":"round",opacity:o==null?1:o}));}
+  function A(x1,y1,x2,y2,c,w){w=w||4;var a=Math.atan2(y2-y1,x2-x1),h=w*2.6;L(x1,y1,x2-Math.cos(a)*w,y2-Math.sin(a)*w,c,w);P("M"+x2+" "+y2+"L"+(x2-h*Math.cos(a-.5))+" "+(y2-h*Math.sin(a-.5))+"L"+(x2-h*Math.cos(a+.5))+" "+(y2-h*Math.sin(a+.5))+"Z",c);}
+  // controls. Each one changes v and redraws
+  function step(name,key,a,b,inc,fmt){var r=el("div","cfr-row"),o=el("output"),d=function(s){return function(){v[key]=clamp(Math.round((v[key]+s*inc)*1e6)/1e6,a,b);draw();};};
+    r.append(el("b",null,name),btn("\u2212","cfr-step",d(-1),"Less: "+name),o,btn("+","cfr-step up",d(1),"More: "+name));upd.push(function(){o.textContent=fmt?fmt(v[key]):v[key];});$("c").append(r);}
+  function note(t){$("c").append(el("p","efy-h",t));}
+  function grid(label){var w=el("div","efy-g");w.setAttribute("role","group");w.setAttribute("aria-label",label);$("c").append(w);return w;}
+  function acts(names,label,pick,off){var w=grid(label);names.forEach(function(n,i){var b=btn(n,"efy-o",function(){pick(i);draw();});if(off)upd.push(function(){b.disabled=!!off(i);});w.append(b);});}
+  function togs(names,label,key,max){var w=grid(label);names.forEach(function(n,i){var b=btn(n,"efy-o",function(){v[key][i]=!v[key][i];if(max&&v[key].filter(Boolean).length>max)v[key][i]=false;draw();});upd.push(function(){b.setAttribute("aria-pressed",!!v[key][i]);});w.append(b);});}
+  function pick(names,label,key){var w=grid(label);names.forEach(function(n,i){var b=btn(n,"efy-o",function(){v[key]=i;draw();});upd.push(function(){b.setAttribute("aria-pressed",v[key]===i);});w.append(b);});}
+  function place(items,bins,key){items.forEach(function(t,i){var r=el("div","efy-i"),s=el("span");s.setAttribute("role","group");s.setAttribute("aria-label",t);bins.forEach(function(n,j){var b=btn(n,"efy-o",function(){v[key][i]=j;v.h=i;draw();});upd.push(function(){b.setAttribute("aria-pressed",v[key][i]===j);});s.append(b);});r.append(el("b",null,t),s);$("c").append(r);});}
+  function order(names,init){v.o=init.slice();v.h=-1;init.forEach(function(_,p){var r=el("div","cfr-row efy-card"),b=el("b");
+    function mv(d){return function(){var q=p+d,o=v.o,t;if(q<0||q>=o.length)return;t=o[p];o[p]=o[q];o[q]=t;v.h=t;draw();};}
+    var up=btn("\u2191","cfr-step",mv(-1)),dn=btn("\u2193","cfr-step up",mv(1));r.append(el("output",null,String(p+1)),b,up,dn);
+    upd.push(function(){var e=names[v.o[p]];b.textContent=e;up.disabled=p===0;dn.disabled=p===v.o.length-1;up.setAttribute("aria-label","Move earlier: "+e);dn.setAttribute("aria-label","Move later: "+e);});$("c").append(r);});}
+  function back(label,f,off){var t=btn(label,"cfr-text",function(){f();draw();});upd.push(function(){t.disabled=!!off();});$("c").append(t);}
+  function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+  function rep(n,x){var a=[];while(n-->0)a.push(x);return a;}
+  function cnt(a){return a.filter(Boolean).length;}
+  function head(n,f){$("n").textContent=n;$("f").textContent=f;}
+  function list(a){return a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];}
+  function rn(i,k){var x=Math.sin(i*127.1+(k||1)*311.7)*43758.5453;return x-Math.floor(x);} // steady scatter for dots
+  function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+  var GOLD="#FFD166",PALE="#D5DEE6",INK="#12263A",RED="#F0764F",GRN="#5CC48A",BLU="#6FB1F5",GREY="#7C8F9E",BRN="#A9774B";
+  var DV=["Incandescent bulb","Gas car engine","LED bulb","Electric kettle"],WS=[95,75,70,10],UL=["light","motion","light","hot water"];
+  function money(x){return "$"+x.toFixed(2);}
+  var G=[
+   {q:"Which device wastes the most energy? Rank them by waste from every 100 J, most wasteful first.",set:function(){v.k=-1;order(DV,[3,2,0,1]);acts(["Measure the top one"],"Measure",function(){v.k=v.o[0];});},
+    draw:function(){var o=v.o,i,w=-1;for(i=0;i<4;i++)if(o[i]!==i){w=i;break;}var ok=w<0,sh=function(d){return ok||v.k===d;};pic("Your order, most wasteful first: "+list(o.map(function(x){return DV[x].toLowerCase()+(sh(x)?", wasting "+WS[x]+" joules":"");}))+".");
+      o.forEach(function(d,i){var y=18+i*68;T(20,y+14,(i+1)+". "+DV[d],{a:"start",z:16,f:v.h===d?GOLD:"#fff"});R(20,y+22,360,28,"#36536B",{r:6});if(sh(d)){R(20,y+22,(100-WS[d])*3.6,28,GRN,{r:6});R(20+(100-WS[d])*3.6,y+22,WS[d]*3.6,28,RED,{r:6});T(200,y+42,WS[d]+" J wasted, "+(100-WS[d])+" J of "+UL[d],{f:INK,z:14.5});}else T(200,y+42,"100 J in: how much is wasted?",{z:14,f:PALE});});
+      head("Top of your list: "+DV[o[0]].toLowerCase(),"green is useful, red is wasted");
+      if(ok)return [true,"The old bulb is the worst!","An incandescent bulb turns only about 5 of every 100 J into light. The rest heats the room. Its energy is not destroyed, just spread out."];
+      if(v.h<0&&v.k<0)return [false,"Think about what gets hot.","If a device is not meant to heat things, its heat is waste. Move devices up or down, or measure one."];
+      if(w===0)return [false,"There is a worse one.","Which of these gets hot when all you want is light?"];
+      return [false,"The top one is right.",w===1?"Second is a machine with a big, hot engine.":"A kettle is meant to make heat, so very little of it is waste."];}},
+   {q:"A 1500 W kettle runs for 6 minutes and uses 0.15 kWh. How long can a 10 W LED bulb run on the same energy?",set:function(){v.h2=1;step("Hours the bulb is on","h2",1,24,1);},
+    draw:function(){var h=v.h2,e=Math.round(h*10)/1000;pic("The kettle used 0.15 kilowatt hours. The bulb used "+e+" in "+h+" hours.");R(60,110,70,60,PALE,{r:12});P("M130 124l22 -14l0 10l-22 26Z",PALE);P("M66 112Q95 70 124 112","none",PALE,7);C(300,120,34,GOLD);R(286,152,28,22,GREY,{r:4});T(95,200,"1500 W \u00d7 0.1 h",{z:15});T(300,200,"10 W \u00d7 "+h+" h",{z:15});
+      R(20,226,360,18,"#36536B",{r:5});R(20,226,.15*1500,18,RED,{r:5});R(20,254,360,18,"#36536B",{r:5});R(20,254,e*1500,18,GOLD,{r:5});T(376,240,"0.15 kWh",{a:"end",z:13});T(376,268,e+" kWh",{a:"end",z:13});T(200,40,"power is how fast, energy is how much",{z:14,f:PALE});
+      head(h+(h===1?" hour":" hours")+" uses "+e+" kWh","goal: 0.15 kWh");
+      if(h===15)return [true,"15 hours of light!","10 W is 0.01 kW, and 0.01 kW \u00d7 15 h = 0.15 kWh. High power for a short time can match low power for a long time."];
+      return [false,h<15?"The bulb has used less so far.":"Now the bulb has used more.","Energy = power \u00d7 time. The bulb is 0.01 kW. How many hours make 0.15 kWh?"];}},
+   {q:"This LED bulb takes in 900 J and is 30 percent efficient. Set the useful light energy.",set:function(){v.u=90;step("Useful light","u",90,900,90,function(x){return x+" J";});},
+    draw:function(){var u=v.u,w=900-u,e=Math.round(u/9),a=u/900*150,b=150-a;pic("900 joules in. "+u+" joules of light and "+w+" joules of heat. "+e+" percent efficient.");R(20,40,130,150,"#E9D9A8");T(84,112,"900 J in",{f:INK,z:17});R(148,40,180,a,GOLD);P("M326 "+(40+a/2-Math.max(14,a/2+10))+"L372 "+(40+a/2)+"L326 "+(40+a/2+Math.max(14,a/2+10))+"Z",GOLD);if(w>0){P("M148 "+(40+a)+"L"+(190+b*.4)+" "+(40+a)+"Q"+(230+b*.6)+" "+(40+a)+" "+(230+b*.6)+" 230L"+(230-b*.4)+" 230Q"+(230-b*.4)+" 190 "+(200-b*.3)+" 190L148 190Z",RED);P("M"+(218-b*.4)+" 228L"+(230+b*.1)+" 262L"+(242+b*.6)+" 228Z",RED);}
+      T(240,40+a/2+6,u+" J light",{f:INK,z:a<20?13:17});if(w>0)T(120,250,w+" J of heat",{z:16,f:"#FFB9A3"});head(e+"% efficient",u+" J \u00f7 900 J");
+      if(e===30)return [true,"270 J of light!","30 percent of 900 J is 270 J. The other 630 J warms the room. Useful and wasted always add up to 900 J."];
+      if(u===900)return [false,"100 percent? Not in the real world.","Some energy always spreads out as heat."];
+      return [false,e<30?"Not efficient enough.":"Too efficient.","You need 30 of every 100 J to become light. What is that out of 900 J?"];}},
+   {q:"Heat a chilly room for at least 4 hours a day. Keep the cost for 30 days at $15 or less.",set:function(){v.p=1.2;v.h2=5;step("Heater power","p",.4,1.2,.2,function(x){return x.toFixed(1)+" kW";});step("Hours each day","h2",1,8,1);},
+    draw:function(){var p=v.p,h=v.h2,k=Math.round(p*h*30*10)/10,c=Math.round(k*15)/100;pic("A "+p+" kilowatt heater for "+h+" hours a day uses "+k+" kilowatt hours in 30 days and costs "+money(c)+".");R(50,60,130,110,PALE,{r:10});for(var i=0;i<4;i++)L(72+i*29,80,72+i*29,150,"rgb(255,"+Math.round(200-p*110)+",80)",9);R(66,170,14,12,GREY);R(150,170,14,12,GREY);T(115,206,p.toFixed(1)+" kW",{z:17});
+      R(222,30,150,190,"#F4EFE6",{r:6});T(297,58,"bill for 30 days",{f:INK,z:15});T(297,92,p.toFixed(1)+" kW \u00d7 "+h+" h \u00d7 30",{f:INK,z:14});T(297,122,k+" kWh",{f:INK,z:18});T(297,148,"\u00d7 $0.15",{f:INK,z:14});T(297,192,money(c),{f:c<=15?"#1F7A4D":"#B4361F",z:28});
+      R(20,250,360,20,"#36536B",{r:6});R(20,250,Math.min(360,c*8),20,c<=15?GRN:RED,{r:6});L(140,242,140,278,GOLD,3);T(146,294,"$15",{a:"start",z:14,f:GOLD});head(money(c)+" for 30 days",h+(h===1?" hour":" hours")+" a day");
+      if(c<=15&&h>=4)return [true,"Warm and on budget!","Cost depends on energy, and energy is power \u00d7 time. A smaller heater can run longer for the same money, but it gives less heat each hour."];
+      if(c<=15)return [false,"Cheap, but chilly.","The room needs at least 4 hours a day. What else could you turn down?"];
+      return [false,"That is over $15.",h>4?"You could cut the hours, but not below 4. What about the power?":"Four hours is the least you need. Try a lower power."];}}];
+  function start(i){g=i;v={};upd=[];$("c").textContent="";G[i].set();draw();}
+  function draw(){
+    upd.forEach(function(f){f();});
+    var t=G[g],r=t.draw(),ok=r[0],done,s=$("s"),p=el("p"),J=$("j"),N=G.length;
+    if(ok)CFR.solve(g);done=CFR.done();
+    s.className="cfr-say"+(ok?" win":"");s.textContent="";p.append(el("strong",null,r[1])," "+r[2]);s.append(p);
+    if(ok){var nx=G.map(function(_,i){return i;}).filter(function(i){return done.indexOf(i)<0;})[0];s.append(btn(nx===undefined?"Keep going: open the lessons":"Next challenge","cfr-go",function(){if(nx===undefined)(document.querySelector("[role=tab]")||document.querySelector("nav.tabs a")).click();else{start(nx);$("q").focus();}}));}
+    $("k").textContent="Challenge "+(g+1)+" of "+N;$("q").textContent=t.q.replace(/(\d) (?=(J|kJ|N|g|kg|mL|cm|km|m|W|V|A|Hz|\u00b0C|percent)\b|\u00b0C)/g,"$1\u00a0");
+    if(!J.firstChild){G.forEach(function(_,i){J.append(btn("","n",function(){start(i);}));});J.append(btn("Start this one over","cfr-text",function(){start(g);}));}
+    G.forEach(function(_,i){var b=J.children[i],d=done.indexOf(i)>-1;b.textContent=d?"\u2713":i+1;b.classList.toggle("done",d);b.setAttribute("aria-pressed",i===g);b.setAttribute("aria-label","Challenge "+(i+1)+(d?", solved":""));});
+  }
+  start(0);
+})();
+</script>
