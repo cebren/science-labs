@@ -84,6 +84,16 @@ p{margin:0 0 1em}
 
 /* page heads */
 .page-head{padding:44px 0 28px}
+/* river valley scene headers: text sits on the night sky, the scene fills --sh below it */
+.page-head.scene{--sh:max(270px,26.4vw);position:relative;overflow:hidden;color:#fff;padding:48px 0 calc(var(--sh) + 12px);background:url(/assets/pics/scene-sky.svg) 0 0/900px 420px,linear-gradient(#0D2136,#1B5069 calc(100% - var(--sh))) #1B5069}
+.page-head.scene>img{position:absolute;left:0;bottom:0;width:100%;height:var(--sh);object-fit:cover}
+@media (min-width:1000px){.page-head.scene::after{content:"";position:absolute;top:34px;right:5%;width:84px;height:84px;background:url(/assets/pics/scene-moon.svg) center/contain no-repeat}}
+.page-head.scene>.wrap{position:relative}
+.page-head.scene h1,.page-head.scene .lede{color:#fff}
+.page-head.scene .eyebrow{color:#CFE3EA}
+.page-head.scene .soon-tag{background:#FFD766;color:#14303D}
+.page-head.scene .lede:last-child,.page-head.scene h1:last-child{margin-bottom:0}
+.page-under{padding:8px 0 36px}
 .page-head.grade{border-top:6px solid var(--gc)}
 @media (prefers-color-scheme:dark){.page-head.grade{border-top-color:var(--gc-d)}}
 .note{color:var(--muted);font-size:.98rem;max-width:70ch}
