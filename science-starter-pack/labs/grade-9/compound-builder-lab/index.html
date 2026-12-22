@@ -1509,7 +1509,7 @@ function picSVG(id, label){
       if (p[0][1] !== p[1][1]) out.push(molName([[p[0][0], p[1][1]], [p[1][0], p[0][1]]]));
       out.push((p[0][1] > 1 ? PRE[p[0][1]] : "mono") + lname(p[0][0]) + " " + PRE[p[1][1]] + lname(p[1][0]));
       if (p[0][1] === 1) out.push("mono" + lname(p[0][0]) + " " + c.name.split(" ")[1]);
-      out.push(molName([[p[0][0], p[0][1]], [p[1][0], p[1][1] + 1]]));
+      out.push(molName([[p[0][0], p[0][1]], [p[1][0], p[1][1] + 1 <= 10 ? p[1][1] + 1 : p[1][1] - 1]]));
     }
     return shuffle(out.filter(function(x, i, arr){ return x !== c.name && arr.indexOf(x) === i; })).slice(0, 3);
   }

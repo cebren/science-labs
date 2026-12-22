@@ -481,7 +481,7 @@ header h1 .pu{color:var(--water)} header h1 .mx{color:var(--mix)}
       <div class="worked"><b>Worked example</b><span>An aluminum block has a mass of 54 g and a volume of 20 cm³.</span><span>d = m ÷ V = 54 g ÷ 20 cm³ = 2.7 g/cm³</span></div>
       <p>The density of a pure substance stays the same no matter how big the sample is. A paper clip of iron and a whole iron beam both have a density of about 7.9 g/cm³. That is why density helps identify a substance.</p>
       <p>Objects less dense than water (1.0 g/cm³) float in it. Objects more dense than water sink.</p>
-      <p class="note">Density changes a little with temperature, because most substances expand when heated. That is why ice (0.92 g/cm³) floats on liquid water.</p>
+      <p class="note">Density changes a little with temperature, because most substances expand when heated. Water is unusual: it expands when it freezes, so ice (0.92 g/cm³) is less dense than liquid water and floats on it.</p>
     </div>
     <div class="model">
       <h4>Model: change the size, keep the density</h4>
@@ -1171,12 +1171,14 @@ var PROPS = [
       if (T < 100) msg = "The salt water gets warmer, but nothing boils yet. Water boils at about 100 °C (a little higher with salt in it).";
       else { st.flask -= 40; st.coll += 40; msg = "Water boils, rises as steam, condenses in the cold tube and drips into the beaker. The salt stays in the flask."; }
     } else {
-      var water = st.flask - st.ethF;
+      var water = st.flask - st.ethF, share = st.ethF / Math.max(1, st.flask), Tb = Math.round(78 + 22 * Math.pow(1 - share, 2));
       if (T < 78) msg = "Nothing boils yet. Ethanol boils at 78 °C, water at 100 °C.";
+      else if (T < 100 && share < .02) msg = "Only water is left. Nothing boils until about 100 °C.";
+      else if (T < Tb) msg = "Nothing boils yet. This mixture starts to boil at about " + Tb + " °C, between the boiling points of ethanol (78 °C) and water (100 °C).";
       else if (T < 100) {
         var out = 30, e = Math.min(st.ethF, out * (st.ethF > 20 ? .85 : .5));
         st.ethF -= e; st.flask -= out; st.coll += out; st.eth += e;
-        msg = "The mixture boils. The vapour is mostly ethanol, because ethanol has the lower boiling point. Some water comes along too.";
+        msg = "The mixture starts to boil between 78 °C and 100 °C. The vapour is rich in ethanol because ethanol has the lower boiling point. Some water comes along too.";
       } else {
         var out2 = 40, e2 = Math.min(st.ethF, out2 * Math.min(.6, st.ethF / Math.max(1, st.flask) + .1));
         st.ethF -= e2; st.flask -= out2; st.coll += out2; st.eth += e2;

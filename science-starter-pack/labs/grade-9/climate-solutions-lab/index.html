@@ -1155,7 +1155,7 @@ function liDraw(){
   w.appendChild(el("b", null, "Working"));
   w.appendChild(el("span", null, fmt(V, 0) + " L × " + C + " mg/L = " + fmt(V * C, 0) + " mg = " + fmt(inBrine, 0) + " g"));
   w.appendChild(el("span", null, fmt(inBrine, 0) + " g × " + R + "% = " + fmt(got, 0) + " g = " + fmt(got / 1000, 2) + " kg"));
-  w.appendChild(el("span", null, "So about " + fmt(8000 / (C * R / 100), 0) + " L of this brine yields the lithium for one car battery (rounded estimate)."));
+  w.appendChild(el("span", null, "So about " + fmt(8000000 / (C * R / 100), 0) + " L (" + fmt(8000000 / (C * R / 100) / 1000, 0) + " m³) of this brine yields the lithium for one car battery (rounded estimate)."));
 }
 ["liVol", "liConc", "liRec"].forEach(function(id){ $(id).addEventListener("input", liDraw); }); liDraw();
 (function(){

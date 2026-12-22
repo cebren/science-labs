@@ -755,6 +755,8 @@ function newPA(){var T=TPL[Math.floor(Math.random()*TPL.length)];var pts=[];var 
   tx=T.d?r1(tx):Math.round(tx);
   if(T.t==="Driving and fuel"&&tx<0)tx=T.x[1]+Math.round(span*0.3);
   if(T.t==="Practice and free throws"&&tx<0)tx=T.x[1]+2;
+  if(T.t==="Canola growth"&&tx<T.x[0])tx=T.x[1]+Math.round(span*0.3);
+  if(T.t==="Sunshine and solar power"&&(tx<T.x[0]||tx>17))tx=r1(rnd(15,17));
   var xmin=Math.min.apply(null,pts.map(function(p){return p[0];})),xmax=Math.max.apply(null,pts.map(function(p){return p[0];}));
   pa={T:T,pts:pts,f:f,rel:rel,tx:tx,ans:f.f(tx),inside:tx>=xmin&&tx<=xmax,xmin:xmin,xmax:xmax,step:1};
   $("#pa-title").textContent=T.t;$("#pa-ctx").textContent=T.ctx+" Practice data.";
