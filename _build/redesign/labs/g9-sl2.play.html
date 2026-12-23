@@ -74,15 +74,16 @@
       if(p<0)return [false,"Look at where the holes are.","Then think about the planes that are not in this picture."];
       return [false,"These planes were hit there and still made it home.","So damage there was not the biggest danger. Where do you hardly see any holes, and why?"];}},
    {q:"Half of this school plays sports. Choose where to survey so your sample looks like the whole school.",set:function(){v.t=rep(5,false);togs(["The hockey team","The lunch lineup","Every 10th name on the school list","The school board game club","People who answer an online poll about sports"],"Where to survey","t",3);},
-    draw:function(){var k=[100,52,49,12,86],n=cnt(v.t),s=0,i;v.t.forEach(function(x,i){if(x)s+=k[i];});var m=n?Math.round(s/n):0,bad=v.t[0]||v.t[4],ok=n>=1&&!v.t[0]&&!v.t[4]&&!v.t[3];pic("Your sample says "+m+" percent play sports. The whole school is 50 percent.");
+    draw:function(){var k=[100,52,49,12,86],n=cnt(v.t),s=0,i;v.t.forEach(function(x,i){if(x)s+=k[i];});var m=n?Math.round(s/n):0,bad=v.t[0]||v.t[4],ok=v.t[2]&&n===1;pic("Your sample says "+m+" percent play sports. The whole school is 50 percent.");
       ["hockey team","lunch lineup","every 10th name","board game club","online poll"].forEach(function(q,i){var y=20+i*36;T(150,y+15,q,{a:"end",z:14,f:v.t[i]?"#fff":GREY});R(160,y,220,20,"#1E3448",{r:5});if(v.t[i])R(160,y,k[i]*2.2,20,Math.abs(k[i]-50)<5?GRN:RED,{r:5});});L(270,12,270,196,GOLD,3,"6 5");T(270,214,"whole school: 50%",{z:14,f:GOLD});T(20,254,"your sample",{a:"start",z:15});R(160,238,220,24,"#36536B",{r:6});R(160,238,m*2.2,24,ok?GRN:RED,{r:6});
       head(m+"% play sports",n+(n===1?" place surveyed":" places surveyed"));
-      if(v.t[1]&&v.t[2]&&n===2)return [true,"A sample like the school!","These places mix everyone together, and you left out the groups that lean one way."];
+      if(v.t[2]&&n===1)return [true,"A sample like the school!","Every student on the list had the same chance to be picked, so the sample looks like the school. Taking every 10th name works like a random sample when the list is not sorted by sports."];
       if(!n)return [false,"Nobody has been asked.","Pick a place to start."];
       if(v.t[0]&&v.t[3])return [false,"One tilts up and one tilts down.","Mixing two biased groups can land near 50 percent by luck, but it is still not a fair sample."];
       if(bad)return [false,"That group leans toward sports.",v.t[4]?"People who love sports are more likely to answer that poll.":"Of course the team plays sports."];
       if(v.t[3])return [false,"That group leans the other way.","Club members do not stand for the whole school."];
-      return [false,"That one is fair.","One place could still miss some students. Which other place mixes everyone together?"];}},
+      if(v.t[1]&&v.t[2])return [false,"Close, but the lunch lineup still misses students.","Students at practice or eating somewhere else never get asked. Which choice on its own gives every student a chance?"];
+      return [false,"Closer, but who is not in the lunch lineup?","Students at practice or eating somewhere else are missed. Which choice gives every student a chance?"];}},
    {q:"Make a graph lie! B is only a little more than A. Set the axis so B looks 3 times as tall.",set:function(){v.s=0;step("The axis starts at","s",0,60,10,function(x){return x+"%";});},
     draw:function(){var s=v.s,r=Math.round((66-s)/(62-s)*100)/100,f=function(x){return (x-s)/(70-s)*190;};pic("A is 62 percent, B is 66 percent, and the axis starts at "+s+". B looks "+r+" times as tall.");L(70,30,70,240,PALE,2);L(70,240,360,240,PALE,2);T(62,245,s+"%",{a:"end",z:15,f:GOLD});T(62,55,"70%",{a:"end",z:15,f:PALE});R(110,240-f(62),80,f(62),GREY);R(230,240-f(66),80,f(66),GOLD);T(150,232-f(62),"62%",{z:18});T(270,232-f(66),"66%",{z:18});T(150,264,"A",{z:17});T(270,264,"B",{z:17});
       head("B looks "+r+" times as tall","really 66 \u00f7 62 = 1.06 times");

@@ -1000,7 +1000,7 @@ function fmtJ(j){
     function(){ var o = rint(10, 60) * 1000; return {q: "System: a mug of hot chocolate outside on a −15 °C day. Nothing transfers energy into it. It loses " + fmtJ(o) + " to the cold air.", i: 0, o: o}; },
     function(){ var i = rint(20, 50) * 1000; return {q: "System: a house in January. During one minute, the furnace transfers " + fmtJ(i) + " in and the walls and windows lose " + fmtJ(i) + " to the outside.", i: i, o: i}; },
     function(){ var i = rint(6, 15) * 1000, o = rint(1, 5) * 100; return {q: "System: a phone. While charging, " + fmtJ(i) + " comes in from the charger and " + fmtJ(o) + " warms the air.", i: i, o: o}; },
-    function(){ var i = rint(2, 6) * 100, o = rint(7, 12) * 100; return {q: "System: a snowball in your hands. Your warm hands transfer " + fmtJ(i) + " in by heating. It loses " + fmtJ(o) + " when you throw it and it hits a wall.", i: i, o: o}; }
+    function(){ var i = rint(2, 6) * 100, o = rint(7, 12) * 100; return {q: "System: a snowball. Your warm hands transfer " + fmtJ(i) + " in by heating. Then you set it on a cold step on a −10 °C day, and it transfers " + fmtJ(o) + " out to the step and the air by heating.", i: i, o: o}; }
   ];
   var cur, right = 0, tries = 0;
   function next(){ cur = pick(GEN)(); clear($("b2Q")); $("b2Q").appendChild(el("span", {"class": "tagline"}, "Practice problem")); $("b2Q").appendChild(el("p", null, cur.q)); $("b2Q").appendChild(el("p", {"class": "hint"}, "Find ΔE = E in − E out. Use a minus sign for a loss.")); $("b2A").value = ""; $("b2Fb").textContent = ""; $("b2Fb").className = "fb"; }

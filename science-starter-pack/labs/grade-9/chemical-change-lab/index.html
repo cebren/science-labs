@@ -310,18 +310,18 @@ canvas.sim{width:100%;height:auto;display:block;border-radius:8px;background:var
   function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
   var GOLD="#FFD166",PALE="#D5DEE6",INK="#12263A",RED="#F0764F",GRN="#5CC48A",BLU="#6FB1F5",GREY="#7C8F9E",BRN="#A9774B";
   var TS=["Read the thermometers","Hold a cold plate above","Turn off the burner","Boil off the water and see what is left"];
-  var RS=[["100 \u00b0C","drops to 17 \u00b0C by itself"],["water drops","no drops"],["bubbles stop","still bubbles, no burner"],["nothing left","a new white solid"]];
+  var RS=[["100 \u00b0C","drops to 17 \u00b0C by itself"],["water drops","no drops"],["bubbles stop","still bubbles, no burner"],["nothing left","a solid that won't fizz"]];
   function beaker(x,lev,c){P("M"+x+" 70L"+x+" 210L"+(x+110)+" 210L"+(x+110)+" 70","none",PALE,4);R(x+3,210-lev,104,lev-2,c);}
   var G=[
    {q:"Is it a chemical change? Prove it. Both beakers bubble, but only one is making something new.",set:function(){v.t=rep(4,false);v.c=-1;v.l=-1;acts(TS,"Tests",function(i){v.t[i]=true;v.l=i;},function(i){return v.t[i];});note("The chemical change is in");pick(["Beaker A","Beaker B"],"Your answer","c");},
     draw:function(){var t=v.t,l=v.l,i;pic("Beaker A sits on a burner. Beaker B holds a fizzing tablet. "+(l>-1?"Last test: "+TS[l]+". A: "+RS[l][0]+". B: "+RS[l][1]+".":"No tests yet."));beaker(50,100,"#4C9BD6");beaker(240,100,"#4C9BD6");for(i=0;i<16;i++){if(!t[2])C(62+rn(i,1)*86,118+rn(i,2)*84,5,"none","#fff",2);C(252+rn(i,3)*86,118+rn(i,4)*84,3.5,"none","#fff",2);}E(295,204,18,6,"#fff");if(!t[2])P("M105 250q-18 -14 0 -34q18 20 0 34Z",RED);R(80,248,50,8,GREY);
       T(105,40,"A",{z:24});T(295,40,"B",{z:24});if(l>-1){T(105,62,RS[l][0],{z:14,f:GOLD});T(295,62,RS[l][1],{z:14,f:GOLD});}T(105,284,"water on a burner",{z:14,f:PALE});T(295,284,"water and a tablet",{z:14,f:PALE});
       head(cnt(t)+" of 4 tests done",v.c<0?"no answer yet":"you say beaker "+"AB"[v.c]);
-      if(v.c===1&&cnt(t)>=2)return [true,"You proved it!","B makes gas without heating, cools by itself and leaves a new solid. A only turns water into water vapour. More clues make a stronger case."];
+      if(v.c===1&&cnt(t)>=2)return [true,"You proved it!","B makes gas without heating, cools by itself and leaves a solid that is not the tablet any more. A only turns water into water vapour. More clues make a stronger case."];
       if(v.c===1)return [false,"Maybe. Can you prove it?","One clue is not proof. Collect at least two."];
       if(v.c===0)return [false,"Check what is in those bubbles.","When the gas from A touches a cold plate, it turns back into water. Was anything new made?"];
       if(l<0)return [false,"Both have bubbles.","Bubbles alone cannot tell you. Run some tests."];
-      return [false,["A is hot from the burner. B got colder with no help.","The gas from A is water vapour. The gas from B is something else.","A needs heat to keep bubbling. B does not.","The water in A is all gone. B left something behind."][l],cnt(t)<2?"That is one clue. Get another.":"You have enough clues to decide."];}},
+      return [false,["A is hot from the burner. B got colder with no help.","The gas from A is water vapour. The gas from B is something else.","A needs heat to keep bubbling. B does not.","The water in A is all gone. B left a white solid that does not fizz in water, so it is not the tablet any more."][l],cnt(t)<2?"That is one clue. Get another.":"You have enough clues to decide."];}},
    {q:"Vinegar and baking soda weigh 120 g before they mix. Show that the mass is still 120 g after.",set:function(){v.t=[false];v.m=0;togs(["Seal the bag"],"Seal","t");acts(["Mix them","Clean up and start again"],"Reaction",function(i){v.m=i?0:v.t[0]?2:1;},function(i){return i?!v.m:!!v.m;});},
     draw:function(){var m=v.m,s=v.t[0],w=m===1?114:120,p=m===2,i;if(m===2&&!s){w=114;}pic("A bag on a scale. It reads "+w+" grams.");P(p&&s?"M130 90Q90 150 120 196L280 196Q310 150 270 90Z":"M140 90L128 196L272 196L260 90Z","#CFE6F5",PALE,3,.9);R(s?128:140,s?80:88,s?144:120,s?12:4,s?GRN:PALE,{r:4});P("M126 170L274 170L276 194L124 194Z","#E9D9A8");
       if(m)for(i=0;i<14;i++)C(142+rn(i,1)*116,104+rn(i,2)*78,5,"none","#fff",2);if(m&&!s)for(i=0;i<9;i++)C(140+rn(i,3)*120,14+rn(i,4)*66,6,"none",GOLD,2);
@@ -587,7 +587,7 @@ canvas.sim{width:100%;height:auto;display:block;border-radius:8px;background:var
 <section class="panel" id="bench" role="tabpanel" aria-labelledby="t-bench" hidden>
   <div class="panel-head">
     <h2>Lab Bench</h2>
-    <p>Four virtual investigations. Run reactions and record your evidence, prove that mass is conserved, balance equations, and predict how atoms use their valence electrons. Results are simulated for practice. Your class will also do real reactions with your teacher.</p>
+    <p>Four virtual investigations. Run reactions and record your evidence, prove that mass is conserved, balance equations, and predict how atoms use their valence electrons. Results are simulated for practice. Investigations 1 and 2 each end with a classroom task for doing the real reactions with your teacher.</p>
   </div>
 
   <article class="inv">
@@ -611,6 +611,22 @@ canvas.sim{width:100%;height:auto;display:block;border-radius:8px;background:var
       </div>
     </div>
     <div class="tablebox"><table class="resulttbl" id="b1Tbl"><thead><tr><th>Trial</th><th>Evidence you ticked</th><th>Your call</th><th>Result</th></tr></thead><tbody></tbody></table></div>
+    <div class="worked">
+      <span class="tagline">Do it for real · classroom task</span>
+      <p><b>Purpose:</b> perform real reactions and record the evidence of chemical change, then compare them with a physical change.</p>
+      <p><b>Materials:</b> 4 test tubes in a rack, a small tuft of steel wool (about the size of a pea), 5 mL of dilute copper(II) sulfate solution, 5 mL of calcium chloride solution, 5 mL of baking soda solution, 5 mL of vinegar, a pea-sized scoop of solid baking soda, a pea-sized scoop of sugar, 5 mL of water, a stirring rod, goggles and gloves. Your teacher prepares the solutions.</p>
+      <p><b>Safety:</b> wear goggles the whole time, and gloves for tube A. Copper(II) sulfate and calcium chloride irritate skin and eyes. Never taste anything. Waft, do not sniff. Wash your hands when you finish.</p>
+      <ol>
+        <li>Tube A: add the copper(II) sulfate solution, then push in the steel wool. Touch the bottom of the tube now and after 5 minutes.</li>
+        <li>Tube B: add the calcium chloride solution, then pour in the baking soda solution.</li>
+        <li>Tube C: add the vinegar, then drop in the solid baking soda. Touch the bottom of the tube.</li>
+        <li>Tube D: add the water, then stir in the sugar. This is your physical change to compare with.</li>
+        <li>Record what you see before and after for each tube. If your teacher demonstrates magnesium ribbon in dilute hydrochloric acid, add it as row E.</li>
+        <li>Clean up as your teacher directs. Copper(II) sulfate must not go down the drain: pour tube A into the waste container. Put the steel wool in the solid waste.</li>
+      </ol>
+      <div class="tablebox"><table class="resulttbl"><thead><tr><th>Tube</th><th>Before</th><th>After</th><th>Evidence (colour or odour, gas, precipitate, energy)</th><th>Chemical or physical?</th></tr></thead><tbody><tr><td>A</td><td></td><td></td><td></td><td></td></tr><tr><td>B</td><td></td><td></td><td></td><td></td></tr><tr><td>C</td><td></td><td></td><td></td><td></td></tr><tr><td>D</td><td></td><td></td><td></td><td></td></tr></tbody></table></div>
+      <p><b>Questions:</b> 1. Which tube gave you the most kinds of evidence, and what were they? 2. Tube D changed too. Why do you call it a physical change?</p>
+    </div>
   </article>
 
   <article class="inv">
@@ -648,6 +664,23 @@ canvas.sim{width:100%;height:auto;display:block;border-radius:8px;background:var
         </div>
         <p class="fb" id="b2PFb" aria-live="polite"></p>
       </div>
+    </div>
+    <div class="worked">
+      <span class="tagline">Do it for real · classroom task</span>
+      <p><b>Purpose:</b> perform a reaction in a closed system and show that the mass is conserved.</p>
+      <p><b>Materials:</b> an empty 500 mL plastic pop bottle with its cap (a bottle made for fizzy drinks, not glass), 50 mL of vinegar, 2 g of baking soda, a square of tissue, a funnel, an electronic balance that reads to 0.01 g, and goggles.</p>
+      <p><b>Safety:</b> wear goggles. Do not use more baking soda than 2 g, because the gas builds pressure in the bottle. Open the cap slowly with the bottle pointed away from everyone.</p>
+      <ol>
+        <li>Use the funnel to pour the vinegar into the bottle.</li>
+        <li>Put the baking soda in the middle of the tissue and twist it closed into a small packet. The tissue keeps the reaction from starting right away.</li>
+        <li>Drop the packet into the bottle and screw the cap on tightly at once.</li>
+        <li>Weigh the sealed bottle. Record reading 1.</li>
+        <li>Tip the bottle gently to mix. When the fizzing stops, weigh the bottle with the cap still on. Record reading 2.</li>
+        <li>Slowly open the cap and let the gas out. Weigh the bottle and the cap together. Record reading 3.</li>
+        <li>Pour the liquid down the sink with plenty of water. Put the tissue in the garbage.</li>
+      </ol>
+      <div class="tablebox"><table class="resulttbl"><thead><tr><th>Reading</th><th>When</th><th>Mass (g)</th></tr></thead><tbody><tr><td>1</td><td>Sealed, before mixing</td><td></td></tr><tr><td>2</td><td>Sealed, after the fizzing stops</td><td></td></tr><tr><td>3</td><td>After opening the cap</td><td></td></tr></tbody></table></div>
+      <p><b>Questions:</b> 1. Compare readings 1 and 2. What does this show about mass in a closed system? 2. Reading 3 is lower than reading 2. Where did that mass go?</p>
     </div>
   </article>
 
@@ -782,7 +815,7 @@ canvas.sim{width:100%;height:auto;display:block;border-radius:8px;background:var
       <li><b>M2.K7 / M2.S5:</b> the draft does not say whether balancing is expected. The lab teaches word equations, chemical equations and simple balancing with coefficients by atom counting, since balancing shows conservation of mass. State symbols are not used. Sodium chloride is drawn as Na and Cl pairs for counting only; it is really a lattice of ions (see M1).</li>
       <li><b>M2.K8:</b> temperature is taught as raising both how often and how hard particles collide. Surface area is mentioned once as context; catalysts are not taught. The collision box is a simplified model with made-up energy thresholds.</li>
       <li><b>M2.K9 / M2.S4:</b> safety rules are general. Pictograms are simplified drawings for learning. Example hazards (hydrochloric acid stock solution, magnesium ribbon) should be checked against the SDSs and procedures in your own lab.</li>
-      <li><b>M2.S1 / M2.S3:</b> the Lab Bench trials and mass readings are simulated practice data. They support, but do not replace, the hands-on reactions the skills call for. Reactions shown (copper(II) sulfate with steel wool, magnesium with dilute hydrochloric acid, calcium chloride with baking soda solution) are common school demonstrations; confirm concentrations and disposal with your division’s guidelines.</li>
+      <li><b>M2.S1 / M2.S3:</b> the Lab Bench trials and mass readings are simulated practice data. They support, but do not replace, the hands-on reactions the skills call for, so Investigations 1 and 2 each end with a short classroom task (four test-tube reactions with a physical-change comparison; baking soda and vinegar in a sealed 500 mL pop bottle, weighed three times). Reactions shown (copper(II) sulfate with steel wool, magnesium with dilute hydrochloric acid, calcium chloride with baking soda solution) are common school demonstrations; confirm concentrations and disposal with your division’s guidelines.</li>
       <li><b>Context:</b> Alberta examples (natural gas furnaces, road salt and rusting) are general. The statements do not name First Nations, Métis, Inuit or Francophone contributions.</li>
     </ul>
   </div>
@@ -1631,7 +1664,7 @@ function drawBohr(svg, z, cx, cy, radii, opts){
   var cur = null;
   function newQ(){
     var t = rint(0, 3);
-    if (t === 0) { var a = r2(rint(200, 900) / 100), b = r2(rint(100, 600) / 100); cur = {q: "In a closed container, " + a.toFixed(2) + " g of iron reacts completely with " + b.toFixed(2) + " g of sulfur to make iron sulfide. What is the mass of the iron sulfide?", a: r2(a + b), w: "mass of products = mass of reactants = " + a.toFixed(2) + " + " + b.toFixed(2)}; }
+    if (t === 0) { var a = r2(rint(200, 900) / 100), b = r2(a * 0.574); cur = {q: "In a closed container, " + a.toFixed(2) + " g of iron reacts completely with " + b.toFixed(2) + " g of sulfur to make iron sulfide. What is the mass of the iron sulfide?", a: r2(a + b), w: "mass of products = mass of reactants = " + a.toFixed(2) + " + " + b.toFixed(2)}; }
     if (t === 1) { var bf = r2(rint(15000, 20000) / 100), g = r2(rint(80, 260) / 100); cur = {q: "An open beaker of acid and chalk has a mass of " + bf.toFixed(2) + " g before the reaction and " + r2(bf - g).toFixed(2) + " g after. How much gas escaped?", a: g, w: "gas escaped = before − after"}; }
     if (t === 2) { var m = r2(rint(300, 800) / 100), gn = r2(rint(20, 90) / 100); cur = {q: "A " + m.toFixed(2) + " g ball of steel wool burns in an open dish. The product has a mass of " + r2(m + gn).toFixed(2) + " g. What mass of oxygen joined the iron?", a: gn, w: "oxygen added = after − before"}; }
     if (t === 3) { var tot = r2(rint(10000, 25000) / 100); cur = {q: "A sealed bottle holding vinegar and baking soda has a mass of " + tot.toFixed(2) + " g. What will the scale read after the fizzing stops, before the cap is opened?", a: tot, w: "closed system: mass does not change"}; }
@@ -2062,7 +2095,7 @@ var LONG = [
  [
   "M2.S1",
   "Perform chemical reactions, using a variety of reactants, to demonstrate chemical change.",
-  "Lab Bench 1 (nine virtual trials with results table); Learn L2. Pair with hands-on reactions."
+  "Lab Bench 1 (nine virtual trials with results table, plus a classroom task with real test-tube reactions); Learn L2"
  ],
  [
   "M2.S2",
@@ -2072,7 +2105,7 @@ var LONG = [
  [
   "M2.S3",
   "Perform a chemical reaction to demonstrate how mass is conserved.",
-  "Lab Bench 2 (open vs closed trials, practice problems); Learn L4; Written extended 1"
+  "Lab Bench 2 (open vs closed trials, practice problems, plus a classroom task weighing a sealed bottle reaction); Learn L4; Written extended 1"
  ],
  [
   "M2.S4",

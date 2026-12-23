@@ -53,7 +53,7 @@
   var GOLD="#FFD166",PALE="#D5DEE6",INK="#12263A",RED="#F0764F",GRN="#5CC48A",BLU="#6FB1F5",GREY="#7C8F9E",BRN="#A9774B";
   function dog(x,y,c,s){s=s||1;var g=sv("g",{transform:"translate("+x+" "+y+") scale("+s+")"}),q=S;S.append(g);S=g;E(0,0,26,14,c);C(26,-14,12,c);E(37,-10,8,5,c);E(20,-16,5,11,c);L(-16,10,-16,26,c,7);L(-6,12,-6,26,c,7);L(12,12,12,26,c,7);L(20,8,20,26,c,7);P("M-24 -4q-16 -8 -14 -20","none",c,6);C(28,-17,2,c==="#EBCF8B"?INK:"#fff");C(44,-11,2.5,c==="#EBCF8B"?INK:"#555");S=q;}
   var GT=["EE","Ee"],BP={A:"T",T:"A",C:"G",G:"C"},BC={A:"#F0764F",T:"#6FB1F5",C:"#5CC48A",G:"#FFD166"},DN=["TAC","GGA","CTT"];
-  var TR=["Attached or free earlobes","Height"],HT=[2,5,9,12,8,4,1];
+  var TR=["Blood type","Height"],HT=[2,5,9,12,8,4,1],BT=[["A",110],["B",26],["AB",10],["O",120]];
   var G=[
    {q:"Can two black Labs have a yellow puppy? Yellow needs two copies of e. Choose the parents' alleles and find out.",set:function(){v.a=0;v.b=0;note("Parent 1 (black)");pick(["EE","Ee"],"Parent 1","a");note("Parent 2 (black)");pick(["EE","Ee"],"Parent 2","b");},
     draw:function(){var a=GT[v.a],b=GT[v.b],i,j,n=0;pic("A Punnett square crossing "+a+" with "+b+".",310);R(4,20,92,76,"#8FA1AE",{r:10});R(4,210,92,76,"#8FA1AE",{r:10});dog(44,64,"#0D1013",.95);dog(44,254,"#0D1013",.95);T(46,112,"parent 1: "+a,{z:14});T(46,300,"parent 2: "+b,{z:14});
@@ -78,12 +78,12 @@
       if(!b)return [false,g?"White moths are winning.":"This bark is pale.","On pale bark, birds spot the grey ones first. What does soot do to the bark?"];
       return [false,g?"The mix is shifting.":"30 percent are grey to start.","Birds see the white moths first. Let more generations pass."];}},
    {q:"Your class measured two traits. Give each one the graph that suits it.",set:function(){v.p=[-1,-1];v.h=-1;place(TR,["Bar graph with gaps","Histogram, no gaps"],"p");},
-    draw:function(){var p=v.p,i,n=(p[0]===0?1:0)+(p[1]===1?1:0);pic("Two graph spaces. "+n+" of 2 are matched.");[0,1].forEach(function(k){var x=10+k*200;R(x,30,180,220,"#1B3448",{r:10,s:p[k]<0?"#4F6B82":p[k]===k?GRN:RED,w:3});T(x+90,54,["earlobes","height (cm)"][k],{z:16});L(x+14,220,x+168,220,PALE,2);if(p[k]>-1){var gp=p[k]===0;if(k===0){R(x+(gp?28:40),220-120,gp?44:50,120,BLU);R(x+(gp?108:90),220-58,gp?44:50,58,BLU);T(x+50,240,"free",{z:12,f:PALE});T(x+130,240,"attached",{z:12,f:PALE});}else{HT.forEach(function(h,i){R(x+18+i*21,220-h*11,gp?12:20.5,h*11,GOLD);});T(x+30,240,"140",{z:12,f:PALE});T(x+155,240,"175",{z:12,f:PALE});}}else T(x+90,150,"?",{z:40,f:GREY});});
+    draw:function(){var p=v.p,i,n=(p[0]===0?1:0)+(p[1]===1?1:0);pic("Two graph spaces. "+n+" of 2 are matched.");[0,1].forEach(function(k){var x=10+k*200;R(x,30,180,220,"#1B3448",{r:10,s:p[k]<0?"#4F6B82":p[k]===k?GRN:RED,w:3});T(x+90,54,["blood type","height (cm)"][k],{z:16});L(x+14,220,x+168,220,PALE,2);if(p[k]>-1){var gp=p[k]===0;if(k===0){BT.forEach(function(b,i){var bx=x+(gp?22+i*38:14+i*38.5);R(bx,220-b[1],gp?26:38.5,b[1],BLU);T(x+(gp?35:33)+i*38+(gp?0:i*.5),240,b[0],{z:12,f:PALE});});}else{HT.forEach(function(h,i){R(x+18+i*21,220-h*11,gp?12:20.5,h*11,GOLD);});T(x+30,240,"140",{z:12,f:PALE});T(x+155,240,"175",{z:12,f:PALE});}}else T(x+90,150,"?",{z:40,f:GREY});});
       head(n+" of 2 matched","discrete or continuous");
-      if(n===2)return [true,"Both graphs fit!","Earlobes are discrete, with nothing in between, so the bars have gaps. Height is continuous, a range with no gaps, so it suits a histogram."];
+      if(n===2)return [true,"Both graphs fit!","Blood type is discrete: A, B, AB or O, nothing in between, so the bars have gaps. Height is continuous, a range with no gaps, so it suits a histogram."];
       if(v.h<0)return [false,"Think about each trait.","Does it come in clear groups, or can it be any value in a range?"];
       if(p[v.h]===v.h)return [false,"That fits.","Now try the other trait."];
-      return [false,"Not quite.",v.h===0?"There is no value between free and attached. Should the bars touch?":"Someone can be 151 cm, 152 cm or anywhere between. Should there be gaps?"];}}];
+      return [false,"Not quite.",v.h===0?"Blood type is A, B, AB or O, with nothing in between. Should the bars touch?":"Someone can be 151 cm, 152 cm or anywhere between. Should there be gaps?"];}}];
   function start(i){g=i;v={};upd=[];$("c").textContent="";G[i].set();draw();}
   function draw(){
     upd.forEach(function(f){f();});

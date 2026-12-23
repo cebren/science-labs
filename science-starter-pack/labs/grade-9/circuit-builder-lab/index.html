@@ -312,12 +312,13 @@ svg [role=button]:hover .hit{stroke:var(--line);stroke-width:2}
       if(ok)return [true,"Just warm enough!","R = V \u00f7 I, so 12 V \u00f7 0.5 A is 24 \u03a9. More resistance means less current."];
       return [false,i>.5?"Too much current. It is getting hot!":"Too little current. It stays cold.",i>.5?"Raise the resistance to slow the current down.":"Lower the resistance to let more through."];}},
    {q:"Measure this bulb. Put the ammeter and the voltmeter where they belong.",set:function(){v.a=1;v.v=0;note("Ammeter (measures current)");pick(["In the loop","Across the battery"],"Ammeter","a");note("Voltmeter (measures voltage)");pick(["In the loop","Across the bulb"],"Voltmeter","v");},
-    draw:function(){var a=v.a,w=v.v,sh=a===1,blk=w===0,ok=!sh&&!blk;pic("The ammeter is "+(a?"across the battery":"in the loop")+". The voltmeter is "+(w?"across the bulb.":"in the loop."));wire("M200 220L340 220L340 90L60 90L60 220L200 220");bulb(200,90,ok||(!blk&&sh)?.95:blk?0:1);cell(200,220,"6 V");
+    draw:function(){var a=v.a,w=v.v,sh=a===1,blk=w===0,ok=!sh&&!blk;pic("The ammeter is "+(a?"across the battery":"in the loop")+". The voltmeter is "+(w?"across the bulb.":"in the loop."));wire("M200 220L340 220L340 90L60 90L60 220L200 220");bulb(200,90,ok?.95:0);cell(200,220,"6 V");
       if(a===0)meter(60,155,"A",ok?GRN:GOLD);else{wire("M130 220L130 174L270 174L270 220");meter(200,174,"A",RED);}if(w===1){wire("M150 90L150 34L250 34L250 90");meter(200,34,"V",GRN);}else meter(340,155,"V",RED);
-      T(20,290,"ammeter: "+(sh?"off the scale!":blk?"0 A":"0.5 A"),{a:"start",z:16,f:sh?"#FFB9A3":PALE});T(380,290,"voltmeter: "+(w?"6 V":"wrong place"),{a:"end",z:16,f:w?PALE:"#FFB9A3"});
+      T(20,290,"ammeter: "+(sh?"off the scale!":blk?"0 A":"0.5 A"),{a:"start",z:16,f:sh?"#FFB9A3":PALE});// a short across the battery takes nearly all the current, so the bulb goes out and its voltage drops to about 0 V
+      T(380,290,"voltmeter: "+(w?(sh?"about 0 V":"6 V"):"wrong place"),{a:"end",z:16,f:w&&!sh?PALE:"#FFB9A3"});
       head(ok?"Two good readings":"Something is wrong","current through, voltage across");
       if(ok)return [true,"0.5 A and 6 V!","Current has to pass through the ammeter, so it goes in the loop. Voltage is a difference between two points, so the voltmeter goes across."];
-      if(sh)return [false,"Danger! Do not do this for real.","An ammeter lets current rush through it. Across the battery, that is a short circuit."];
+      if(sh)return [false,"Danger! Do not do this for real.","An ammeter lets current rush through it. Across the battery, that is a short circuit: almost all the current goes through the ammeter, so the bulb goes out."];
       return [false,"The bulb went out.","A voltmeter blocks almost all current. In the loop, it stops the circuit. Where should its two leads go?"];}},
    {q:"You need a cord that reaches 20 m across the yard with a resistance of 1 \u03a9 or less.",set:function(){v.l=40;v.a=1;step("Length","l",10,50,10,function(x){return x+" m";});step("Wire thickness","a",1,4,1,function(x){return ["","thin","medium","thick","extra thick"][x];});},
     draw:function(){var l=v.l,a=v.a,r=Math.round(l/a*.1*100)/100,rch=l>=20,ok=rch&&r<=1;pic("A "+l+" metre cord, thickness "+a+" of 4. Resistance "+r+" ohms.");R(0,190,400,60,"#3E6B45");R(6,96,60,94,"#F7E3B0");P("M0 96L36 66L72 96Z",RED);R(310,140,16,50,GREY);C(318,128,17,ok?GOLD:"#5A5230","#fff",2);T(318,214,"20 m",{z:15});
@@ -645,10 +646,11 @@ svg [role=button]:hover .hit{stroke:var(--line);stroke-width:2}
       <div class="codes"><span class="code">E1.S3</span><span class="code">E1.S4</span><span class="code">E1.K10</span></div>
       <h3>Measure a mystery circuit</h3>
       <p>Each circuit has a battery and two resistors. Set the multimeter dial, pick what to measure, and record the reading. Then answer the pattern question. Readings vary a little, as real meters do.</p>
+      <p>To measure the resistance of one part, turn the power off. In a parallel circuit, also unhook one end of the part. Otherwise the meter measures the other branch too.</p>
     </div>
     <div class="two">
       <div class="model">
-        <div class="row"><button class="btn ghost" type="button" id="b2New">New circuit</button><button class="btn ghost" type="button" id="b2Power" aria-pressed="true">Power: on</button></div>
+        <div class="row"><button class="btn ghost" type="button" id="b2New">New circuit</button><button class="btn ghost" type="button" id="b2Power" aria-pressed="true">Power: on</button><button class="btn ghost" type="button" id="b2Lift" aria-pressed="false">Unhook the part: no</button></div>
         <div class="svgbox"><svg id="b2Svg" viewBox="0 0 600 300" role="img" aria-label="Mystery circuit"></svg></div>
         <span class="tagline">Multimeter dial</span>
         <div class="chips" id="b2Dial" role="group" aria-label="Multimeter dial"></div>
@@ -1472,7 +1474,7 @@ function glowFrom(P, Pref){ return P <= 0 ? 0 : Math.min(1, Math.sqrt(P / Pref))
 
 /* ---------- Bench 2: multimeter readings ---------- */
 (function(){
-  var c, power = true, dial = 0, rec = {};
+  var c, power = true, lift = false, dial = 0, rec = {};
   var WHAT = [
     {label: "Total current from the battery", q: "A", key: "I"},
     {label: "Current through R1", q: "A", key: "I1"},
@@ -1491,14 +1493,16 @@ function glowFrom(P, Pref){ return P <= 0 ? 0 : Math.min(1, Math.sqrt(P / Pref))
     c = {mode: mode, V: V, R1: R1, R2: R2};
     if (mode === "series") { var I = V / (R1 + R2); c.I = I; c.I1 = I; c.I2 = I; c.V1 = I * R1; c.V2 = I * R2; }
     else { c.I1 = V / R1; c.I2 = V / R2; c.I = c.I1 + c.I2; c.V1 = V; c.V2 = V; }
-    rec = {}; power = true; setPower(); table(); questions(); $("b2Read").textContent = "0.00"; $("b2Fb").textContent = "";
+    rec = {}; power = true; lift = false; setPower(); table(); questions(); $("b2Read").textContent = "0.00"; $("b2Fb").textContent = "";
   }
   function draw(){
-    var src = {t: "battery", label: power ? "? V" : "disconnected"};
+    var src = {t: "battery", label: "? V"};
     if (c.mode === "series") drawCircuit($("b2Svg"), {type: "series", source: src, top: [{t: "res", label: "R1"}, {t: "res", label: "R2"}], bottom: [{t: "switch", closed: power, label: power ? "closed" : "open"}]});
     else drawCircuit($("b2Svg"), {type: "parallel", source: src, branches: [[{t: "res", label: "R1"}], [{t: "res", label: "R2"}]], mainBottom: [{t: "switch", closed: power, label: power ? "closed" : "open"}]});
   }
-  function setPower(){ var b = $("b2Power"); b.textContent = "Power: " + (power ? "on" : "off"); b.setAttribute("aria-pressed", power ? "true" : "false"); draw(); }
+  function setPower(){ var b = $("b2Power"); b.textContent = "Power: " + (power ? "on" : "off"); b.setAttribute("aria-pressed", power ? "true" : "false");
+    if (power) lift = false;
+    var u = $("b2Lift"); u.textContent = "Unhook the part: " + (lift ? "yes" : "no"); u.setAttribute("aria-pressed", lift ? "true" : "false"); draw(); }
   function table(){
     var tb = $("b2Tbl"); clear(tb);
     WHAT.forEach(function(w){
@@ -1529,20 +1533,27 @@ function glowFrom(P, Pref){ return P <= 0 ? 0 : Math.min(1, Math.sqrt(P / Pref))
     });
   }
   $("b2Power").addEventListener("click", function(){ power = !power; setPower(); });
+  $("b2Lift").addEventListener("click", function(){
+    if (power) { var fb = $("b2Fb"); fb.className = "fb no"; fb.textContent = "Turn the power off before you unhook a part."; return; }
+    lift = !lift; setPower();
+  });
   $("b2New").addEventListener("click", make);
   $("b2Go").addEventListener("click", function(){
     var w = WHAT[Number($("b2What").value)], d = DIAL[dial], fb = $("b2Fb");
     fb.className = "fb";
     if (d.q !== w.q) { $("b2Read").textContent = "----"; fb.className = "fb no"; fb.textContent = "Wrong setting. To measure " + (w.q === "A" ? "current, set the dial to A and connect the meter in series." : w.q === "V" ? "voltage, set the dial to V and connect across the part." : "resistance, set the dial to Ω."); return; }
     if (w.q === "Ω" && power) { $("b2Read").textContent = "----"; fb.className = "fb no"; fb.textContent = "Turn the power off before measuring resistance. A live circuit gives a false reading and can damage the meter."; return; }
-    var val;
-    if (w.q === "Ω") val = c[w.key] * (1 + (Math.random() - 0.5) * 0.02);
+    var val, both = w.q === "Ω" && c.mode === "parallel" && !lift;
+    // in parallel, the other branch stays joined across the part unless one end is unhooked
+    if (both) val = c.R1 * c.R2 / (c.R1 + c.R2) * (1 + (Math.random() - 0.5) * 0.02);
+    else if (w.q === "Ω" || (w.key === "V" && !power)) val = c[w.key] * (1 + (Math.random() - 0.5) * 0.02);
     else val = power ? c[w.key] * (1 + (Math.random() - 0.5) * 0.02) : 0;
     var shown = w.q === "Ω" ? fmt(val, 1) : f2(val);
     $("b2Read").textContent = shown + " " + w.q;
-    if (!power) { fb.className = "fb no"; fb.textContent = "The power is off, so there is no current or voltage to measure."; return; }
+    if (both) { fb.className = "fb no"; fb.textContent = "In a parallel circuit the other branch is still connected, so the meter reads R1 and R2 together. Unhook one end of the part to measure it alone."; return; }
+    if (!power && w.q !== "Ω" && w.key !== "V") { fb.className = "fb no"; fb.textContent = "The power is off, so there is no current, and no voltage across the parts."; return; }
     rec[w.key] = shown; table();
-    fb.className = "fb ok"; fb.textContent = "Recorded. " + (w.q === "A" ? "The ammeter was placed in series." : w.q === "V" ? "The voltmeter was placed across the part." : "Measured with the power off.");
+    fb.className = "fb ok"; fb.textContent = "Recorded. " + (w.q === "A" ? "The ammeter was placed in series." : w.q === "V" ? (power ? "The voltmeter was placed across the part." : "The switch is open, but the battery still has a potential difference, so the voltmeter still reads its voltage.") : "Measured with the power off" + (lift ? " and one end of the part unhooked." : "."));
   });
   make();
 })();
@@ -1592,19 +1603,19 @@ function glowFrom(P, Pref){ return P <= 0 ? 0 : Math.min(1, Math.sqrt(P / Pref))
     } else if (t === 2) {
       var n2 = rint(2, 3), tp = []; for (var i = 0; i < n2; i++) tp.push({t: "bulb", glow: 0, label: "B" + (i + 1)});
       c.spec = {type: "series", source: {t: "battery", label: "6 V (labelled)"}, top: tp, bottom: [{t: "switch", closed: true, label: "switch"}]};
-      c.sym = ["All bulbs are off.", "The switch is closed.", "Voltmeter across the battery: 0.0 V.", "Ohmmeter across each bulb (power off): about 10 Ω each."];
+      c.sym = ["All bulbs are off.", "The switch is closed.", "Voltmeter across the battery: 0.0 V.", "Ohmmeter across each bulb (power off, bulb taken out of the circuit): about 10 Ω each."];
       c.opts = ["Bulb 1 is burned out", "Bulb 2 is burned out", "The battery is dead", "The switch is open"]; c.ans = 2;
       c.why = "The battery shows 0 V, so it has no potential difference to push current. Each bulb still has its normal resistance, so the bulbs are fine.";
     } else if (t === 3 || t === 4) {
       var brs = [0, 1, 2].map(function(i){ return [{t: "bulb", glow: i === k ? 0 : 0.8, label: "B" + (i + 1)}]; });
       c.spec = {type: "parallel", source: {t: "battery", label: "6 V"}, branches: brs, mainTop: [{t: "meter", letter: "A", label: "total"}]};
-      c.sym = ["Bulb " + (k + 1) + " is off. The other two bulbs are lit.", "Total current: 1.20 A. Current in branch " + (k + 1) + ": 0.00 A.", "Ohmmeter across bulb " + (k + 1) + " (power off): " + (t === 3 ? "OL, meaning no path at all" : "10 Ω") + "."];
+      c.sym = ["Bulb " + (k + 1) + " is off. The other two bulbs are lit.", "Total current: 1.20 A. Current in branch " + (k + 1) + ": 0.00 A.", "Ohmmeter across bulb " + (k + 1) + " (power off, bulb taken out of the circuit): " + (t === 3 ? "OL, meaning no path at all" : "10 Ω") + "."];
       c.opts = ["Bulb " + (k + 1) + " is burned out", "A loose wire in branch " + (k + 1), "The battery is dead", "The main switch is open"]; c.ans = t === 3 ? 0 : 1;
       c.why = t === 3 ? "Only one branch stopped, so the battery and main line are fine. The ohmmeter shows no path through the bulb, so its filament is broken." : "Only one branch stopped, so the battery and main line are fine. The bulb has its normal 10 Ω, so the bulb is good. The break must be somewhere else in that branch, like a loose wire.";
     } else {
       var b5 = [0, 1, 2].map(function(i){ return [{t: "bulb", glow: 0, label: "B" + (i + 1)}]; });
       c.spec = {type: "parallel", source: {t: "battery", label: "6 V"}, branches: b5, mainBottom: [{t: "switch", closed: true, label: "main switch"}]};
-      c.sym = ["All three bulbs are off, even though the main switch lever is in the on position.", "Voltmeter across the battery: 6.0 V.", "Voltmeter across the main switch: 6.0 V.", "Ohmmeter across each bulb (power off): about 10 Ω each."];
+      c.sym = ["All three bulbs are off, even though the main switch lever is in the on position.", "Voltmeter across the battery: 6.0 V.", "Voltmeter across the main switch: 6.0 V.", "Ohmmeter across each bulb (power off, bulb taken out of the circuit): about 10 Ω each."];
       c.opts = ["The main switch is faulty and stays open", "All three bulbs burned out at once", "The battery is dead", "A loose wire in branch 1"]; c.ans = 0;
       c.why = "The battery works (6 V) and every bulb tests fine. The full 6 V appears across the main switch, which means the gap is in the switch. A loose wire in one branch would only turn off that branch.";
     }
@@ -1839,7 +1850,7 @@ var SHORT = [
 var LONG = [
   {q: "A string of three decorative lights is wired in series. When one bulb burns out, the whole string goes dark. Explain why, then design a better circuit. Draw or describe its schematic and explain the advantages of your design.", a: "In series there is only one path. A burned-out bulb leaves a gap, so the current stops everywhere and every bulb goes dark. A better design puts the three bulbs in parallel, each on its own branch across the battery. Then a burned-out bulb only opens its own branch, and the others keep working. Each bulb also gets the full voltage, so they stay bright. The schematic shows a battery with three branches, each holding one bulb, and a main switch before the branches split to turn them all on and off.", k: ["Series has one path, so a gap stops all current", "Proposes a parallel design", "Describes or draws the schematic with branches", "Other bulbs keep working", "Each bulb gets full voltage or a main switch controls all"]},
   {q: "Plan an investigation to test how the length of a nichrome wire affects its resistance. Include your variables, the meters you would use and how you would connect them, your expected results, and one safety step.", a: "The manipulated variable is the length of the nichrome wire, for example 20, 40, 60, 80 and 100 cm. The responding variable is resistance. Keep the material, thickness and temperature the same. Connect a cell, a switch and the wire in series with an ammeter, and put a voltmeter across the wire. For each length, record the voltage and current, then calculate R = V ÷ I. Or measure the wire with a multimeter on Ω with the power off. I expect resistance to increase in proportion to length, so double the length gives double the resistance. Safety: use a low-voltage cell and open the switch between readings, because nichrome gets hot.", k: ["Manipulated, responding and controlled variables", "Ammeter in series and voltmeter across the wire, or ohmmeter with power off", "Uses R = V ÷ I", "Predicts resistance increases with length", "A safety step"]},
-  {q: "A student builds a circuit with a 6 V battery, a switch and three bulbs in parallel. Bulbs 1 and 3 light, but bulb 2 does not. Explain how the student could use a multimeter to find out whether bulb 2 is burned out or a wire in its branch is loose.", a: "Because bulbs 1 and 3 work, the battery and main switch must be fine, and the problem is only in branch 2. First, with the power on, an ammeter in branch 2 would read 0 A, confirming there is a gap in that branch. Next, turn off the power and set the multimeter to ohms. Connect it across bulb 2. If it reads about the normal resistance of a bulb, the bulb is fine and the problem is a loose wire. If it reads OL, meaning no path, the bulb’s filament is broken. A voltmeter across bulb 2 with power on can also help: if it reads 6 V while the branch has no current, the gap is in the bulb itself.", k: ["Battery and main line are fine because other bulbs work", "Branch 2 current is 0 A", "Ohmmeter with power off across bulb 2", "Normal reading means loose wire, OL means burned out", "Correct meter connections"]},
+  {q: "A student builds a circuit with a 6 V battery, a switch and three bulbs in parallel. Bulbs 1 and 3 light, but bulb 2 does not. Explain how the student could use a multimeter to find out whether bulb 2 is burned out or a wire in its branch is loose.", a: "Because bulbs 1 and 3 work, the battery and main switch must be fine, and the problem is only in branch 2. First, with the power on, an ammeter in branch 2 would read 0 A, confirming there is a gap in that branch. Next, turn off the power and take bulb 2 out of the circuit (or unhook one end), so the meter does not also measure bulbs 1 and 3. Set the multimeter to ohms and connect it across bulb 2. If it reads about the normal resistance of a bulb, the bulb is fine and the problem is a loose wire. If it reads OL, meaning no path, the bulb’s filament is broken. A voltmeter across bulb 2 with power on can also help: if it reads 6 V while the branch has no current, the gap is in the bulb itself.", k: ["Battery and main line are fine because other bulbs work", "Branch 2 current is 0 A", "Ohmmeter across bulb 2 with power off and the bulb out of the circuit", "Normal reading means loose wire, OL means burned out", "Correct meter connections"]},
   {q: "Explain the relationship between voltage, current and resistance. Use Ohm’s law, an example calculation and a real device that uses a resistor to control current.", a: "Ohm’s law says V = I × R. For a fixed resistance, the current is proportional to the voltage, so doubling the voltage doubles the current. For a fixed voltage, a larger resistance gives a smaller current. Example: 9 V across a 45 Ω resistor gives I = 9 V ÷ 45 Ω = 0.2 A. If the resistance drops to 15 Ω, the current rises to 0.6 A. A dimmer switch uses a variable resistor: turning the knob raises the resistance, lowering the current so the light is dimmer.", k: ["States V = I × R", "Current increases with voltage", "Current decreases as resistance increases", "Correct example calculation", "Real device using a resistor"]},
   {q: "Your class is setting up a circuits lab. Write a set of five safety rules for students, and explain why each rule matters in terms of current and the body.", a: "1. Use only low-voltage cells, never wall outlets, because high voltage can push a dangerous current through the body. 2. Keep water and drinks away from circuits, because water and wet skin conduct. 3. Open the switch or disconnect the battery before changing the circuit, so no current flows while you work. 4. Never connect a wire or ammeter straight across a battery, because that is a short circuit: a very large current heats the wires and can burn you. 5. Report damaged wires or hot parts to the teacher, because bare or hot wires can shock or burn.", k: ["Low voltage rule with reason", "Water rule with reason", "Disconnect before changing", "Short circuit rule with reason", "Fifth rule with reason linked to current or the body"]}
 ];

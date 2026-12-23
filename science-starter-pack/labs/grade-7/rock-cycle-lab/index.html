@@ -290,7 +290,7 @@ footer .credit{color:var(--ink)}
       head(m?"It melted!":RT[k],m?"now it is magma":k?"changed, but still solid":"the parent rock");
       if(m)return [false,"Too hot. It melted.","Melted rock cools into igneous rock. Turn the heat down one step."];
       if(k===3)return [true,"Gneiss!","The minerals grew again in light and dark bands while the rock stayed solid. Shale became slate, then schist, then gneiss."];
-      if(v.h!==v.p)return [false,v.h>v.p?"Plenty of heat, not enough squeeze.":"Plenty of squeeze, not enough heat.","It takes both. The rock is only as changed as the weaker one lets it be."];
+      if(v.h!==v.p)return [false,v.h>v.p?"Plenty of heat, not enough squeeze.":"Plenty of squeeze, not enough heat.","Shale needs both heat and pressure to become gneiss. Heat lets new minerals grow, and pressure lines them up in bands."];
       return [false,k?"It is "+RT[k].toLowerCase()+" now.":"It is still shale.","Raise the heat and the pressure together."];}},
    {q:"Mystery mineral! It is clear and glassy. Test it, then decide what it is.",set:function(){v.t=rep(4,false);v.b=-1;acts(["Scratch it with a fingernail","Scratch it with a steel nail","Rub it on a streak tile","Hold a magnet to it"],"Tests",function(i){v.t[i]=true;v.l=i;},function(i){return v.t[i];});note("I think it is");pick(["Quartz (hardness 7)","Calcite (hardness 3)","Mica (hardness 2.5)"],"Your answer","b");},
     draw:function(){var t=v.t,r=[["Fingernail (2.5)","no scratch"],["Steel nail (5.5)","it scratches"],["Streak","white"],["Magnet","does not stick"]],i;pic("Test results so far: "+(list(r.filter(function(_,i){return t[i];}).map(function(x){return x[0]+", "+x[1];}))||"none")+".");
@@ -560,8 +560,19 @@ footer .credit{color:var(--ink)}
     <div class="text">
       <span class="step">Station 3B · Formation stories</span>
       <h3>Put the story in order</h3>
-      <div class="codes"><span class="code">ES2.S4</span><span class="code">ES2.S1</span></div>
+      <div class="codes"><span class="code">ES2.S4</span><span class="code">ES2.S1</span><span class="code">ES2.K3</span></div>
       <p>Every rock has a formation story. Tap the steps in the order they happened. A new rock appears each round.</p>
+      <p><b>Classroom task: make sedimentary layers.</b> Watch sediment settle into layers, then squeeze the layers to see compaction.</p>
+      <p><b>Materials:</b> a clear jar with a tight lid, water, about 250 mL of mixed gravel, sand and garden soil, a ruler, two paper cups (one with small holes poked in the bottom), a tray and a heavy weight such as a few books.</p>
+      <ol class="journal">
+        <li>Fill the jar about one third full with the sediment mix. Add water until it is about three quarters full. Close the lid tightly.</li>
+        <li>Shake the jar for 30 seconds, set it down and do not move it. Watch for 2 minutes. The finest grains can keep the water cloudy for a day.</li>
+        <li>Record which grains settled first. Next class, sketch the jar and measure each layer from bottom to top in millimetres.</li>
+        <li>Pour off the clear water. Spoon the damp layers, in order, into the cup with holes. Set it on the tray, put the second cup inside and press down with the weight for 10 minutes.</li>
+        <li>Record the height of the sediment before and after pressing, and whether water drained out.</li>
+      </ol>
+      <p><b>Safety:</b> wipe up spills right away and wash your hands after handling soil.</p>
+      <p><b>Think:</b> why did the largest grains settle first? When the pressed sediment dries, it still crumbles. What second process turns compacted sediment into solid rock?</p>
     </div>
     <div class="model">
       <div class="detail" id="b3b-rock"></div>
@@ -913,7 +924,7 @@ var CARDS = [
 var QUIZ = [
   {q: "Which statement best describes the rock cycle?", o: ["Rocks always change in the same fixed order", "Rocks are formed, broken down and re-formed by processes that run at different rates", "Rocks only change during volcanic eruptions", "Once a rock forms it never changes"], a: 1, e: "The rock cycle is a set of possible paths. Processes act on and below the surface at rates from hours to millions of years."},
   {q: "Igneous rock forms by...", o: ["compaction and cementation", "heat and pressure without melting", "cooling and crystallization of magma or lava", "weathering of other rocks"], a: 2, e: "Igneous rock forms when molten rock cools and its particles lock into crystals."},
-  {q: "Which process happens second when sediment becomes rock?", o: ["Cementation", "Compaction", "Melting", "Crystallization of magma"], a: 1, e: "Sediment is deposited, then compacted by the weight above, then cemented. Compaction comes before cementation."},
+  {q: "After sediment is deposited in layers, which process happens next?", o: ["Cementation", "Compaction", "Melting", "Crystallization of magma"], a: 1, e: "Sediment is deposited, then compacted by the weight above, then cemented. Compaction comes before cementation."},
   {q: "Where does metamorphic rock form?", o: ["On the surface in lakes", "Below Earth’s surface", "Only inside volcanoes", "In the air"], a: 1, e: "Heat and pressure high enough to change rock are found below Earth’s surface."},
   {q: "A rock has large interlocking crystals of quartz, feldspar and mica, with no layers. It is most likely...", o: ["sandstone", "granite", "slate", "limestone"], a: 1, e: "Large interlocking crystals mean slow cooling underground. That describes granite, an intrusive igneous rock."},
   {q: "Why does basalt have smaller crystals than granite?", o: ["Basalt cooled more quickly at the surface", "Basalt was compacted", "Basalt contains more calcite", "Basalt was heated more"], a: 0, e: "Fast cooling gives particles little time to build crystals, so the crystals stay tiny."},
@@ -946,7 +957,8 @@ var SHORTQ = [
   {q: "Name the three characteristics used to classify rocks and give a clue for each.", a: "Texture: interlocking crystals suggest igneous rock. Layering: flat beds suggest sedimentary rock and bands of foliation suggest metamorphic rock. Mineral composition: calcite suggests limestone or marble.", k: ["Texture with a clue", "Layering with a clue", "Mineral composition with a clue"]},
   {q: "Name four common minerals found in rock and one property of each.", a: "Quartz is hard (7) and glassy. Feldspar is often pink and hardness 6. Mica peels into thin sheets. Calcite fizzes in dilute acid and has hardness 3.", k: ["Quartz with a property", "Feldspar with a property", "Mica with a property", "Calcite with a property"]},
   {q: "Why is streak more useful than colour for identifying a mineral?", a: "The colour of a mineral can change because of small impurities, but the colour of its powder stays the same. Hematite can look silver or red but always has a red-brown streak.", k: ["Colour changes with impurities", "Streak is consistent", "Example"]},
-  {q: "Describe one path a piece of granite could take to become sandstone.", a: "Granite at the surface is weathered into sand grains. A river carries and deposits the sand in layers. The sand is compacted and cemented into sandstone.", k: ["Weathering of granite", "Erosion and deposition", "Compaction and cementation"]}
+  {q: "Describe one path a piece of granite could take to become sandstone.", a: "Granite at the surface is weathered into sand grains. A river carries and deposits the sand in layers. The sand is compacted and cemented into sandstone.", k: ["Weathering of granite", "Erosion and deposition", "Compaction and cementation"]},
+  {q: "In the settling jar task, gravel settled first, then sand, then fine silt on top. When the damp layers were pressed, they got thinner and water drained out. What does this evidence show about how sedimentary rock forms?", a: "Sediment settles out of water in layers. The largest grains settle fastest, so each layer is sorted by grain size, and the oldest layer is at the bottom. Pressing the layers squeezed the grains closer together and pushed water out. This is compaction, which the weight of new layers does underground. The pressed sediment still crumbles when it dries, so compaction alone is not enough: dissolved minerals must cement the grains together to make solid rock.", k: ["Sediment settles in layers", "Largest grains settle first", "Pressing is compaction: grains closer, water out", "Cementation is needed to make solid rock"]}
 ];
 var EXTQ = [
   {q: "Choose one Alberta rock: sandstone from Drumheller, coal from the Edmonton river valley, or Big Rock near Okotoks. Explain how it formed, what clues show its rock type, and where it could go next in the rock cycle.", a: "Big Rock is quartzite. It began as sand that was deposited, compacted and cemented into sandstone. Deep underground, heat and pressure fused the quartz grains into quartzite, a metamorphic rock. The clues are very hard, tightly fused grains that break through the grains. Mountain building lifted it, and a glacier carried it to Okotoks. Next, weathering and erosion can break it into sand again, which could become new sedimentary rock.", k: ["Correct rock type", "Formation processes in order", "Clues from texture, layering or minerals", "A next step in the cycle with a process named"]},
@@ -958,7 +970,7 @@ var EXTQ = [
 var COVER = [
   ["ES2.K1", "Rocks are formed, broken down, and reformed through specific processes on or below Earth’s surface, which occur at different rates and are referred to as the rock cycle.", "Learn 1, Learn 8, Bench 1, Bench 5, Quiz"],
   ["ES2.K2", "Rocks are classified as sedimentary, igneous, or metamorphic according to how they were formed and their characteristics, including texture, layering, mineral composition.", "Learn 4, Bench 2, Sort It, Quiz"],
-  ["ES2.K3", "Sedimentary rock is formed on or just below Earth’s surface through compaction and cementation of sediments.", "Learn 5, Bench 3B, Sort It"],
+  ["ES2.K3", "Sedimentary rock is formed on or just below Earth’s surface through compaction and cementation of sediments.", "Learn 5, Bench 3B (including the settling jar task), Sort It, Written Review"],
   ["ES2.K4", "Igneous rock is formed on or below Earth’s surface through cooling and crystallization of molten rock, including magma or lava.", "Learn 6, Bench 3, Sort It"],
   ["ES2.K5", "Metamorphic rock is formed below Earth’s surface through extreme heat and pressure acting on pre-existing rocks.", "Learn 7, Bench 3B, Sort It"],
   ["ES2.K6", "Common minerals found in rock include quartz, feldspar, mica, and calcite.", "Learn 2, Learn 3, Flashcards"],
@@ -966,7 +978,7 @@ var COVER = [
   ["ES2.S1", "Explain the rock cycle.", "Learn 1, Bench 1, Bench 3B, Written Review"],
   ["ES2.S2", "Analyze characteristics of local rocks.", "Bench 2 (Alberta rock tray)"],
   ["ES2.S3", "Classify rocks as sedimentary, igneous, or metamorphic.", "Learn 4 (rock key), Bench 2, Sort It"],
-  ["ES2.S4", "Investigate how different types of rocks were formed.", "Bench 3 (cooling investigation), Bench 3B (formation stories)"],
+  ["ES2.S4", "Investigate how different types of rocks were formed.", "Bench 3 (cooling investigation), Bench 3B (formation stories and a settling jar classroom task for sedimentary layers), Written Review"],
   ["ES2.S5", "Identify different minerals from a sample.", "Bench 4 (mineral ID)"]
 ];
 var NOTES = [
@@ -1297,7 +1309,7 @@ function drawL7(){
     return;
   }
   var grade = Math.min(4, Math.round((h + p) / 1.5));
-  if (h === 0 && p === 0) grade = 0;
+  if (h === 0) grade = 0;
   var name = l7P.path[grade];
   var r = rng(5), align = l7P.foliates ? Math.min(1, (p + grade) / 5) : 0;
   var base = l7P.id === "lime" ? "var(--cal)" : (l7P.id === "sand" ? "var(--sand)" : (l7P.id === "shale" ? "var(--rock)" : "var(--fsp)"));
@@ -1311,7 +1323,7 @@ function drawL7(){
   }
   if (p > 0) { arrow(svg, 200, 2, 200, 28, "var(--ink)", 3); arrow(svg, 200, 178, 200, 152, "var(--ink)", 3); }
   var lines = [l7P.note];
-  if (grade === 0) lines.unshift("No change yet. Add heat and pressure.");
+  if (grade === 0) lines.unshift(p > 0 ? "No change yet. Pressure alone at surface temperature cannot make the minerals regrow. Add heat." : "No change yet. Add heat and pressure.");
   else if (l7P.foliates && align > 0.4) lines.unshift("Pressure has lined up the minerals. This is foliation.");
   else if (!l7P.foliates) lines.unshift("Grains regrow and fuse. This rock does not get foliation because its minerals are not flat or long.");
   detail($("l7-detail"), name, grade === 0 ? "Parent rock" : "Metamorphic rock", lines);

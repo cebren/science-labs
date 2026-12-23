@@ -83,22 +83,23 @@
       row(function(){return "Oxygen outside";},function(){return v.o;},"Less oxygen outside","More oxygen outside",function(d){v.o=clamp(v.o+d,0,12);});
       row(function(){return "Carbon dioxide outside";},function(){return v.c;},"Less carbon dioxide outside","More carbon dioxide outside",function(d){v.c=clamp(v.c+d,0,12);});},
     draw:function(){var I={o:3,c:6},o=v.o,c=v.c,oin=o>I.o,cout=c<I.c,ok=oin&&cout,
-        S=pic(400,300,"A cell in water. Oxygen: "+I.o+" inside, "+o+" outside"+(o===I.o?", no overall movement":oin?", diffusing in":", diffusing out")+". Carbon dioxide: "+I.c+" inside, "+c+" outside"+(c===I.c?", no overall movement":cout?", diffusing out":", diffusing in")+".");
-      S.append(sv("rect",{x:4,y:4,width:392,height:256,rx:14,fill:"#1B3550"}));txt(S,16,26,"outside the cell",{a:"start",z:15,f:"#D5DEE6"});
-      S.append(sv("circle",{cx:200,cy:135,r:86,fill:"#1F3A33",stroke:"#5FC8D4","stroke-width":6,"stroke-dasharray":"16 7"}));
-      S.append(sv("ellipse",{cx:200,cy:135,rx:34,ry:17,fill:"#E9A050",stroke:ok?"#FFD166":"#8A4A10","stroke-width":ok?5:2}));txt(S,200,166,"mitochondrion",{z:14,f:"#FBE1CC"});
+        S=pic(400,300,"A close-up of the cell membrane, with a space the same size on each side. Oxygen: "+I.o+" inside, "+o+" outside"+(o===I.o?", no overall movement":oin?", diffusing in":", diffusing out")+". Carbon dioxide: "+I.c+" inside, "+c+" outside"+(c===I.c?", no overall movement":cout?", diffusing out":", diffusing in")+".");
+      // inside and outside are the same size, so the counts compare how crowded each side is
+      S.append(sv("rect",{x:4,y:4,width:392,height:256,rx:14,fill:"#1B3550"}));S.append(sv("path",{d:"M18 4 H200 V260 H18 A14 14 0 0 1 4 246 V18 A14 14 0 0 1 18 4 Z",fill:"#1F3A33"}));
+      line(S,200,4,200,260,"#5FC8D4",6,"16 7");txt(S,16,26,"inside the cell",{a:"start",z:15,f:"#D5DEE6"});txt(S,384,26,"outside the cell",{a:"end",z:15,f:"#D5DEE6"});
+      S.append(sv("ellipse",{cx:90,cy:150,rx:34,ry:17,fill:"#E9A050",stroke:ok?"#FFD166":"#8A4A10","stroke-width":ok?5:2}));txt(S,90,181,"mitochondrion",{z:14,f:"#FBE1CC"});
       function dot(x,y,k){if(k==="o")S.append(sv("circle",{cx:x,cy:y,r:7,fill:"#7FD0FF"}));else S.append(sv("rect",{x:x-6,y:y-6,width:12,height:12,fill:"#FF8A5C",transform:"rotate(45 "+x+" "+y+")"}));}
-      var IN=[[160,85],[240,85],[155,190],[200,68],[150,110],[250,110],[200,205],[245,190],[270,160]],OUT=[[30,60],[60,240],[340,50],[372,110],[30,180],[350,230],[90,40],[310,22],[22,120],[100,236],[290,245],[376,180],[60,110],[340,170],[120,24],[280,60],[50,150],[360,140],[80,200],[318,205],[150,246],[250,240],[20,230],[384,24]];
+      var IN=[[40,60],[110,50],[30,225],[160,140],[50,110],[160,220],[100,225],[140,85],[30,170]],OUT=[[290,55],[250,60],[350,95],[330,55],[270,140],[370,140],[320,225],[230,225],[360,190],[300,190],[240,100],[280,240],[370,55],[340,240],[310,100],[260,190],[230,150],[375,240],[300,140],[340,160],[260,235],[225,172],[350,125],[290,95]];
       for(var i=0;i<I.o;i++)dot(IN[i][0],IN[i][1],"o");for(i=0;i<I.c;i++)dot(IN[I.o+i][0],IN[I.o+i][1],"c");
       for(i=0;i<o;i++)dot(OUT[i*2][0],OUT[i*2][1],"o");for(i=0;i<c;i++)dot(OUT[i*2+1][0],OUT[i*2+1][1],"c");
-      if(o!==I.o)arrow(S,oin?72:150,135,oin?150:72,135,"#7FD0FF");if(c!==I.c)arrow(S,cout?250:330,135,cout?330:250,135,"#FF8A5C");
+      if(o!==I.o)arrow(S,oin?245:155,118,oin?155:245,118,"#7FD0FF");if(c!==I.c)arrow(S,cout?155:245,200,cout?245:155,200,"#FF8A5C");
       dot(30,280,"o");txt(S,44,286,"oxygen",{a:"start",z:16});dot(150,280,"c");txt(S,164,286,"carbon dioxide",{a:"start",z:16});
       head(ok?"Energy keeps coming":"Oxygen "+o+" out, "+I.o+" in","glucose + oxygen \u2192 carbon dioxide + water + energy");
-      if(ok)return [true,"The cell can keep releasing energy!","Particles diffuse from where there are more to where there are fewer, so oxygen moves in for respiration and the carbon dioxide it makes moves out."];
+      if(ok)return [true,"The cell can keep releasing energy!","Particles diffuse from where they are more crowded to where they are less crowded, so oxygen moves in for respiration and the carbon dioxide it makes moves out."];
       if(o===I.o)return [false,"Oxygen is even on both sides.","There is no overall movement, so no fresh oxygen reaches the mitochondria."];
-      if(!oin)return [false,"Oxygen is leaving the cell.","There are "+I.o+" oxygen particles inside and only "+o+" outside, so oxygen diffuses out. The mitochondria need it."];
+      if(!oin)return [false,"Oxygen is leaving the cell.","Oxygen is more crowded inside ("+I.o+") than in the same-sized space outside ("+o+"), so it diffuses out. The mitochondria need it."];
       if(c===I.c)return [false,"Oxygen diffuses in.","But carbon dioxide is even on both sides, so the waste does not leave."];
-      return [false,"Oxygen diffuses in.","But there is more carbon dioxide outside ("+c+") than inside ("+I.c+"), so the waste cannot leave."];}}];
+      return [false,"Oxygen diffuses in.","But carbon dioxide is more crowded outside ("+c+") than inside ("+I.c+"), so the waste cannot leave."];}}];
   function start(i){g=i;v={};upd=[];$("c").textContent="";G[i].set();draw();}
   function draw(){
     upd.forEach(function(f){f();});

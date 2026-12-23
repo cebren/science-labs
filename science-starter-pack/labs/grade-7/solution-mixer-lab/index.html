@@ -493,7 +493,7 @@ header h1 .so{color:var(--water)} header h1 .sl{color:var(--pb)}
     </div>
     <div class="model">
       <h4>Model: cut the cube, then race</h4>
-      <label class="field" for="saCuts">Cuts along each edge: <span id="saCutsOut" class="mono">1 piece</span>
+      <label class="field" for="saCuts">Pieces along each edge: <span id="saCutsOut" class="mono">1 piece</span>
         <input type="range" id="saCuts" min="1" max="4" step="1" value="1"></label>
       <div class="svgbox fit"><svg id="saSvg" viewBox="0 0 320 150" role="img" aria-label="A sugar cube cut into smaller cubes"></svg></div>
       <div class="stats">
@@ -770,7 +770,7 @@ header h1 .so{color:var(--water)} header h1 .sl{color:var(--pb)}
       <li><b>M2.K6:</b> "can increase" is taught as true for most solids. Table salt changes very little, and gases such as oxygen and carbon dioxide become less soluble as temperature rises (warm pop, trout and cold water). Crystallization on cooling is included as brief context.</li>
       <li><b>M2.K5:</b> solubility is taught as complete only when it names solute amount, solvent amount and temperature, and as depending on the solvent. Values are rounded reference values in g per 100 g of water (about 100 mL): table salt 36.0, potassium nitrate 31.6, sucrose about 204, baking soda 9.6 at 20 °C; oxygen about 9.1 mg/L at 20 °C. Please spot check against your preferred data book.</li>
       <li><b>M2.K2 and M2.K3:</b> dissolving is distinguished from melting, and mass is conserved on dissolving. Warming is mentioned once as another way to speed dissolving; the draft lists only stirring and surface area. The lab stresses that stirring and surface area change the rate, not the solubility.</li>
-      <li><b>Alberta examples:</b> salt caverns near Fort Saskatchewan made by dissolving underground salt with water, Edmonton road brine and trout in mountain streams are described in general terms only.</li>
+      <li><b>Alberta examples:</b> salt caverns near Fort Saskatchewan made by dissolving underground salt with water, salt brine sprayed on winter roads and trout in mountain streams are described in general terms only.</li>
       <li><b>Lab Bench:</b> Investigation 1 is a simulation built from the reference curves, and the dissolving race times in Lesson 3 are invented; both are labelled as practice data.</li>
     </ul>
   </div>
@@ -1134,7 +1134,7 @@ function crystals(svg, liq, n, seed){
 (function(){
   var ITEMS = [
     {n: "Sugar (sucrose)", v: 204, s: "204 g", t: "Very soluble. About 204 g of sugar dissolves in 100 mL of water at 20 °C. That is twice the mass of the water."},
-    {n: "Table salt", v: 36, s: "36 g", t: "Soluble. About 36 g of salt dissolves in 100 mL of water at 20 °C. Road crews in Edmonton spray salt brine on roads in winter, and saturated brine has about this much salt."},
+    {n: "Table salt", v: 36, s: "36 g", t: "Soluble. About 36 g of salt dissolves in 100 mL of water at 20 °C. Some road crews spray salt water (brine) on roads in winter. A saturated salt solution at 20 °C holds about this much salt."},
     {n: "Potassium nitrate", v: 31.6, s: "31.6 g", t: "Soluble. About 31.6 g dissolves in 100 mL of water at 20 °C. It is very close to salt at this temperature, but very different when hot (Lesson 6)."},
     {n: "Baking soda", v: 9.6, s: "9.6 g", t: "Slightly soluble. Only about 9.6 g dissolves in 100 mL of water at 20 °C."},
     {n: "Chalk", v: 0.0013, s: "≈ 0", t: "Insoluble. Only about a thousandth of a gram of chalk (calcium carbonate) dissolves in 100 mL of water. You would never see it."},
@@ -1252,7 +1252,12 @@ function drawCurves(svg, opts){
       if (a === "stir") msg = "Stirring helps solute dissolve faster, but the amounts do not change. The solubility is the same.";
       if (a === "heat") { if (st.T >= 100) msg = "The water is already at 100 °C."; else { st.T += 10; var after = Math.min(st.g, sol(K, st.T) * st.V / 100); msg = after > before + 0.05 ? "Warmer water has a higher solubility. Some of the solid on the bottom dissolved, so the concentration went up." : "The solubility went up. The solution is now unsaturated, so it could hold more solute."; } }
       if (a === "cool") { if (st.T <= 0) msg = "The water is already at 0 °C."; else { st.T -= 10; var after2 = Math.min(st.g, sol(K, st.T) * st.V / 100); msg = after2 < before - 0.05 ? "Cooler water has a lower solubility. " + fmt(before - after2) + " g came out of solution as crystals. That is crystallization." : "The solubility went down, but the solution still holds all its solute."; } }
-      if (a === "water") { st.V += 50; msg = "Adding water diluted the solution. The same solute is spread through more water, so the concentration dropped. More water can also hold more solute in total."; }
+      if (a === "water") { var cB = before / st.V * 100; st.V += 50; var dA = Math.min(st.g, sol(K, st.T) * st.V / 100), cA = dA / st.V * 100;
+        if (st.g === 0) msg = "There is no solute yet, so there is nothing to dilute. The beaker just holds more water.";
+        else if (dA > before + 0.05 && st.g - dA > 0.05) msg = "More of the solid dissolved into the extra water. The solution is still saturated, so the concentration stayed the same.";
+        else if (dA > before + 0.05 && Math.abs(cA - cB) < 0.05) msg = "All the solid on the bottom dissolved into the extra water. The solution is just saturated, so the concentration stayed the same.";
+        else if (dA > before + 0.05) msg = "All the solid on the bottom dissolved into the extra water. The solute is spread through more water, so the concentration dropped.";
+        else msg = "Adding water diluted the solution. The same solute is spread through more water, so the concentration dropped. More water can also hold more solute in total."; }
       render(msg);
     });
   });

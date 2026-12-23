@@ -345,8 +345,8 @@ svg line.edge{stroke:var(--muted);stroke-width:2}
       box(S,60,206,280,12,"#36536B",{r:6});box(S,60+v.x*56,202,56,20,GOLD,{r:6});txt(S,56,244,"wrist",{a:"start",z:15,f:PALE});txt(S,344,244,"elbow",{a:"end",z:15,f:PALE});
       head(XR[e].charAt(0).toUpperCase()+XR[e].slice(1)+" energy",ok?"a break in the bone":"drawing, not a real X-ray");
       if(ok)return [true,"There is the break!","Dense bone absorbs X-rays and looks white, but X-rays pass through the gap in a broken bone, so the break shows up as a dark line."];
-      if(e===2)return [false,"Too much energy.","X-rays pass through even the bones, so they look faint. The person also gets more radiation than needed."];
-      if(e===0)return [false,"Too little energy.","The soft tissue absorbs most of the X-rays too, so everything looks pale."];
+      if(e===2)return [false,"Too much energy.","X-rays pass through even the bones, so there is little contrast and the bones look faint."];
+      if(e===0)return [false,"Too little energy.","The soft tissue absorbs most of the X-rays too, so everything looks pale. The body absorbs radiation without giving a useful picture."];
       return [false,"Clear white bones.","Both bones are smooth and unbroken here. Keep looking along the arm."];}}];
   function start(i){g=i;v={};upd=[];$("c").textContent="";G[i].set();draw();}
   function draw(){
@@ -1416,7 +1416,7 @@ function drawNet(svg, opts){
 /* ---------- Lesson 7: X-ray viewer ---------- */
 (function(){
   var svg = $("xrSvg"), box = $("xrDetail"), pow = $("xrPow"), brk = $("xrBreak");
-  var P = [null, {name: "low", soft: 0.75, bone: 0.95, t: "Too little energy. Soft tissue absorbs most of the X-rays too, so everything looks pale and the bones are hard to pick out."}, {name: "medium", soft: 0.28, bone: 0.95, t: "Just right. X-rays pass through the soft tissue (grey) but are absorbed by the bones (white), giving clear contrast."}, {name: "high", soft: 0.06, bone: 0.4, t: "Too much energy. X-rays pass through even the bones, so the bones look faint. The person also gets more radiation than needed."}];
+  var P = [null, {name: "low", soft: 0.75, bone: 0.95, t: "Too little energy. Soft tissue absorbs most of the X-rays too, so everything looks pale and the bones are hard to pick out. The body absorbs radiation without giving a useful picture."}, {name: "medium", soft: 0.28, bone: 0.95, t: "Just right. X-rays pass through the soft tissue (grey) but are absorbed by the bones (white), giving clear contrast."}, {name: "high", soft: 0.06, bone: 0.4, t: "Too much energy. X-rays pass through even the bones, so there is little contrast and the bones look faint."}];
   function draw(){
     var p = P[+pow.value], b = brk.value === "1";
     $("xrPowOut").textContent = p.name;
@@ -1536,7 +1536,7 @@ function drawNet(svg, opts){
     ["Together with millions like me, I pull on your bones when you jump.", 2],
     ["My signals travel to your brain when you touch a hot pan.", 0],
     ["Doctors can transplant me to rebuild a person’s blood.", 7],
-    ["I have no special job yet, and one fertilized egg made millions of copies of cells like me early on.", 6],
+    ["I am one of a small group of cells inside an embryo a few days old. I have no special job yet.", 6],
     ["My numbers rise in a blood test when the body fights an infection.", 4]
   ];
   var cur, ansCell = null, ansSpec = null, score = 0, tries = 0, last = -1;

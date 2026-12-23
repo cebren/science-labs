@@ -60,7 +60,7 @@
   function axes(){R(40,12,350,240,"#1B3448",{r:6});T(215,280,"pitch \u2192",{z:14,f:PALE});S.append(sv("text",{x:0,y:0,transform:"translate(26 132) rotate(-90)",style:"font:700 14px/1 'Atkinson Hyperlegible','Segoe UI',sans-serif;text-anchor:middle;fill:"+PALE},"length \u2192"));}
   function dot(p,b,k,w){if(b===0)C(X(p[0]),Y(p[1]),8,"#FFD166",k||INK,w||2);else R(X(p[0])-8,Y(p[1])-8,16,16,"#6FB1F5",{s:k||INK,w:w||2});}
   function test(p,ok){var x=X(p[0]),y=Y(p[1]);if(ok)P("M"+(x-6)+" "+y+"l4 5l8 -10","none",GRN,4);else P("M"+(x-6)+" "+(y-6)+"l12 12m0 -12l-12 12","none",RED,4);}
-  var LB=[[7.6,3.1,0],[6.8,3.9,0],[7.3,4.3,1],[6.2,3.3,0],[3.6,6.0,1],[4.3,5.4,0],[4.8,6.1,1],[3.9,4.9,1]],TR=[0,0,0,0,1,1,1,1];
+  var LB=[[7.6,3.1,0],[6.8,3.9,1],[7.3,4.3,1],[6.2,3.3,0],[3.6,6.0,1],[4.3,5.4,1],[4.8,6.1,1],[3.9,4.9,1]],TR=[0,0,0,0,1,1,1,1];
   var G=[
    {q:"Can you teach a machine to sort? Give it labelled bird calls until it names at least 9 of 10 mystery calls.",set:function(){v.a=0;v.b=0;acts(["Add a chickadee call","Add a nuthatch call"],"Training calls",function(i){if(i)v.b++;else v.a++;},function(i){return i?v.b>=6:v.a>=6;});},
     draw:function(){var tr=[],i,n=0;for(i=0;i<v.a;i++)tr.push([CK[i][0],CK[i][1],0]);for(i=0;i<v.b;i++)tr.push([NU[i][0],NU[i][1],1]);n=TE.filter(function(t){return vote(tr,t)===t[2];}).length;
@@ -75,8 +75,8 @@
     draw:function(){var tr=LB.map(function(l,i){return [l[0],l[1],v.f[i]?1-l[2]:l[2]];}),w=tr.filter(function(t,i){return t[2]!==TR[i];}).length,n=TE.filter(function(t){return vote(tr,t)===t[2];}).length;
       pic("Eight numbered training calls. The labels are: "+list(tr.map(function(t,i){return (i+1)+" "+(t[2]?"nuthatch":"chickadee");}))+".");axes();tr.forEach(function(t,i){dot(t,t[2]);T(X(t[0])+14,Y(t[1])+6,String(i+1),{a:"start",z:17});});C(52,28,7,GOLD);T(64,33,"chickadee",{a:"start",z:14});R(146,21,14,14,BLU);T(166,33,"nuthatch",{a:"start",z:14});
       head(n+" of 10 mystery calls correct",cnt(v.f)+" switched");
-      if(!w)return [true,"The data is clean!","Calls from the same bird cluster together, so a wrong label stands out. Wrong labels teach wrong patterns."];
-      return [false,cnt(v.f)?w>2?"That made more mistakes.":"Something is still out of place.":"The labels do not fit the pattern.",w>2?"Switch that one back. It was already sitting with its own group.":"Which call sits in one group but has the other bird's label?"];}},
+      if(!w)return [true,"The data is clean!","Two wrong labels side by side outvoted the right ones, so the sorter missed 4 mystery calls. Now it gets all 10. Wrong labels teach wrong patterns."];
+      return [false,cnt(v.f)?w>2?"That made more mistakes.":"Something is still out of place.":"The labels do not fit the pattern.",w>2?"Switch that one back. It was already sitting with its own group.":"Look back at Challenge 1: where do chickadee calls sit? Which calls there have the other bird's label?"];}},
    {q:"Now write the rule yourself: one cut-off pitch. Get at least 9 of 10 calls right.",set:function(){v.c=3;step("Calls above this pitch are chickadees","c",3,8,.5);},
     draw:function(){var c=v.c,n=TE.filter(function(t){return (t[0]>c?0:1)===t[2];}).length;pic("Ten calls and a cut-off line at pitch "+c+". The rule gets "+n+" right.");axes();R(X(c),12,390-X(c),240,GOLD,{o:.14});L(X(c),12,X(c),252,GOLD,4,"8 6");TE.forEach(function(t){dot(t,t[2]);if((t[0]>c?0:1)!==t[2])C(X(t[0]),Y(t[1]),16,"none",RED,4);});T(378,32,"rule says chickadee",{a:"end",z:14,f:GOLD});
       head(n+" of 10 correct","red rings are mistakes");

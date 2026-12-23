@@ -52,18 +52,18 @@
   function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
   var GOLD="#FFD166",PALE="#D5DEE6",INK="#12263A",RED="#F0764F",GRN="#5CC48A",BLU="#6FB1F5",GREY="#7C8F9E",BRN="#A9774B";
   var TS=["Read the thermometers","Hold a cold plate above","Turn off the burner","Boil off the water and see what is left"];
-  var RS=[["100 \u00b0C","drops to 17 \u00b0C by itself"],["water drops","no drops"],["bubbles stop","still bubbles, no burner"],["nothing left","a new white solid"]];
+  var RS=[["100 \u00b0C","drops to 17 \u00b0C by itself"],["water drops","no drops"],["bubbles stop","still bubbles, no burner"],["nothing left","a solid that won't fizz"]];
   function beaker(x,lev,c){P("M"+x+" 70L"+x+" 210L"+(x+110)+" 210L"+(x+110)+" 70","none",PALE,4);R(x+3,210-lev,104,lev-2,c);}
   var G=[
    {q:"Is it a chemical change? Prove it. Both beakers bubble, but only one is making something new.",set:function(){v.t=rep(4,false);v.c=-1;v.l=-1;acts(TS,"Tests",function(i){v.t[i]=true;v.l=i;},function(i){return v.t[i];});note("The chemical change is in");pick(["Beaker A","Beaker B"],"Your answer","c");},
     draw:function(){var t=v.t,l=v.l,i;pic("Beaker A sits on a burner. Beaker B holds a fizzing tablet. "+(l>-1?"Last test: "+TS[l]+". A: "+RS[l][0]+". B: "+RS[l][1]+".":"No tests yet."));beaker(50,100,"#4C9BD6");beaker(240,100,"#4C9BD6");for(i=0;i<16;i++){if(!t[2])C(62+rn(i,1)*86,118+rn(i,2)*84,5,"none","#fff",2);C(252+rn(i,3)*86,118+rn(i,4)*84,3.5,"none","#fff",2);}E(295,204,18,6,"#fff");if(!t[2])P("M105 250q-18 -14 0 -34q18 20 0 34Z",RED);R(80,248,50,8,GREY);
       T(105,40,"A",{z:24});T(295,40,"B",{z:24});if(l>-1){T(105,62,RS[l][0],{z:14,f:GOLD});T(295,62,RS[l][1],{z:14,f:GOLD});}T(105,284,"water on a burner",{z:14,f:PALE});T(295,284,"water and a tablet",{z:14,f:PALE});
       head(cnt(t)+" of 4 tests done",v.c<0?"no answer yet":"you say beaker "+"AB"[v.c]);
-      if(v.c===1&&cnt(t)>=2)return [true,"You proved it!","B makes gas without heating, cools by itself and leaves a new solid. A only turns water into water vapour. More clues make a stronger case."];
+      if(v.c===1&&cnt(t)>=2)return [true,"You proved it!","B makes gas without heating, cools by itself and leaves a solid that is not the tablet any more. A only turns water into water vapour. More clues make a stronger case."];
       if(v.c===1)return [false,"Maybe. Can you prove it?","One clue is not proof. Collect at least two."];
       if(v.c===0)return [false,"Check what is in those bubbles.","When the gas from A touches a cold plate, it turns back into water. Was anything new made?"];
       if(l<0)return [false,"Both have bubbles.","Bubbles alone cannot tell you. Run some tests."];
-      return [false,["A is hot from the burner. B got colder with no help.","The gas from A is water vapour. The gas from B is something else.","A needs heat to keep bubbling. B does not.","The water in A is all gone. B left something behind."][l],cnt(t)<2?"That is one clue. Get another.":"You have enough clues to decide."];}},
+      return [false,["A is hot from the burner. B got colder with no help.","The gas from A is water vapour. The gas from B is something else.","A needs heat to keep bubbling. B does not.","The water in A is all gone. B left a white solid that does not fizz in water, so it is not the tablet any more."][l],cnt(t)<2?"That is one clue. Get another.":"You have enough clues to decide."];}},
    {q:"Vinegar and baking soda weigh 120 g before they mix. Show that the mass is still 120 g after.",set:function(){v.t=[false];v.m=0;togs(["Seal the bag"],"Seal","t");acts(["Mix them","Clean up and start again"],"Reaction",function(i){v.m=i?0:v.t[0]?2:1;},function(i){return i?!v.m:!!v.m;});},
     draw:function(){var m=v.m,s=v.t[0],w=m===1?114:120,p=m===2,i;if(m===2&&!s){w=114;}pic("A bag on a scale. It reads "+w+" grams.");P(p&&s?"M130 90Q90 150 120 196L280 196Q310 150 270 90Z":"M140 90L128 196L272 196L260 90Z","#CFE6F5",PALE,3,.9);R(s?128:140,s?80:88,s?144:120,s?12:4,s?GRN:PALE,{r:4});P("M126 170L274 170L276 194L124 194Z","#E9D9A8");
       if(m)for(i=0;i<14;i++)C(142+rn(i,1)*116,104+rn(i,2)*78,5,"none","#fff",2);if(m&&!s)for(i=0;i<9;i++)C(140+rn(i,3)*120,14+rn(i,4)*66,6,"none",GOLD,2);

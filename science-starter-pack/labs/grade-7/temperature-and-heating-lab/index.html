@@ -354,8 +354,8 @@ svg .ring{fill:transparent;stroke:transparent}
       P("M0 230Q200 180 400 230L400 300L0 300Z","#2C6E9E");var ice=r/60*180;P("M"+(200-ice)+" "+(206+ice*ice*.0007)+"Q200 "+(192-ice*.02)+" "+(200+ice)+" "+(206+ice*ice*.0007)+"L"+(200+ice)+" "+(226+ice*ice*.0005)+"Q200 214 "+(200-ice)+" "+(226+ice*ice*.0005)+"Z","#fff");C(40,40,26,GOLD);
       A(66,60,150,190,GOLD,16);T(76,44,"100 in",{f:GOLD,a:"start"});A(170,190,230,70,"#fff",Math.max(3,r/6));T(236,50,r+" reflected");A(330,195,330,92,RED,12);T(396,78,"70 leave",{a:"end",f:"#FFB9A3"});T(200,278,a+" absorbed",{z:20});
       head(d?(d>0?"Earth is warming":"Earth is cooling"):"Earth is in balance",a+" absorbed, 70 leaving");
-      if(!d)return [true,"The budget balances!","70 units absorbed and 70 units leaving, so the temperature holds steady. About 30 of every 100 units are reflected on the real Earth."];
-      return [false,d<0?"Earth absorbs less than it gives off.":"Earth absorbs more than it gives off.",d<0?"Bright snow and ice reflect a lot of sunlight. What happens with less of it?":"Darker ground and water soak up sunlight. Reflect a little more."];}}];
+      if(!d)return [true,"The budget balances!","70 units absorbed and 70 units leaving, so the temperature holds steady. About 30 of every 100 units are reflected on the real Earth. In this puzzle the 70 units leaving stay fixed, so you see the effect of reflection alone. A real Earth that cooled would also give off less infrared and settle at a new, colder balance."];
+      return [false,d<0?"Earth absorbs less than it gives off.":"Earth absorbs more than it gives off.",d<0?"Bright snow and ice reflect a lot of sunlight. A real Earth would cool until it gave off less infrared, and settle at a colder balance. Here the 70 units leaving stay fixed. What happens with less reflection?":"Darker ground and water soak up sunlight. Here the 70 units leaving stay fixed. Reflect a little more."];}}];
   function start(i){g=i;v={};upd=[];$("c").textContent="";G[i].set();draw();}
   function draw(){
     upd.forEach(function(f){f();});

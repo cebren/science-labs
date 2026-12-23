@@ -68,12 +68,12 @@
       T(176,200,v.a+"\u00b0",{a:"end",z:17});T(224,200,v.a+"\u00b0",{a:"start",z:17});head("In at "+v.a+"\u00b0, out at "+v.a+"\u00b0","the law of reflection");
       if(ok)return [true,"Direct hit!","The angle out always equals the angle in. The law tells you what will happen every time, but not why."];
       return [false,v.a<50?"The beam passes above the star.":"The beam passes below the star.","The star sits at 50\u00b0 from the dashed line. What does the law say about the angle in?"];}},
-   {q:"Skater A pushes skater B with 40 N. How hard does B push back? Set the push that Newton's third law describes.",set:function(){v.f=0;v.d=0;step("Push from B on A","f",0,80,10,function(x){return x+" N";});pick(["Toward A","Away from A"],"Direction","d");},
+   {q:"Skater A pushes skater B with 40 N. How hard does B push on A? Set the push that Newton's third law describes.",set:function(){v.f=0;v.d=0;step("Push from B on A","f",0,80,10,function(x){return x+" N";});pick(["Toward A","Away from A"],"Direction","d");},
     draw:function(){var f=v.f,ok=f===40&&v.d===0;pic("Skater A pushes right with 40 newtons. Skater B pushes "+(v.d?"right":"left")+" with "+f+" newtons.");R(0,230,400,70,"#DCEEF7");
       function sk(x,c,l,s){C(x,100,16,"#F2C7A5");R(x-18,118,36,62,c,{r:12});L(x-8,178,x-12,226,GREY,9);L(x+8,178,x+12,226,GREY,9);L(x-20,230,x+20,230,GREY,5);L(x,136,x+s*42,138,c,10);T(x,160,l,{z:20});}
       sk(140,"#D9487D","A",1);sk(260,"#4C8DF0","B",-1);A(262,60,262+40*1.6,60,"#D9487D",8);T(330,40,"40 N on B",{z:15,f:"#F7A9C6"});if(f){if(v.d===0)A(138,60,138-f*1.6,60,"#4C8DF0",8);else A(74,60,74+f*1.6,60,"#4C8DF0",8);}T(72,40,f+" N on A",{z:15,f:BLU});
-      head(ok?"Equal and opposite":f+" N back",v.d?"away from A":"toward A");
-      if(ok)return [true,"40 N, the other way!","When A pushes on B, B pushes back on A with an equal force in the opposite direction. That is a law, so it happens every time."];
+      head(ok?"Equal and opposite":f+" N on A",v.d?"away from A":"toward A");
+      if(ok)return [true,"40 N, the other way!","Forces always come in pairs. While A pushes on B, B pushes on A at the same time with an equal force in the opposite direction. Neither push causes the other. That is a law, so it happens every time."];
       if(v.d)return [false,"Check the direction.","If you push on a wall, which way does the wall push on you?"];
       return [false,f<40?"That is too small.":"That is too big.","The law says the two forces are equal."];}},
    {q:"Books say cells have 48 chromosomes. A better method finds 46. When should scientists change the fact?",set:function(){v.o=0;v.n=0;v.c=false;v.m="";acts(["Count again the old way","Another lab uses the better way","Change the fact now"],"What scientists do",function(i){if(i===0){v.o++;v.m="old";}if(i===1){v.n++;v.m="new";}if(i===2){v.c=v.n>=5;v.m="ask";}},function(i){return v.c||i===0&&v.o>=4||i===1&&v.n>=6;});},

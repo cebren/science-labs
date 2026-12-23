@@ -281,7 +281,7 @@ footer .wrap{padding-block:18px 28px;font-size:.84rem;color:var(--muted);display
       if(st<3&&i%2===0)L(X,y,X,y-60,"#2B2522",5);if(st===1){herb(X-6,y);herb(X+6,y);}if(st===2){shrub(X,y);if(i%2)tree(X+12,y,34);}
       if(st===3)tree(X,y,i%3?64:52,i%3?"":"con");if(st===4)tree(X,y,i%2?90:80,i%2?"":"con");if(st===5)tree(X,y,i%5===2?80:104,i%5===2?"":"con");}}
   function rock(st,x,y,w){R(x,y,w,16,"#8A939B");for(var i=0;i<Math.round(w/34);i++){var X=x+16+i*34;E(X,y-3,15,8,"#A9B2B9");if(st>0){C(X-4,y-9,4,"#C9CF6A");E(X+7,y-7,6,3,"#5E9E4A");}if(st>1)herb(X,y-6,"#fff");if(st>2)shrub(X,y-4);if(st>3&&i%2)tree(X,y,st>4?90:50,"con");}}
-  var P4=[["Habitat destruction",[.6,.6,.6,.65,.6]],["Pollution",[.6,.9,.8,.7,.5]],["Invasive species",[.9,.95,.8,.9,.5]],["Climate change",[.7,.85,.9,.85,.9]]],GR=[["amphibians",6],["waterbirds",22],["wetland plants",16],["insects",14],["fish",9]];
+  var P4=[["Habitat destruction",[.6,.6,.6,.65,.6]],["Pollution",[.6,.9,.8,.7,.5]],["Invasive species",[.9,.95,.8,.9,.5]],["Climate change",[.7,.85,.9,.85,.9]]],GR=[["amphibians",6],["waterbirds",22],["wetland plants",16],["insects",14],["fish",4]];
   var G=[
    {q:"What grows back first after a fire? Put the forest's comeback in order.",set:function(){order(ST,[3,1,0,5,2,4]);},
     draw:function(){var o=v.o,i,w=-1;for(i=0;i<6;i++)if(o[i]!==i){w=i;break;}
@@ -311,9 +311,9 @@ footer .wrap{padding-block:18px 28px;font-size:.84rem;color:var(--muted);display
       head(rec===null?"More than 55 years to recover":rec+" years to recover","lowest health: "+Math.round(h0)+" percent");
       if(rec!==null&&rec<=10)return [true,"It bounced back in "+rec+" years!","More species means more backups. Some survive, some seeds wait in the soil, and others can fill the empty jobs."];
       return [false,"Still too slow.",b===1?"With so few species there are not many backups. What happens with more?":"The climb got steeper and the drop got smaller. Keep adding species."];}},
-   {q:"Four pressures are pushing on this wetland. You can take away two. Keep at least 45 of its 67 species.",set:function(){v.t=[false,false,false,false];togs(P4.map(function(p){return "Stop "+p[0].toLowerCase();}),"Pressures to take away","t",2);},
+   {q:"Four pressures are pushing on this wetland. You can take away two. Keep at least 45 of its 62 species.",set:function(){v.t=[false,false,false,false];togs(P4.map(function(p){return "Stop "+p[0].toLowerCase();}),"Pressures to take away","t",2);},
     draw:function(){var tot=0,i,n=GR.map(function(q,j){var x=q[1];P4.forEach(function(p,a){if(!v.t[a])x*=p[1][j];});x=Math.round(x);tot+=x;return x;});
-      pic("Bars for five groups of wetland species. "+list(GR.map(function(q,j){return n[j]+" of "+q[1]+" "+q[0];}))+". Total "+tot+" of 67.");
+      pic("Bars for five groups of wetland species. "+list(GR.map(function(q,j){return n[j]+" of "+q[1]+" "+q[0];}))+". Total "+tot+" of 62.");
       for(i=0;i<5;i++){var y=20+i*54;T(20,y+14,GR[i][0],{a:"start"});R(150,y-4,GR[i][1]*8.4,28,"#36536B",{r:5});R(150,y-4,n[i]*8.4,28,GRN,{r:5});T(150+GR[i][1]*8.4+8,y+16,n[i]+" of "+GR[i][1],{a:"start",z:14,f:PALE});}
       head(tot+" species left","goal: 45 or more");var c=cnt(v.t);
       if(tot>=45)return [true,tot+" species keep their home!","Pressures add up, so taking away the two strongest ones helps every group at once."];
@@ -1559,7 +1559,7 @@ var QUIZ = [
   ["A rancher fences cattle away from a creek and plants willows on its banks. Which intervention is this?", ["Protecting water resources", "Species relocation", "Selective harvesting", "Controlled burning"], "Keeping banks stable and the water clean protects water resources."],
   ["Why do forest managers sometimes use controlled burning?", ["To reduce dead fuel and renew habitat in a planned, safe way", "To clear land for parking lots", "To get rid of all trees permanently", "To add pollution to the air on purpose"], "Planned fires lower the risk of large wildfires and renew habitat."],
   ["Which practice leaves most trees standing while still harvesting wood?", ["Selective harvesting", "Clear-cutting", "Reforestation", "Wildfire risk reduction"], "Selective harvesting cuts only some trees."],
-  ["A wetland had 65 species in 2000 and 39 in 2020. What is the percent change?", ["−40%", "−26%", "+40%", "−60%"], "(39 − 65) ÷ 65 × 100 = −26 ÷ 65 × 100 = −40%."]
+  ["A different wetland had 65 species in 2000 and 39 in 2020. What is the percent change?", ["−40%", "−26%", "+40%", "−60%"], "(39 − 65) ÷ 65 × 100 = −26 ÷ 65 × 100 = −40%."]
 ];
 (function(){
   var area = $("quizArea"), round, idx, score;
