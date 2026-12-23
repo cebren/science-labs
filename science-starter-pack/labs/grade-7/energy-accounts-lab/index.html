@@ -1063,7 +1063,7 @@ function fmtJ(j){
   function ask(){
     var e0 = data[0].e, e1 = data[1].e, lost1 = e0 - e1;
     var Qs = [
-      {q: "How much energy did the " + ball.label.toLowerCase() + " get when it was lifted " + H.label + " before the drop? (weight " + ball.w + " N)", o: [fmt(e0, 2) + " J", fmt(e0 * 2, 2) + " J", fmt(ball.w, 2) + " J", fmt(H.h, 2) + " J"], why: "W = F × d = " + ball.w + " N × " + H.h + " m = " + fmt(e0, 2) + " J."},
+      {q: "How much energy did the " + ball.label.toLowerCase() + " get when it was lifted " + H.label + " before the drop? (weight " + ball.w + " N)", o: [fmt(e0, 2) + " J", fmt(e0 * 2, 2) + " J", fmt(e0 / 2, 2) + " J", fmt(H.h, 2) + " J"], why: "W = F × d = " + ball.w + " N × " + H.h + " m = " + fmt(e0, 2) + " J."},
       {q: "How much energy left the ball during the first bounce?", o: [fmt(lost1, 2) + " J", fmt(e1, 2) + " J", fmt(e0, 2) + " J", "0 J"], why: "Energy out = " + fmt(e0, 2) + " J − " + fmt(e1, 2) + " J = " + fmt(lost1, 2) + " J."},
       {q: "Where did the energy that left the ball go?", o: ["It warmed the ball and floor a little and made the sound of the bounce.", "It was destroyed when the ball hit the floor.", "It turned into extra rubber in the ball.", "It stayed in the ball for later."], why: "Energy is never destroyed. It left the system (the ball) and spread into the surroundings as heating and sound."},
       {q: "Which bounce transferred the most joules out of the ball?", o: ["The first bounce", "The last bounce", "All bounces lost the same amount", "None of them lost energy"], why: "Each bounce keeps the same fraction of the height, so the biggest loss in joules happens first, when the ball has the most energy."}
@@ -1072,7 +1072,7 @@ function fmtJ(j){
     clear(box); clear(opts); $("b3Fb").textContent = "";
     box.appendChild(el("span", {"class": "tagline"}, "Analyze the data"));
     box.appendChild(el("p", null, Q.q));
-    var order = shuffle(Q.o.map(function(t, i){ return {t: t, r: i === 0}; })), bs = [];
+    var order = shuffle(Q.o.filter(function(t, i){ return Q.o.indexOf(t) === i; }).map(function(t, i){ return {t: t, r: i === 0}; })), bs = [];
     order.forEach(function(o){
       var b = el("button", {type: "button"}, o.t);
       b.addEventListener("click", function(){

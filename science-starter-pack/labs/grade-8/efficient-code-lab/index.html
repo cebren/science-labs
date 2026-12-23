@@ -1356,8 +1356,10 @@ function logLine(box, text, cls){ var d = el("div", cls ? {"class": cls} : null,
       out = "“" + (a === "w" ? "five" : "5") + "5”";
       note = "Join always treats the values as text and sticks them together. The result is a string, not a number.";
     } else if (a === "n" && b === "n") { out = "10"; note = "Both values are numbers, so adding works: 5 + 5 = 10."; }
-    else if (a === "w") { out = "error (or 0)"; note = "“five” is text, not a number. Adding it gives an error in many languages. Some block tools quietly use 0, which hides the bug."; }
-    else { out = "10 or an error"; note = "It depends on the language. Many block tools turn the text “5” into the number 5 and give 10. Python gives an error for 5 + “5”. Store numbers as numbers to be safe."; }
+    else if (a === "w" && b === "n") { out = "5, “five5” or an error"; note = "“five” is text, not a number. Some block tools quietly treat “five” as 0, so the answer is 5 and the bug is hidden. JavaScript joins them to “five5”, and Python gives an error."; }
+    else if (a === "w") { out = "5 or “five5”"; note = "“five” is text, not a number. Block tools may give 5 (five counted as 0). Python and JavaScript join the text to “five5”."; }
+    else if (a === "s" && b === "s") { out = "10 or “55”"; note = "Many block tools turn both into numbers and give 10. Python and JavaScript join them and give “55”."; }
+    else { out = "10, “55” or an error"; note = "It depends on the language. Many block tools give 10, JavaScript joins them to “55”, and Python gives an error. Store numbers as numbers to be safe."; }
     detail($("l6Out"), (op === "add" ? av + " + " + bv : "join " + av + " " + bv) + "  →  " + out, [note]);
   }
   chipGroup($("l6Op"), [{label: "Add (+)"}, {label: "Join"}], "", function(o, i){ op = i ? "join" : "add"; run(); }, 0);

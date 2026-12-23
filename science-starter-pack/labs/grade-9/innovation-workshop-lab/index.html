@@ -1020,7 +1020,7 @@ window.addEventListener("hashchange", function(){ showTab(location.hash.slice(1)
   function drawHist(){
     var t = $("ds-hist"); clear(t);
     var hr = el("tr"); ["Version", "Comfort", "Cost", "Access", "Energy", "Criteria met"].forEach(function(h){ hr.appendChild(el("th", null, h)); }); t.appendChild(hr);
-    var base = el("tr"); ["Old shelter", "2", "$0", "No", "0", "1 of 4"].forEach(function(v){ base.appendChild(el("td", null, v)); }); t.appendChild(base);
+    var base = el("tr"); ["Old shelter", "2", "$0", "No", "0", "2 of 4"].forEach(function(v){ base.appendChild(el("td", null, v)); }); t.appendChild(base);
     store.ds.hist.forEach(function(h, i){ var tr = el("tr"); ["Version " + (i + 1), String(h.comfort), "$" + h.cost.toLocaleString("en-CA"), h.acc ? "Yes" : "No", String(h.energy), h.met + " of 4"].forEach(function(v){ tr.appendChild(el("td", null, v)); }); t.appendChild(tr); });
   }
   function out(msg, ok){ var o = $("ds-out"); o.hidden = false; o.className = "feedback " + (ok ? "ok" : "no"); o.textContent = msg; }

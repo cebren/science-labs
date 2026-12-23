@@ -61,7 +61,7 @@
       C(sx,sy,22,GOLD);C(ex,ey,13,"#6FB1F5");C(vx,vy,9,"#F0D9A0","#fff",2);T(sx+30,sy+5,"Sun",{a:"start",f:GOLD,z:15});T(ex+20,ey+6,"Earth",{a:"start",f:BLU,z:15});T(vx+(vx>=130?14:-14),vy-10,"Venus",{a:vx>=130?"start":"end",z:14});
       R(270,80,126,140,"#0B1722",{r:10,s:PALE,w:2});var sz=m?44-30*(Math.hypot(vx-ex,vy-ey)/200):30;ven(333,140,Math.max(14,sz),f,vx<130);T(333,208,"in a telescope",{z:14,f:PALE});
       head(f<.15?"Venus looks dark":f<.45?"Venus looks like a crescent":f<.7?"Venus looks about half lit":"Venus looks nearly full",m?"heliocentric model":"geocentric model");
-      if(m&&f>=.8)return [true,"That is what Galileo saw!","Venus can go behind the Sun only if both planets orbit the Sun. It took many people, over hundreds of years, to build the full case that Earth moves."];
+      if(m&&f>=.8)return [true,"That is what Galileo saw!","Venus can look nearly full only if it orbits the Sun and sometimes goes behind it. That ruled out Ptolemy's model. Proving that Earth itself moves took more people and more evidence, up to the first measurement of stellar parallax in 1838."];
       if(!m)return [false,"Only crescents here.","In this model Venus always stays between Earth and the Sun, so its lit side faces away from us. Try every spot, or try the other model."];
       return [false,"Not full yet.","Move Venus to the far side of the Sun."];}},
    {q:"Newton imagined a cannon on a very tall mountain. Launch the ball so it orbits Earth.",set:function(){v.s=5;step("Launch speed","s",4,12,1,function(x){return x+" km/s";});},

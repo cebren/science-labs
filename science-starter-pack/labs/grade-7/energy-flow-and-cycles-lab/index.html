@@ -1406,7 +1406,9 @@ function predictWeb(R, mode){
     var R = sel.value, mode = $("fwMode").value;
     res = predictWeb(R, mode);
     var keys = Object.keys(res.eff);
-    var others = WEB_IDS.filter(function(k){ return k !== R && k !== "decomp" && !res.eff[k]; });
+    var changed = keys.concat([R]);
+    function linked(a, b){ return WEB[a].eats.indexOf(b) > -1 || WEB[b].eats.indexOf(a) > -1; }
+    var others = WEB_IDS.filter(function(k){ return k !== R && k !== "decomp" && !res.eff[k] && !changed.some(function(j){ return linked(k, j); }); });
     target = keys.length && (Math.random() < 0.85 || !others.length) ? pick(keys) : pick(others);
     answered = false;
     var map = {}; map[R] = mode === "remove" ? "gone" : "sel"; web.mark(map);
@@ -1429,7 +1431,7 @@ function predictWeb(R, mode){
       web.mark(map);
       var ul = $("fwEffects"); ul.innerHTML = "";
       var order = Object.keys(res.eff);
-      if (truth === "none") { var li0 = el("li", null, WEB[target].full + ": not directly connected to the change, so the model expects little change. Effects can still spread further in real ecosystems."); ul.appendChild(li0); }
+      if (truth === "none") { var li0 = el("li", null, WEB[target].full + ": the model only follows effects two links away, so it expects little change. Real effects can spread further."); ul.appendChild(li0); }
       order.forEach(function(k){ var li = el("li", {"class": res.eff[k]}); li.appendChild(el("b", null, (res.eff[k] === "up" ? "▲ " : "▼ ") + WEB[k].full + ": ")); li.appendChild(document.createTextNode(res.why[k])); ul.appendChild(li); });
       ul.appendChild(el("li", null, "Decomposers: still feed on dead matter from every level. A sudden die-off would give them extra food for a while."));
     });
