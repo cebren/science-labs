@@ -128,7 +128,7 @@ textarea{width:100%;min-height:7em;resize:vertical}
 @media (max-width:480px){.barrow{grid-template-columns:6.5em minmax(0,1fr) 2.6em}}
 
 /* data table */
-.tablebox{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:6px 10px}
+.tablebox{position:relative;overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:6px 10px}
 .dt{width:100%;border-collapse:collapse;font-size:.88rem;min-width:520px}
 .dt th,.dt td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:right;font-variant-numeric:tabular-nums}
 .dt th:first-child,.dt td:first-child{text-align:left}
@@ -537,7 +537,7 @@ header h1 .wa{color:var(--water)}
 <section class="panel" id="bench" role="tabpanel" aria-labelledby="t-bench" hidden>
   <div class="panel-head">
     <h2>Lab Bench</h2>
-    <p>Four investigations. Solve the boot room problem with a full design loop, put algorithm steps in order, compare solutions for universal design, and audit a real kind of user interaction.</p>
+    <p>Five investigations. Solve the boot room problem with a full design loop, put algorithm steps in order, compare solutions for universal design, audit a real kind of user interaction, and then use the design steps yourself to build a paper tower.</p>
   </div>
 
   <article class="bench-card">
@@ -561,7 +561,7 @@ header h1 .wa{color:var(--water)}
         <ul class="log" id="bLog"></ul>
       </div>
     </div>
-    <div class="worked"><b>Worked example.</b> Round 1: hooks at 150 cm, three classes at once. Time 9 min. The kindergarten buddy and the student using a wheelchair cannot reach the hooks. Round 2: lower the hooks to 120 cm and add a bench. Reach is fixed, but time is still 8 min. Round 3: let in two classes at a time (a process change). Time drops to 5 min. Each round tested one or two changes, so the team could tell what helped.</div>
+    <div class="worked"><b>Worked example.</b> Round 1: hooks at 150 cm, three classes at once. Time 9 min. The kindergarten buddy cannot reach the hooks, and the student using a wheelchair has no room to turn. Round 2: lower the hooks to 120 cm and add a bench. The kindergarten buddy can now reach and sit, but time is still 8 min and the wheelchair user still has no room to turn. Round 3: let in two classes at a time (a process change). Time drops to 5 min, but only 2 of 5 users are served. Round 4: add a clear walkway and boot trays. Now 4 of 5 users are served. Round 5: add picture and name labels. All 5 users are served in 3.5 min, so the goal is met. Each round tested one or two changes, so the team could tell what helped.</div>
     <p class="note">The tester uses a simple made-up model. Real testing would time real students.</p>
   </article>
 
@@ -569,7 +569,7 @@ header h1 .wa{color:var(--water)}
     <span class="step eyebrow">Investigation 2 · Write an algorithm</span>
     <div class="codes"><span class="code">CS3.K4</span><span class="code">CS3.S1</span></div>
     <h3>Put the steps in order</h3>
-    <p>An algorithm only works if its steps are clear and in the right order. You get a random task with its steps mixed up. Move steps up or down, then check.</p>
+    <p>An algorithm only works if its steps are clear and in a working order. You get a random task with its steps mixed up. Move steps up or down, then check. Some steps can trade places, but a step that depends on another one must come after it.</p>
     <div class="worked"><b>Worked example: making a phone call on speaker.</b> 1. Unlock the phone. 2. Open the phone app. 3. Enter the number. 4. Tap call. 5. Tap the speaker button. Step 5 can only come after step 4 because the speaker button appears during a call. Look for steps that depend on other steps.</div>
     <p class="mono hint" id="algTitle"></p>
     <ol class="seq" id="algList"></ol>
@@ -599,6 +599,43 @@ header h1 .wa{color:var(--water)}
     <ul class="audit" id="auList"></ul>
     <div class="row"><button class="btn" id="auCheck" type="button">Check my audit</button></div>
     <div class="detail" id="auFb" aria-live="polite"></div>
+  <article class="bench-card">
+    <span class="step eyebrow">Investigation 5 · Hands-on design challenge</span>
+    <div class="codes"><span class="code">CS3.S1</span><span class="code">CS3.K2</span></div>
+    <h3>Paper tower challenge</h3>
+    <p>This unit is about structures and simple machines. Now work in a small team and use all five design steps yourselves to solve a real structures problem. Plan for about two classes.</p>
+    <p><b>The challenge:</b> build a tower from paper and tape that stands on its own and holds a 250 g load at least 30 cm above the desk for 10 seconds. Use as little paper as you can.</p>
+    <div class="two">
+      <div class="model">
+        <h4>Materials</h4>
+        <ul>
+          <li>10 sheets of scrap paper (letter size)</li>
+          <li>1 m of masking tape</li>
+          <li>Scissors</li>
+          <li>Ruler or metre stick</li>
+          <li>A 250 g load, such as metal washers in a small paper cup</li>
+          <li>Balance or kitchen scale to check the load</li>
+          <li>Timer</li>
+        </ul>
+        <p class="note">Safety: carry scissors with the points down. Add the load gently, and keep hands and feet clear in case the tower falls.</p>
+      </div>
+      <div class="model">
+        <h4>Planning sheet: one page, five steps</h4>
+        <ol>
+          <li><b>Identify the problem.</b> Write a “How might we…?” question. List the criteria (height, load, time) and the constraints (only paper and tape).</li>
+          <li><b>Research.</b> Test the paper. Stand a flat sheet, a folded strip and a rolled tube on end, and press down gently on each. Which one holds up best? Look at photos of real towers and bridges for shapes that repeat, such as triangles and wide bases.</li>
+          <li><b>Brainstorm.</b> Sketch at least five different tower ideas without judging them. Then choose one and write why.</li>
+          <li><b>Plan and develop a prototype.</b> Draw your chosen tower with measurements, then build it.</li>
+          <li><b>Test and refine.</b> Add the load and time 10 seconds. Make one change, then test again.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="worked"><b>What to record.</b> Make a table with one row for each test: test number, change made, height (cm), held for 10 s (yes or no), and where it bent or fell. Do at least two tests. Circle one place where a test sent your team back to an earlier step. That is a loop back.</div>
+    <p><b>Think about it.</b></p>
+    <ol>
+      <li>Which change made the biggest difference to your tower? Why do you think it worked?</li>
+      <li>Name one step your team looped back to. What did the test teach you?</li>
+    </ol>
   </article>
 </section>
 
@@ -1102,23 +1139,31 @@ var PRINCIPLES = [
 /* ---------- Bench 2: algorithm order ---------- */
 (function(){
   var TASKS = [
-    {t: "Check out a book at the library kiosk", s: ["Walk to the kiosk.", "Tap “Borrow a book”.", "Scan your library card.", "Scan the barcode on the book.", "Check the screen for the due date.", "Take your receipt and the book."]},
-    {t: "Turn on captions for a class video", s: ["Open the video.", "Press pause.", "Open the settings menu.", "Choose “Captions”.", "Pick the language.", "Press play."]},
-    {t: "Get ready for winter recess", s: ["Put on snow pants.", "Put on boots.", "Put on your jacket.", "Zip the jacket.", "Put on your hat.", "Put on your mitts."]},
-    {t: "Test a boot room prototype", s: ["Choose what you will measure.", "Set up the prototype.", "Time students getting ready.", "Ask users what worked.", "Record the results.", "Decide what to change next."]},
-    {t: "Make the school website easier to read", s: ["Open the page settings.", "Turn on high contrast.", "Increase the text size.", "Preview the page.", "Ask a user to try it.", "Save the changes."]}
+    {t: "Check out a book at the library kiosk", s: ["Walk to the kiosk.", "Tap “Borrow a book”.", "Scan your library card.", "Scan the barcode on the book.", "Check the screen for the due date.", "Take your receipt and the book."],
+     r: [[0, 1, "You have to be at the kiosk to tap its screen."], [1, 2, "The kiosk asks for your card after you choose “Borrow a book”."], [2, 3, "The kiosk needs to know who you are before it lends you a book."], [3, 4, "The due date shows only after the book is scanned."], [4, 5, "The receipt prints once the loan is done and the due date is shown."]]},
+    {t: "Turn on captions for a class video", s: ["Open the video.", "Press pause.", "Open the settings menu.", "Choose “Captions”.", "Pick the language.", "Press play."],
+     r: [[0, 1, "You can only pause a video that is open."], [0, 2, "The settings menu is part of the open video player."], [2, 3, "“Captions” is inside the settings menu."], [3, 4, "You pick the caption language after you choose “Captions”."], [1, 5, "Play comes after pause, or the video was never paused."], [4, 5, "Set up the captions before you press play, so you do not miss anything."]]},
+    {t: "Get ready for winter recess", s: ["Put on snow pants.", "Put on boots.", "Put on your jacket.", "Zip the jacket.", "Put on your hat.", "Put on your mitts."],
+     r: [[0, 1, "Snow pants go on first, so the pant legs can go over the boot tops."], [2, 3, "You cannot zip a jacket that is not on yet."], [1, 5, "It is hard to do up boots with mitts on."], [3, 5, "It is hard to zip a jacket with mitts on."], [4, 5, "Put your hat on while your fingers are still free."]]},
+    {t: "Test a boot room prototype", s: ["Choose what you will measure.", "Set up the prototype.", "Time students getting ready.", "Ask users what worked.", "Record the results.", "Decide what to change next."],
+     r: [[0, 2, "Decide what to measure before the test, or you will not know what to time."], [1, 2, "The prototype has to be set up before students can use it."], [2, 3, "Users can only say what worked after they have tried it."], [3, 4, "Record the results once you have the times and what users said."], [4, 5, "Look at the recorded results before you decide what to change."]]},
+    {t: "Make the school website easier to read", s: ["Open the page settings.", "Turn on high contrast.", "Increase the text size.", "Preview the page.", "Ask a user to try it.", "Save the changes."],
+     r: [[0, 1, "High contrast is in the page settings."], [0, 2, "Text size is in the page settings."], [1, 3, "Preview after you make the changes, so you can see them."], [2, 3, "Preview after you make the changes, so you can see them."], [3, 4, "Check the preview yourself before you ask a user to try it."], [4, 5, "Save after the user test, in case the user finds something to fix first."]]}
   ];
+  // Each rule [a, b, why] means step a must come before step b. Any order that keeps every rule works.
+  function nm(i){ return task.s[i].replace(/\.$/, "").replace(/“/g, "‘").replace(/”/g, "’"); }
+  function broken(o){ return task.r.filter(function(q){ return o.indexOf(q[0]) > o.indexOf(q[1]); }); }
   var task, order, ti = -1;
   function newTask(){
     var n; do { n = rint(0, TASKS.length - 1); } while (n === ti && TASKS.length > 1); ti = n; task = TASKS[n];
-    do { order = shuffle(task.s.map(function(x, i){ return i; })); } while (order.every(function(x, i){ return x === i; }));
+    do { order = shuffle(task.s.map(function(x, i){ return i; })); } while (!broken(order).length);
     $("algFb").textContent = ""; render();
   }
-  function render(marks){
+  function render(bad){
     $("algTitle").textContent = "Task: " + task.t;
     var L = $("algList"); clear(L);
     order.forEach(function(si, i){
-      var li = el("li"); if (marks) li.className = si === i ? "good" : "badpos";
+      var li = el("li"); if (bad) li.className = bad.some(function(q){ return q[0] === si || q[1] === si; }) ? "badpos" : "good";
       li.appendChild(el("span", {"class": "n"}, String(i + 1)));
       li.appendChild(el("span", null, task.s[si]));
       var mv = el("span", {"class": "mv"});
@@ -1135,10 +1180,10 @@ var PRINCIPLES = [
     var f = dir === "up" ? btns[0] : btns[1]; if (f && !f.disabled) f.focus(); else if (btns[0]) (btns[0].disabled ? btns[1] : btns[0]).focus();
   }
   $("algCheck").addEventListener("click", function(){
-    var right = order.filter(function(x, i){ return x === i; }).length;
-    render(true);
-    $("algFb").className = "fb " + (right === order.length ? "ok" : "no");
-    $("algFb").textContent = right === order.length ? "All " + right + " steps in order. This algorithm would work every time." : right + " of " + order.length + " steps are in the right place. Look for a step that must happen before another one.";
+    var bad = broken(order), q = bad[0];
+    render(bad);
+    $("algFb").className = "fb " + (bad.length ? "no" : "ok");
+    $("algFb").textContent = !bad.length ? "All " + order.length + " steps are in a working order. This algorithm would work every time. More than one order can work, as long as each step comes after the steps it depends on." : "Not yet. “" + nm(q[0]) + "” has to come before “" + nm(q[1]) + "”. " + q[2] + (bad.length > 1 ? " " + (bad.length - 1) + " more " + (bad.length === 2 ? "rule is" : "rules are") + " broken." : "");
   });
   $("algNew").addEventListener("click", newTask);
   newTask();
@@ -1486,12 +1531,12 @@ var LONG = [
 (function(){
   var rows = [
     ["CS3.K1", "Design thinking is an innovative approach to solving problems.", "Learn: Lesson 1 (How might we builder). Sort It: which design step. Quiz, Flashcards, Written Review short answer 1."],
-    ["CS3.K2", "Design processes are iterative, often collaborative, and include\n• identifying the problem\n• researching\n• brainstorming solutions\n• planning and developing a prototype\n• testing and refining", "Learn: Lesson 2 (design loop with test results). Lab Bench: Investigation 1 (iteration log). Sort It: which design step. Quiz, Flashcards, Written Review short answers 2 to 4, extended 1."],
+    ["CS3.K2", "Design processes are iterative, often collaborative, and include\n• identifying the problem\n• researching\n• brainstorming solutions\n• planning and developing a prototype\n• testing and refining", "Learn: Lesson 2 (design loop with test results). Lab Bench: Investigation 1 (iteration log), Investigation 5 (team design challenge with a recorded loop back). Sort It: which design step. Quiz, Flashcards, Written Review short answers 2 to 4, extended 1."],
     ["CS3.K3", "Solutions can address needs, wants, or problems and can be products, processes, or services.", "Learn: Lesson 3 (solution grid). Lab Bench: Investigation 3. Sort It: product, process or service. Quiz, Flashcards, Written Review short answer 5."],
     ["CS3.K4", "Design processes can be supported by computational thinking, which includes\n• decomposition\n• pattern recognition\n• abstraction\n• algorithms", "Learn: Lesson 4 (four tools on the boot room problem). Lab Bench: Investigation 2 (algorithm order, randomized). Sort It: which thinking tool. Quiz, Flashcards, Written Review short answer 6, extended 4."],
     ["CS3.K5", "User interaction, such as a user interface, should be considered when designing solutions.", "Learn: Lesson 5 (self-checkout screen builder). Lab Bench: Investigation 4. Quiz, Flashcards, Written Review short answer 7."],
     ["CS3.K6", "Universal design considers users’ diverse needs and abilities and can support design processes and accessibility.", "Learn: Lessons 5 and 6 (who does it help, seven principles). Lab Bench: Investigations 1, 3 and 4. Sort It: universal or add-on. Quiz, Flashcards, Written Review short answers 8 and 9, extended 3."],
-    ["CS3.S1", "Solve a problem, using design processes.", "Lab Bench: Investigation 1 (boot room prototype tester with worked example) and Investigation 2. Learn: Lesson 2. Written Review extended 1."],
+    ["CS3.S1", "Solve a problem, using design processes.", "Lab Bench: Investigation 1 (boot room prototype tester with worked example), Investigation 2 and Investigation 5 (hands-on paper tower design challenge with a five-step planning sheet). Learn: Lesson 2. Written Review extended 1."],
     ["CS3.S2", "Discuss solutions that incorporate universal design.", "Learn: Lesson 6. Lab Bench: Investigation 3 (decision matrix and discussion). Written Review short answer 9, extended 3."],
     ["CS3.S3", "Evaluate the use of universal design in a user interaction.", "Lab Bench: Investigation 4 (universal design audit of three interactions). Learn: Lesson 5. Written Review extended 2."]
   ];

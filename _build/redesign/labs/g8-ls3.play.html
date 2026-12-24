@@ -92,8 +92,8 @@
       box(S,60,206,280,12,"#36536B",{r:6});box(S,60+v.x*56,202,56,20,GOLD,{r:6});txt(S,56,244,"wrist",{a:"start",z:15,f:PALE});txt(S,344,244,"elbow",{a:"end",z:15,f:PALE});
       head(XR[e].charAt(0).toUpperCase()+XR[e].slice(1)+" energy",ok?"a break in the bone":"drawing, not a real X-ray");
       if(ok)return [true,"There is the break!","Dense bone absorbs X-rays and looks white, but X-rays pass through the gap in a broken bone, so the break shows up as a dark line."];
-      if(e===2)return [false,"Too much energy.","X-rays pass through even the bones, so they look faint. The person also gets more radiation than needed."];
-      if(e===0)return [false,"Too little energy.","The soft tissue absorbs most of the X-rays too, so everything looks pale."];
+      if(e===2)return [false,"Too much energy.","X-rays pass through even the bones, so there is little contrast and the bones look faint."];
+      if(e===0)return [false,"Too little energy.","The soft tissue absorbs most of the X-rays too, so everything looks pale. The body absorbs radiation without giving a useful picture."];
       return [false,"Clear white bones.","Both bones are smooth and unbroken here. Keep looking along the arm."];}}];
   function start(i){g=i;v={};upd=[];$("c").textContent="";G[i].set();draw();}
   function draw(){

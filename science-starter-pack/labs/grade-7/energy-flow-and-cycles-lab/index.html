@@ -312,7 +312,7 @@ footer .wrap{padding-block:18px 28px;font-size:.84rem;color:var(--muted);display
       return [false,"Only "+c+" kJ reaches the hawk.",a+" kJ in the grasses gives "+b+" kJ in the mice, and then "+c+" kJ in the hawk. Add more grass."];}},
    {q:"Follow one carbon atom. Send it from the air into a hare, then to the forest floor, then back to the air.",set:function(){v.at="air";v.p=["air"];
       acts(["Photosynthesis","Eating","Respiration","Decomposition"],"Move the carbon atom by",function(i){var a=v.at,n=null;v.last=MV[i][0];
-        if(i===0&&a==="air")n="plant";if(i===1&&a==="plant")n="hare";if(i===2&&(a==="plant"||a==="hare"))n="air";if(i===3)n=a==="soil"?"air":a==="air"?null:"soil";
+        if(i===0&&a==="air")n="plant";if(i===1&&a==="plant")n="hare";if(i===2&&(a==="plant"||a==="hare"||a==="soil"))n="air";if(i===3)n=a==="soil"?"air":a==="air"?null:"soil";
         v.no=!n;if(n){v.at=n;v.p.push(n);}});},
     draw:function(){pic("A carbon loop with the air at the top, an aspen on the left, a hare on the right and the forest floor below. The carbon atom is in: "+PL[v.at][2]+".");
       A(150,55,95,112,"#4F6B82",4);A(150,150,248,150,"#4F6B82",4);A(318,190,250,238,"#4F6B82",4);A(200,235,200,63,"#4F6B82",4);
@@ -320,10 +320,10 @@ footer .wrap{padding-block:18px 28px;font-size:.84rem;color:var(--muted);display
       var q=PL[v.at];C(q[0]+54,q[1]-16,15,"#22282E",GOLD,3);T(q[0]+54,q[1]-10,"C",{z:16});
       var s=v.p,n=s.length,i=s.lastIndexOf("hare"),ok=i>-1&&s[i+1]==="soil"&&s[i+2]==="air";
       head("The carbon is in the "+(v.at==="air"?"air":PL[v.at][2]),(n-1)+(n===2?" move":" moves")+" so far");
-      if(ok)return [true,"Around the loop!","Photosynthesis, eating and decomposition carried the same atom all the way around. Matter cycles, so that atom can be used again."];
+      if(ok)return [true,"Around the loop!",v.last==="Respiration"?"Fungi and bacteria respire and release the carbon as CO\u2082. Photosynthesis, eating and decomposers carried the same atom all the way around. Matter cycles, so that atom can be used again.":"Photosynthesis, eating and decomposition carried the same atom all the way around. Matter cycles, so that atom can be used again."];
       if(v.no)return [false,v.last+" cannot happen here.",v.at==="air"?"The carbon is in CO\u2082 in the air. What do producers do with CO\u2082?":v.at==="hare"?"The carbon is part of the hare. Droppings and dead animals are broken down on the forest floor.":v.at==="soil"?"Fungi and bacteria are at work on the forest floor.":"The carbon is in the aspen's sugar. How could it get into a hare?"];
       if(n===1)return [false,"The carbon is part of CO\u2082 in the air.","Which process builds it into an aspen leaf?"];
-      if(v.last==="Respiration")return [false,"Breathed out as CO\u2082.","That is a real path for carbon, but it skipped the forest floor. Go around again."];
+      if(v.last==="Respiration")return s[n-2]==="soil"?[false,"Back in the air as CO\u2082.","Fungi and bacteria respired it, but this atom came from the aspen, so it missed the hare. Go around again."]:[false,"Breathed out as CO\u2082.","That is a real path for carbon, but it skipped the forest floor. Go around again."];
       if(v.at==="plant")return [false,"Now it is sugar in an aspen.","How does it get into the hare?"];
       if(v.at==="hare")return [false,"Now it is part of the hare.","Which process moves it to the forest floor?"];
       if(v.at==="soil")return [false,"Now it is on the forest floor.",s[n-2]==="hare"?"Fungi and bacteria can send it back to the air. Which process is that?":"It came from the aspen, so it missed the hare. Send it back to the air and try again."];

@@ -84,15 +84,15 @@
       if(t===4)return w?[true,"Four sex cells, all different!","Swapping pieces gave each cell its own mix of DNA, and splitting twice left each one with 2 chromosomes, half of the parent cell\u2019s 4."]:[false,"Four cells, but only two kinds.","Cells 1 and 2 match, and so do cells 3 and 4. What could the paired chromosomes trade before the first split? Press a step to try again."];
       if(v.m)return [false,"Not yet.",v.m];
       return t===0?[false,"This cell has 2 matching pairs.","Each pair has one chromosome from each parent. What happens first?"]:t===1?[false,"Copied, just like in mitosis.","Now find each chromosome\u2019s match."]:t===2?(w?[false,"Look at the tips.","Orange chromosomes now carry teal pieces, and teal ones carry orange pieces. Time to split."]:[false,"Matching chromosomes are side by side.","They touch. What can they do before they separate?"]):[false,"The pairs have separated.","Each cell has 2 chromosomes, but each one is still doubled."];}},
-   {q:"A canola body cell has 38 chromosomes. Make two sex cells that join to give a seed exactly 38.",set:function(){v.a=0;v.b=0;
-      ["pollen","ovule"].forEach(function(n,k){var p=k?"b":"a";set(["Mitosis in the "+n,"Meiosis in the "+n],"Division in the "+n,function(i){v[p]=i;},function(i){return v[p]===i;});});},
+   {q:"A canola body cell has 38 chromosomes. Make two sex cells that join so the fertilized egg, which grows into the embryo inside the seed, gets exactly 38.",set:function(){v.a=0;v.b=0;
+      ["Anther (pollen)","Ovule"].forEach(function(n,k){var p=k?"b":"a";$("c").append(el("b",null,n));set(["Sex cell made by mitosis","Sex cell made by meiosis"],n+": how the sex cell is made",function(i){v[p]=i;},function(i){return v[p]===i;});});},
     draw:function(){var a=v.a?19:38,b=v.b?19:38,n=a+b,S=pic(400,250,"A sex cell with "+a+" chromosomes from pollen joins a sex cell with "+b+" from an ovule. The fertilized egg has "+n+" chromosomes. A canola body cell has 38.");
       [[90,a,"from pollen"],[310,b,"from the ovule"]].forEach(function(q){circ(S,q[0],56,20+q[1]*.55,CELL,MEM,4);txt(S,q[0],64,q[1],{z:26});txt(S,q[0],118,q[2],{z:16,f:PALE});});
       txt(S,200,66,"+",{z:36});line(S,128,128,174,150,PALE,3);line(S,272,128,226,150,PALE,3);
       circ(S,200,172,34,CELL,n===38?GOLD:MEM,4);txt(S,200,181,n,{z:28,f:n===38?GOLD:"#fff"});
       box(S,40,220,320,16,"#24405A",{r:4});box(S,40,220,n*4,16,n===38?GOLD:"#FF8A5C",{r:4});line(S,192,214,192,242,"#fff",3);txt(S,252,205,"canola: 38",{a:"start",z:15,f:PALE});
       head(a+" + "+b+" = "+n,"chromosomes in the fertilized egg");
-      return n===38?[true,"19 + 19 = 38!","Meiosis halves the chromosome number, so when two sex cells join, the seed gets a full set and a new mix of DNA."]
+      return n===38?[true,"19 + 19 = 38!","Meiosis halves the chromosome number, so when two sex cells join, the fertilized egg, which grows into the embryo inside the seed, gets a full set of 38 and a new mix of DNA."]
        :n===76?[false,"76 is double a canola body cell.","Mitosis keeps all 38 chromosomes in each new cell. The sex cells need fewer."]
        :[false,n+" is still too many.","One sex cell has half the chromosomes, but the other still has all 38."];}}];
   function start(i){g=i;v={};upd=[];$("c").textContent="";G[i].set();draw();}

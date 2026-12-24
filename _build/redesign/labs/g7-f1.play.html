@@ -46,12 +46,13 @@
   function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
   function rep(n,x){var a=[];while(n-->0)a.push(x);return a;}
   function cnt(a){return a.filter(Boolean).length;}
+  function nf(x){return String(x).replace(/\B(?=(\d{3})+(?!\d))/g,"\u00a0");}
   function head(n,f){$("n").textContent=n;$("f").textContent=f;}
   function list(a){return a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];}
   function rn(i,k){var x=Math.sin(i*127.1+(k||1)*311.7)*43758.5453;return x-Math.floor(x);} // steady scatter for dots
   function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
   var GOLD="#FFD166",PALE="#D5DEE6",INK="#12263A",RED="#F0764F",GRN="#5CC48A",BLU="#6FB1F5",GREY="#7C8F9E",BRN="#A9774B";
-  var D=[["Flat beam",.018],["Deep beam",.06],["Truss",.145],["Arch",.12]],LD=[["Snow",9000],["Wind",3000],["Own weight",40000],["People and furniture",4000]],AN=[[20,57],[45,24],[90,10]];
+  var D=[["Flat beam",.018],["Deep beam",.06],["Truss",.145],["Arch",.12]],LD=[["Snow",70000],["Wind",15000],["Own weight",500000],["People and furniture",20000]],AN=[[20,57],[45,24],[90,10]];
   var G=[
    {q:"How much weight can your bridge hold? Build one that holds 8 kg with 24 sticks or fewer.",set:function(){v.d=0;v.n=12;pick(D.map(function(d){return d[0];}),"Bridge design","d");step("Craft sticks","n",12,24,4);},
     draw:function(){var n=v.n,cap8=Math.round(D[v.d][1]*Math.pow(n,1.3)*10)/10,ok=cap8>=8,i,y=120,w=n/3.2,m="#D9A566";pic(D[v.d][0]+" made of "+n+" sticks between two tables. It holds "+cap8+" kilograms.");
@@ -79,11 +80,12 @@
       if(b>0)return [false,"This is the usual bend.","The middle sags, so the top is squeezed and the bottom is stretched. How could you make the ends droop?"];
       return [false,"No bend at all.","The weights sit right over the supports, so they push straight down through the bar."];}},
    {q:"Some loads are always on this house. Others come and go. Take off every load that can go away.",set:function(){v.t=[false,false,false,false];togs(LD.map(function(x){return "Take off: "+x[0].toLowerCase();}),"Loads to take off","t");},
-    draw:function(){var t=v.t,s=0;LD.forEach(function(x,i){if(!t[i])s+=x[1];});pic("A house. Loads still on it: "+(list(LD.filter(function(_,i){return !t[i];}).map(function(x){return x[0].toLowerCase();}))||"none")+".");
+    draw:function(){var t=v.t,s=0;LD.forEach(function(x,i){if(!t[i]&&i!==1)s+=x[1];});pic("A house. Loads still on it: "+(list(LD.filter(function(_,i){return !t[i];}).map(function(x){return x[0].toLowerCase();}))||"none")+".");
       R(0,240,400,14,"#EAF4FB");if(!t[2]){P("M90 130L200 60L310 130Z","#B4473A");R(110,130,180,110,"#F7E3B0");}else{P("M90 130L200 60L310 130Z","none",GREY,3);R(110,130,180,110,"none",{s:GREY,w:3});}
       if(!t[0]){P("M86 128L200 54L314 128L300 128L200 70L100 128Z","#fff");A(200,8,200,46,"#fff",6);T(214,26,"snow",{a:"start"});}if(!t[1]){A(6,170,96,170,BLU,7);T(8,156,"wind",{a:"start",f:BLU});}
       if(!t[3]){C(160,190,10,"#7A4A2B");R(150,202,20,30,RED,{r:5});R(200,204,70,30,"#4A6FA5",{r:6});A(186,140,186,184,"#7A4A2B",5);}if(!t[2]){A(130,244,130,284,GOLD,7);A(270,244,270,284,GOLD,7);T(200,278,"own weight",{f:GOLD});}
-      head(s+" N on the ground","forces are measured in newtons");
+      // wind pushes sideways, so it is not part of the downward push on the ground
+      head(nf(s)+" N down on the ground",t[1]?"forces are measured in newtons":"plus "+nf(LD[1][1])+" N of wind pushing sideways");
       if(t[2])return [false,"Now there is no house!","A structure cannot get rid of its own weight. Put that load back."];
       if(cnt(t)===3)return [true,"Only the permanent load is left!","The house's own weight never goes away. Snow, wind, people and furniture change, so designers must plan for the biggest ones."];
       return [false,cnt(t)?"That one can come and go.":"All four loads are on.","Is there another load that could be gone on a calm summer day in an empty house?"];}},

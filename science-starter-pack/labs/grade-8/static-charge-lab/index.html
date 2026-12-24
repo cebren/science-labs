@@ -998,7 +998,7 @@ function fillSelect(s, idx){ SERIES.forEach(function(m, i){ var o = el("option",
   }
   function reach(){
     if (busy) return;
-    var q = charge(), gap = q * 0.12; // made-up mm per unit
+    var q = charge(), gap = q * 0.12, wasDry = dry; // made-up mm per unit
     var end = q >= 4 ? 405 - Math.max(6, q * 2.2) : 404;
     function finish(){
       busy = false;
@@ -1011,7 +1011,9 @@ function fillSelect(s, idx){ SERIES.forEach(function(m, i){ var o = el("option",
         ], "Discharge");
       } else {
         scene(end, false, 0);
-        detail($("sparkOut"), "No spark you can feel", [q === 0 ? "You had no extra charge to lose." : "Your small charge flowed away quietly when you touched the knob. Damp air had already carried most of it off.", "Try a dry winter day and more steps."]);
+        detail($("sparkOut"), "No spark you can feel", wasDry
+          ? [q === 0 ? "You had no extra charge to lose." : "Your small charge flowed away when you touched the knob. It was too small to make a spark you can feel.", q === 0 ? "Take some steps across the carpet first." : "Take more steps."]
+          : [q === 0 ? "You had no extra charge to lose." : "Your small charge flowed away quietly when you touched the knob. Damp air had already carried most of it off.", "Try a dry winter day and more steps."]);
       }
       $("chgBar").style.width = "0%"; $("chgOut").textContent = "0";
     }

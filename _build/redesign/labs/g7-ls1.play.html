@@ -75,12 +75,13 @@
       return [false,"Low competition, but look at the birds.","Match each warbler to the place it is suited to."];}},
    {q:"Keep the hares and willows in balance for ten years. How many lynx does this forest need?",set:function(){v.l=0;step("Lynx in the forest","l",0,10,1);},
     draw:function(){var l=v.l,h=40,w=90,H=[h],W=[w],y,f;for(y=0;y<10;y++){f=Math.min(1,w/40);h=clamp(h+.25*h*f-.3*h*(1-f)-l*3*h/(h+30),0,200);w=clamp(w+.25*w*(1-w/110)+3-.16*h,0,100);H.push(h);W.push(w);}
-      var en=h<12?"nohare":Math.min.apply(0,W)<30?"nowil":"ok";pic("After ten years with "+l+" lynx there are "+Math.round(h)+" hares and willow cover is "+Math.round(w)+" percent.");
+      var en=h<20?"nohare":Math.min.apply(0,W)<30?"nowil":h>60||Math.min.apply(0,W)<70?"grow":"ok";pic("After ten years with "+l+" lynx there are "+Math.round(h)+" hares and willow cover is "+Math.round(w)+" percent.");
       L(40,30,40,240,PALE,2);L(40,240,385,240,PALE,2);var a="",b="";for(y=0;y<=10;y++){a+=(y?"L":"M")+(40+y*34)+" "+(240-H[y]*1);b+=(y?"L":"M")+(40+y*34)+" "+(240-W[y]*1.6);}P(b,"none",GRN,5);P(a,"none",GOLD,5);T(50,24,"willows",{a:"start",f:GRN});T(130,24,"hares",{a:"start",f:GOLD});T(384,262,"10 years",{a:"end",z:14,f:PALE});
       for(y=0;y<l;y++){C(50+y*34,284,8,"#C9A27A");P("M"+(43+y*34)+" 280l1 -12l7 6l7 -6l1 12","#C9A27A");}
-      head(en==="ok"?"In balance":en==="nohare"?"The hares are gone":"The willows are eaten down",l+" lynx");
+      head(en==="ok"?"In balance":en==="nohare"?"The hares are gone":en==="grow"?"The hares keep climbing":"The willows are eaten down",l+" lynx");
       if(en==="ok")return [true,"Ten years in balance!","The lynx keep the hares from eating all the willows, and there are still enough hares to feed the lynx. In real forests both rise and fall in a cycle."];
       if(en==="nohare")return [false,"Too many lynx.","The hares are almost gone, so soon the lynx will have no food."];
+      if(en==="grow")return [false,"Still too many hares.","The hares go up every year and the willows keep shrinking. That is not balance yet. Add another lynx."];
       return [false,l?"Still too many hares.":"With no lynx, the hares boom.","Then they eat up the willows, which are their winter food. Add a predator."];}},
    {q:"A drought is about to push this ecosystem. Give it enough species to roll back to normal.",set:function(){v.s=4;step("Number of species","s",4,40,4);},
     draw:function(){var s=v.s,d=20+s*4,ok=d>=130,i;pic("A ball in a bowl. With "+s+" species the bowl is "+(ok?"deep and the ball rolls back.":"shallow and the ball rolls out."));

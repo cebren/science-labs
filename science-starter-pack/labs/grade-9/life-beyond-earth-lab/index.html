@@ -292,7 +292,7 @@ footer .credit a{color:var(--g9);font-weight:700}
       head(hot?"The oceans boil":cold?"The oceans freeze":"Oceans, clouds and rain",d+" AU from the star");
       if(!hot&&!cold)return [true,"Just right!","A brighter star has a habitable zone farther out. For this star it runs from about 2.1 to 3.7 AU. It is a good start, but life needs more than distance."];
       return [false,hot?"Still too hot.":"Now it is too cold.",hot?"This star gives off much more energy than the Sun. Move farther out.":"You passed the zone. Move back in."];}},
-   {q:"You cannot see this planet, but its star dims by 1 percent. How big is the planet?",set:function(){v.r=2;step("Planet width, compared with Earth","r",1,14,1,function(x){return x+"\u00d7";});},
+   {q:"You cannot see this planet, but its star, which is the same size as the Sun, dims by 1 percent. How big is the planet?",set:function(){v.r=2;step("Planet width, compared with Earth","r",1,14,1,function(x){return x+"\u00d7";});},
     draw:function(){var r=v.r,dip=Math.pow(r*6371/696000,2)*100,ok=r===11,R0=62,pr=Math.max(1.5,R0*r*6371/696000);pic("A planet "+r+" times as wide as Earth crosses its star. The light dips by "+dip.toFixed(2)+" percent.");stars(18);C(200,80,R0,GOLD);C(184,92,pr,INK);
       R(20,164,360,100,"#0B1722",{r:8});var y=function(p){return 184+p*42;};L(20,y(1),380,y(1),GOLD,2,"6 5");T(30,y(1)+16,"measured: 1 percent",{a:"start",z:13,f:GOLD});P("M30 "+y(0)+"L130 "+y(0)+"L152 "+y(dip)+"L248 "+y(dip)+"L270 "+y(0)+"L370 "+y(0),"none",ok?GRN:BLU,4);T(200,284,"brightness of the star over time",{z:14,f:PALE});
       head("Dip: "+dip.toFixed(2)+" percent",r+(r===1?" time":" times")+" as wide as Earth");
@@ -398,7 +398,7 @@ footer .credit a{color:var(--g9);font-weight:700}
       <div class="codes"><span class="code">SP2.K2</span><span class="code">SP2.S2</span></div>
       <h3>The habitable zone</h3>
       <p>The <b>habitable zone</b> is the range of distances from a star where a planet with enough air could have liquid water on its surface. Closer in, water boils away. Farther out, it freezes.</p>
-      <p>A brighter star has a habitable zone farther out. A dim red dwarf has one tucked in close. Scientists estimate the middle of the zone with a simple rule, using the star's brightness compared with the Sun (its <b>luminosity</b>, L):</p>
+      <p>A brighter star has a habitable zone farther out. A dim red dwarf has one tucked in close. Scientists estimate the edges of the zone with a simple rule, using the star's brightness compared with the Sun (its <b>luminosity</b>, L):</p>
       <div class="formula">zone edges ≈ 0.95 × √L to 1.67 × √L &nbsp; (in AU)</div>
       <p>One <b>astronomical unit</b> (AU) is the distance from Earth to the Sun, about 150 million km.</p>
       <p class="note">Being in the zone is a starting point, not a promise. Mars sits near the outer edge, but its air is too thin to hold liquid water at the surface today. Moons such as Europa are far outside the zone but may hide oceans warmed from inside.</p>
@@ -1233,7 +1233,7 @@ var DECKS = [
     ["Reads layers in an old Mars lake bed", 2, "Rocks and their history are geology."],
     ["Measures the dip in starlight as a planet crosses", 3, "Starlight and orbits are astronomy and physics."],
     ["Tests how tardigrades survive drying out", 0, "How an animal survives is biology."],
-    ["Works out which gases absorb certain colours of light", 1, "How gases interact with light is chemistry (and physics)."],
+    ["Mixes gases in a lab to copy Titan's air and sees which new molecules form", 1, "Making new molecules from gases is chemistry."],
     ["Chooses a landing site on an ancient river delta", 2, "Geologists pick sites where water once flowed."],
     ["Calculates the habitable zone of a red dwarf", 3, "Star brightness and distance are astronomy and physics."],
     ["Spots a rock mineral that only forms in water", 2, "Minerals are read by geologists."],

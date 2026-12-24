@@ -76,7 +76,7 @@
       head(m?"It melted!":RT[k],m?"now it is magma":k?"changed, but still solid":"the parent rock");
       if(m)return [false,"Too hot. It melted.","Melted rock cools into igneous rock. Turn the heat down one step."];
       if(k===3)return [true,"Gneiss!","The minerals grew again in light and dark bands while the rock stayed solid. Shale became slate, then schist, then gneiss."];
-      if(v.h!==v.p)return [false,v.h>v.p?"Plenty of heat, not enough squeeze.":"Plenty of squeeze, not enough heat.","It takes both. The rock is only as changed as the weaker one lets it be."];
+      if(v.h!==v.p)return [false,v.h>v.p?"Plenty of heat, not enough squeeze.":"Plenty of squeeze, not enough heat.","Shale needs both heat and pressure to become gneiss. Heat lets new minerals grow, and pressure lines them up in bands."];
       return [false,k?"It is "+RT[k].toLowerCase()+" now.":"It is still shale.","Raise the heat and the pressure together."];}},
    {q:"Mystery mineral! It is clear and glassy. Test it, then decide what it is.",set:function(){v.t=rep(4,false);v.b=-1;acts(["Scratch it with a fingernail","Scratch it with a steel nail","Rub it on a streak tile","Hold a magnet to it"],"Tests",function(i){v.t[i]=true;v.l=i;},function(i){return v.t[i];});note("I think it is");pick(["Quartz (hardness 7)","Calcite (hardness 3)","Mica (hardness 2.5)"],"Your answer","b");},
     draw:function(){var t=v.t,r=[["Fingernail (2.5)","no scratch"],["Steel nail (5.5)","it scratches"],["Streak","white"],["Magnet","does not stick"]],i;pic("Test results so far: "+(list(r.filter(function(_,i){return t[i];}).map(function(x){return x[0]+", "+x[1];}))||"none")+".");

@@ -81,16 +81,17 @@
       if(bal)return [false,"Check the division.","79 g \u00f7 10 cm\u00b3 is not "+BL[v.b][1]+" g/cm\u00b3."];
       if(v.b>-1)return [false,"A guess is not enough here.","All three metals can look grey. Balance the pans first, then use the density."];
       return [false,m<79?"The block is still heavier.":"Now the masses are heavier.",m<79?"Add masses to the right pan.":"Take the last mass off and try a smaller one."];}},
-   {q:"This flask holds water and ethanol mixed together. Set the burner so the ethanol boils but the water does not.",set:function(){v.t=20;step("Temperature in the flask","t",20,120,10,function(x){return x+" \u00b0C";});},
-    draw:function(){var t=v.t,e=t>=80,w=t>=100;pic("A flask at "+t+" degrees joined by a cool tube to a beaker. "+(w?"Both liquids are boiling.":e?"Only ethanol is boiling.":"Nothing is boiling."));
+   {q:"This flask holds water and ethanol mixed together. Set the burner so the vapour is mostly ethanol, not mostly water.",set:function(){v.t=20;step("Temperature in the flask","t",20,120,10,function(x){return x+" \u00b0C";});},
+    draw:function(){var t=v.t,e=t>=90,w=t>=100;pic("A flask at "+t+" degrees joined by a cool tube to a beaker. "+(w?"The mixture boils hard and the vapour has lots of water in it.":e?"The mixture boils and the vapour is mostly ethanol.":"Nothing is boiling."));
       P("M80 60L80 130A60 60 0 1 0 120 130L120 60Z","#23435A",PALE,3);P("M45 170A60 60 0 0 0 155 170A60 60 0 0 1 45 170Z","#4C9BD6");E(100,190,54,40,"#4C9BD6");var i;for(i=0;i<8;i++)C(62+rn(i,5)*76,176+rn(i,6)*38,5,i%2?"#F6C85F":"#BFE3FF");
       P("M100 60L100 36L190 36L320 150","none",PALE,8);P("M190 36L320 150","none","#6FB1F5",3);T(280,82,"cool tube",{a:"start",z:14,f:PALE});P("M290 170L290 250L355 250L355 170","#1B3448",PALE,3);
-      if(e){for(i=0;i<5;i++)C(100+(i%2?6:-6),140-i*20,5,"#F6C85F");if(w)for(i=0;i<5;i++)C(100+(i%2?-3:9),132-i*20,5,"#BFE3FF");R(293,w?195:220,59,w?53:28,"#F6C85F",{r:3});if(w)R(293,205,59,43,"#BFE3FF",{r:3,o:.75});}
+      if(e){for(i=0;i<5;i++)C(100+(i%2?6:-6),140-i*20,5,i===2?"#BFE3FF":"#F6C85F");if(w)for(i=0;i<5;i++)C(100+(i%2?-3:9),132-i*20,5,"#BFE3FF");R(293,w?195:220,59,w?53:28,"#F6C85F",{r:3});if(w)R(293,205,59,43,"#BFE3FF",{r:3,o:.75});}
       P("M85 285Q80 262 100 "+(270-t/6)+"Q120 262 115 285Z",t>20?RED:"#36536B");T(322,272,"collected",{z:14,f:PALE});T(20,20,"yellow: ethanol, boils at 78 \u00b0C",{a:"start",z:14,f:"#F6C85F"});T(400,20,"blue: water, 100 \u00b0C",{a:"end",z:14,f:"#BFE3FF"});
-      head(t+" \u00b0C",w?"both liquids boil":e?"only the ethanol boils":"nothing boils yet");
-      if(e&&!w)return [true,"The ethanol goes first!","It has the lower boiling point, so it turns to gas and drips out of the cool tube. A little water still comes along, so repeating the process makes it purer."];
-      if(w)return [false,"Too hot.","Now the water boils too, so the two liquids end up mixed again in the beaker."];
-      return [false,"Nothing is boiling.","Ethanol boils at 78 \u00b0C and water at 100 \u00b0C. Turn it up."];}},
+      head(t+" \u00b0C",w?"lots of water boils off too":e?"the mixture boils, and the vapour is mostly ethanol":"nothing boils yet");
+      if(e&&!w)return [true,"The vapour is mostly ethanol!","Ethanol has the lower boiling point, so the vapour is rich in ethanol. It condenses in the cool tube and drips out. A little water still comes along, so repeating the process makes it purer."];
+      if(w)return [false,"Too hot.","The mixture boils hard and lots of water comes along, so the two liquids end up mixed again in the beaker."];
+      if(t>=80)return [false,"Nothing is boiling yet.","A mixture does not boil at 78 \u00b0C like pure ethanol. This one starts to boil at about 86 \u00b0C, between the boiling points of ethanol and water. Turn it up a little."];
+      return [false,"Nothing is boiling.","Ethanol boils at 78 \u00b0C and water at 100 \u00b0C. A mixture of the two boils somewhere in between. Turn it up."];}},
    {q:"Build a homogeneous mixture: two types of particles, the same in every scoop.",set:function(){v.n=0;v.t=[false];step("Salt particles added to the water","n",0,12,4);togs(["Stir until it dissolves"],"Stir","t");},
     draw:function(){var n=v.n,st=v.t[0],i;pic(n?st?"Water with "+n+" salt particles spread evenly.":"Water with "+n+" salt particles piled at the bottom.":"Only water particles.");
       R(50,20,300,250,"#1B3448",{r:12,s:PALE,w:3});for(i=0;i<40;i++)C(75+(i%8)*36,45+Math.floor(i/8)*50,9,"#6FB1F5");
