@@ -96,6 +96,7 @@ dl.cons dd{margin:0;color:var(--muted);font-size:.95rem}
 .linkbtn{background:none;border:none;padding:0;color:inherit;text-decoration:underline;font:inherit;letter-spacing:inherit;text-transform:inherit;font-weight:700;cursor:pointer}
 .learn-acc{display:grid;gap:28px;max-width:900px}
 .ogroup{display:grid;gap:8px}
+.xcodes{display:flex;flex-wrap:wrap;gap:6px}.xcodes span{font-size:.78rem;font-weight:700;padding:3px 10px;border-radius:999px;border:1px dashed currentColor;color:var(--stain)}
 .ohead{display:grid;gap:4px;padding-bottom:6px;border-bottom:2px solid var(--ink)}
 details.acc{background:var(--surface);border:1px solid var(--line);border-radius:12px}
 details.acc>summary{cursor:pointer;list-style:none;display:flex;gap:12px;align-items:baseline;padding:14px 48px 14px 16px;position:relative;font-weight:700;font-size:1.05rem}
@@ -492,7 +493,7 @@ function route(){
 window.addEventListener('hashchange',route);
 
 /* ---------- LEARN ---------- */
-const GROUPS={L:{n:'Unit launch',d:'What is variation?'},LS1:{n:'LS1',d:'Genetic traits of organisms are determined by DNA.'},LS2:{n:'LS2',d:'Genetic variation can lead to evolutionary change in populations.'},LS3:{n:'LS3',d:'Genetic inheritance can be used to predict traits from one generation to the next.'},EXT:{n:'Extension',d:'From the current program; not in the draft Grade 9 outcomes.'}};
+const GROUPS={L:{n:'Unit launch',d:'What is variation?'},LS1:{n:'LS1',d:'Genetic traits of organisms are determined by DNA.'},LS2:{n:'LS2',d:'Genetic variation can lead to evolutionary change in populations.'},LS3:{n:'LS3',d:'Genetic inheritance can be used to predict traits from one generation to the next.'},EXT:{n:'Extension',d:'From the current program; not in the draft Grade 9 outcomes.',x:['Science 7 LS3.K4','Science 7 LS3.K5','Science 9 LS2.K5']}};
 const TOPICS=[
 {g:'L',t:'What is variation?',html:`
 <div class="card"><p class="eyebrow">Unit launch</p><h3>No two of us are exactly alike</h3><p><span class="term">Variation</span> is the difference in traits among individuals of the same species. Look around the class: height, hair colour, earlobes, blood type. Some traits sort into groups and some spread across a range.</p></div>
@@ -722,7 +723,7 @@ function renderLearn(){
   let h='',last='';
   TOPICS.forEach((t,i)=>{
     if(t.g!==last){if(last)h+='</div>';last=t.g;const G=GROUPS[t.g];
-      h+=`<div class="ogroup"><div class="ohead"><p class="eyebrow">${esc(G.n)}</p><h3>${esc(G.d)}</h3></div>
+      h+=`<div class="ogroup"><div class="ohead"><p class="eyebrow">${esc(G.n)}</p><h3>${esc(G.d)}</h3>${G.x?`<div class="xcodes"><span>Goes beyond the draft Grade 9 outcomes</span>${G.x.map(k=>`<span>Closest draft outcome · ${esc(k)}</span>`).join('')}</div>`:''}</div>
       <details class="acc ov"><summary><span class="n">★</span><span>${esc(G.n)} overview: key theme, takeaways, key concepts</span></summary><div class="accb">${overviewHTML(t.g)}</div></details>`}
     h+=`<details class="acc"><summary><span class="n">${String(i+1).padStart(2,'0')}</span><span>${esc(t.t)}</span></summary><div class="accb topic">${topicHTML(i)}</div></details>`});
   h+='</div>';
