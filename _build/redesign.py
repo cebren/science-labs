@@ -49,7 +49,7 @@ def dress(key, s):
              f'<section class="cfr cfr-stage" id="cfr-stage" tabindex="-1" aria-label="Challenge">{play}</section>')
     s = re.sub(r"<body", f'<body data-cfr-theme="{c["theme"]}"', s, count=1)
     i = s.index(c.get("before", '<header class="top"')); s = s[:i] + b(stage) + s[i:]
-    i = s.index("<!--cfr-->"); return s[:i] + b('<link rel="stylesheet" href="/assets/lab.css">') + s[i:]
+    i = s.index("<!--cfr-->"); return s[:i] + b('<link rel="stylesheet" href="/assets/lab.css?v=colours">') + s[i:]
 
 def check(key, new, base="HEAD"):
     _, _, fp = info(key); old = subprocess.run(["git", "show", f"{base}:{fp}"], capture_output=True, check=True).stdout.decode()
