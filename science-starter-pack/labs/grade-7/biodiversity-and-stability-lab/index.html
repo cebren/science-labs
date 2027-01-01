@@ -721,20 +721,22 @@ function chipGroup(el,items,cur,onPick){el.innerHTML="";items.forEach(function(i
 
 /* ---------- 1. beaver pond ---------- */
 var POND=[
- {y:0,water:0,dam:false,trees:6,meadow:false,t:"<b>Year 0.</b> A small creek runs through an aspen grove. Trees, shrubs and a few stream insects live here."},
- {y:3,water:45,dam:true,trees:5,meadow:false,t:"<b>Year 3.</b> Beavers build a dam of aspen branches and mud. The creek floods and a pond forms. Some trees drown. New species arrive: ducks, muskrats, dragonflies and wood frogs."},
- {y:10,water:60,dam:true,trees:3,meadow:false,t:"<b>Year 10.</b> The pond is full of life. Cattails grow along the edges. Beavers have cut most of the aspen near the water for food and dam building."},
- {y:25,water:15,dam:false,trees:1,meadow:false,t:"<b>Year 25.</b> With little aspen left nearby, the beavers move away. The dam is not repaired, it breaks, and the pond drains. Pond animals leave or decline."},
- {y:40,water:0,dam:false,trees:4,meadow:true,t:"<b>Year 40.</b> Rich mud left behind becomes a beaver meadow of sedges, grasses and willow shrubs. Aspen begin to return. The area is still an ecosystem, but its species and characteristics have changed."}];
+ {y:0,surface:173,dam:0,trees:6,meadow:false,t:"<b>Year 0.</b> A small creek runs through an aspen grove. Trees, shrubs and a few stream insects live here."},
+ {y:3,surface:153,dam:1,trees:5,meadow:false,t:"<b>Year 3.</b> Beavers build a dam of aspen branches and mud. The creek floods and a pond forms. Some trees drown. New species arrive: ducks, muskrats, dragonflies and wood frogs."},
+ {y:10,surface:130,dam:1,trees:3,meadow:false,t:"<b>Year 10.</b> The pond is full of life. Cattails grow along the edges. Beavers have cut most of the aspen near the water for food and dam building."},
+ {y:25,surface:169,dam:2,trees:1,meadow:false,t:"<b>Year 25.</b> With little aspen left nearby, the beavers move away. The dam is not repaired, it breaks, and the pond drains. Pond animals leave or decline."},
+ {y:40,surface:0,dam:0,trees:4,meadow:true,t:"<b>Year 40.</b> Rich mud left behind becomes a beaver meadow of sedges, grasses and willow shrubs. Aspen begin to return. The area is still an ecosystem, but its species and characteristics have changed."}];
 function drawPond(){var s=POND[+$("pondYear").value];$("pondYearOut").textContent=s.y;var g=$("pondSvg");g.innerHTML="";
  function el(n,a){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);g.appendChild(e);return e;}
  el("rect",{x:0,y:0,width:400,height:200,fill:"var(--surface)"});
- el("path",{d:"M0 120 Q100 110 160 140 L240 140 Q300 110 400 120 L400 200 L0 200 Z",fill:"var(--ground)"});
- if(s.water>0){var top=150-s.water;el("path",{d:"M"+(160-s.water*1.6)+" "+top+" L"+(240+s.water*1.1)+" "+top+" L240 150 L160 150 Z",fill:"var(--water)"});}
- else if(!s.meadow){el("path",{d:"M150 142 Q200 150 250 142 L250 146 Q200 154 150 146 Z",fill:"var(--water)"});}
- if(s.meadow){for(var m=0;m<14;m++){var mx=135+m*10;el("path",{d:"M"+mx+" 142 l3 -14 l3 14",fill:"var(--leaf)"});}}
- if(s.dam)el("rect",{x:240+s.water*1.1,y:150-s.water-4,width:10,height:s.water+8,fill:"var(--sun)",rx:3});
- var tx=[40,75,110,300,335,370];for(var i=0;i<s.trees;i++){var x=tx[i];el("rect",{x:x-2,y:85,width:4,height:35,fill:"var(--muted)"});el("ellipse",{cx:x,cy:78,rx:14,ry:20,fill:"var(--leaf)"});}
+ /* water is drawn first and the land on top, so water can never show above the ground */
+ if(s.surface){var left=s.dam===1?s.surface:Math.max(s.surface,169);el("rect",{x:84,y:left,width:156,height:200-left,fill:"var(--water)"});el("rect",{x:240,y:s.dam===2?169:173,width:84,height:27,fill:"var(--water)"});}
+ el("path",{d:"M0 120 Q45 114 84 120 C112 126 116 178 146 178 L262 178 C292 178 296 126 322 120 Q360 114 400 120 L400 200 L0 200 Z",fill:"var(--ground)"});
+ if(s.meadow){for(var m=0;m<14;m++){var mx=139+m*9.5;el("path",{d:"M"+mx+" 180 l3 -15 l3 15",fill:"var(--leaf)"});}}
+ if(s.dam===1){var dt=s.surface-8;el("path",{d:"M231 "+dt+" L249 "+dt+" L268 180 L212 180 Z",fill:"var(--sun)"});for(var k=0;k<4;k++){var ky=dt+6+k*(168-dt)/4;el("path",{d:"M"+(229-k*3)+" "+(ky+4)+" L"+(252+k*3)+" "+ky,stroke:"var(--ink)","stroke-width":1.5,opacity:.45,fill:"none"});}}
+ if(s.dam===2){el("path",{d:"M208 180 L216 166 L226 164 L231 180 Z",fill:"var(--sun)"});el("path",{d:"M251 180 L256 167 L266 170 L273 180 Z",fill:"var(--sun)"});}
+ var tx=[18,44,70,332,358,384];for(var i=0;i<s.trees;i++){var x=tx[i];el("rect",{x:x-2,y:84,width:4,height:35,fill:"var(--muted)"});el("ellipse",{cx:x,cy:77,rx:12,ry:20,fill:"var(--leaf)"});}
+ g.setAttribute("aria-label","Side view of the valley in year "+s.y+": "+["a small creek runs along the bottom.","a dam holds back a pond.","the pond is deeper behind a taller dam, and the water stays below the top of the banks.","the dam is broken and only shallow water is left.","the pond is gone and meadow plants grow on the valley floor."][+$("pondYear").value]);
  var lab=el("text",{x:10,y:22,"font-size":"14",fill:"var(--ink)"});lab.textContent="Year "+s.y;
  $("pondText").innerHTML=s.t;}
 $("pondYear").addEventListener("input",drawPond);drawPond();
